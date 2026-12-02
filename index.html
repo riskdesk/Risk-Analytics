@@ -90,13 +90,13 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="card" style="margin-bottom:14px"><h2>Bet types vs combined <span class="mut" id="mtl"></span></h2><div class="multi" id="multi"></div></div>
 <div class="card" style="margin-bottom:14px"><h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2><div class="scroll" id="brk"></div></div>
 <div class="card"><h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2><div class="scroll" id="val"></div>
-<p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as unallocated.</p></div>
+<p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as Even Chances</p></div>
 </div></div><div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-const TYPES=[['Straight','Straight Up'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Other','Unallocated']];
+const TYPES=[['Straight','Straight Up'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Other','Even Chances']];
 const TC={Straight:'#3b82f6',Split:'#14b8a6',Street:'#a855f7',Corner:'#f59e0b',Line:'#ec4899',Column:'#22c55e',Dozen:'#06b6d4',Other:'#94a3b8'};
 const EXPN={Straight:1,Split:2,Street:3,Corner:4,Line:6,Column:12,Dozen:12};
 const SECT={Voisins:[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],Tiers:[27,13,36,11,30,8,23,10,5,24,16,33],Orphelins:[1,20,14,31,9,17,34,6]};
@@ -232,8 +232,8 @@ $('brk').innerHTML='<table><tr><th>#</th><th>Wheel pos</th><th>Bet</th><th>Win</
 function buildVal(){const G={};L.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 const hasNet=L.some(l=>l.nc!==null);let tb=0,tw=0,ta=0,tn=0,tu=0,tnc=0;
 const r=ks.map(k=>{const ls=G[k],g=agg(ls),fb=g.b,fw=g.w,ab=sum(g.B),aw=sum(g.W),nc=ls.reduce((s,l)=>s+(l.nc||0),0),ok=Math.abs(fb-ab-g.ub)<.005&&Math.abs(fw-aw-g.uw)<.005;tb+=fb;tw+=fw;ta+=ab;tu+=g.ub;tnc+=nc;
-return `<tr class="click" data-t="${k}"><td>Table ${k}</td><td>${ls.length.toLocaleString()}</td><td>${eur(fb)}</td><td>${eur(ab)}</td><td>${eur(g.ub)}</td><td>${eur(fw)}</td><td>${eur(aw)}</td><td>${hasNet?sg(nc):'—'}</td><td>${sg(fw-fb)}</td><td class="${ok?'ok':'warn'}">${ok?(g.ub?'Reconciled (unallocated lines)':'Reconciled'):'Check'}</td></tr>`}).join('');
-VALH='<table><tr><th>Table</th><th>Lines</th><th>Bet (file)</th><th>Bet allocated</th><th>Unallocated bet</th><th>Win (file)</th><th>Win allocated</th><th>Net (file column)</th><th>Net (Win − Bet)</th><th>Status</th></tr>'+r+`<tr class="tot"><td><b>Total</b></td><td>${L.length.toLocaleString()}</td><td><b>${eur(tb)}</b></td><td><b>${eur(ta)}</b></td><td>${eur(tu)}</td><td><b>${eur(tw)}</b></td><td></td><td>${hasNet?sg(tnc):'—'}</td><td>${sg(tw-tb)}</td><td></td></tr></table>`;$('val').innerHTML=VALH;enh('val')}
+return `<tr class="click" data-t="${k}"><td>Table ${k}</td><td>${ls.length.toLocaleString()}</td><td>${eur(fb)}</td><td>${eur(ab)}</td><td>${eur(g.ub)}</td><td>${eur(fw)}</td><td>${eur(aw)}</td><td>${hasNet?sg(nc):'—'}</td><td>${sg(fw-fb)}</td><td class="${ok?'ok':'warn'}">${ok?(g.ub?'Reconciled (Even Chances lines)':'Reconciled'):'Check'}</td></tr>`}).join('');
+VALH='<table><tr><th>Table</th><th>Lines</th><th>Bet (file)</th><th>Bet allocated</th><th>Even Chances bet</th><th>Win (file)</th><th>Win allocated</th><th>Net (file column)</th><th>Net (Win − Bet)</th><th>Status</th></tr>'+r+`<tr class="tot"><td><b>Total</b></td><td>${L.length.toLocaleString()}</td><td><b>${eur(tb)}</b></td><td><b>${eur(ta)}</b></td><td>${eur(tu)}</td><td><b>${eur(tw)}</b></td><td></td><td>${hasNet?sg(tnc):'—'}</td><td>${sg(tw-tb)}</td><td></td></tr></table>`;$('val').innerHTML=VALH;enh('val')}
 
 /* ---------- sorting ---------- */
 function cv(t){t=t.trim();const s=t.replace(/[€,+\s]/g,'').replace('−','-');if(/^-?\d+(\.\d+)?%?$/.test(s))return parseFloat(s);const m=t.match(/^(?:Table|T|Dealer|D)\s*(-?\d+(?:\.\d+)?)$/);return m?parseFloat(m[1]):t}
@@ -293,7 +293,7 @@ const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval
 PM={};const r=await parseRows(rows,(p,t)=>prog(42+p*40,'Parsing bet lines…',t));
 await prog(83,'Resolving winning numbers…','');const rd=await resolveRounds(r.G,(p,t)=>prog(83+p*12,'Resolving winning numbers…',t));
 await prog(96,'Building dashboard…','');
-loadLines(r.out,f.name,(r.bad.length?`Unrecognised bet types kept as unallocated: ${r.bad.slice(0,5).join(', ')}. `:'All bet positions recognised. ')+(r.hasD?'':'No Dealer ID column, dealer analysis is hidden. ')+(r.skip?`${r.skip} row(s) skipped (invalid date).`:''),rd,r.hasD);
+loadLines(r.out,f.name,(r.bad.length?`Unrecognised bet types kept as Even Chances: ${r.bad.slice(0,5).join(', ')}. `:'All bet positions recognised. ')+(r.hasD?'':'No Dealer ID column, dealer analysis is hidden. ')+(r.skip?`${r.skip} row(s) skipped (invalid date).`:''),rd,r.hasD);
 await prog(100,'Done');await new Promise(x=>setTimeout(x,350));$('ld').classList.remove('on')}
 catch(e){$('ld').classList.remove('on');$('imp').textContent='Import failed: '+e.message}}
 function resetAll(){L=[];PM={};RD=[];HASD=false;SORT={};S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'};DB={min:'',max:''};V={};VALH='';$('val').innerHTML='';$('ld').classList.remove('on');$('tip').style.display='none';$('imp').textContent=IMP0;render();scrollTo({top:0,behavior:'smooth'})}
