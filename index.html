@@ -62,9 +62,44 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 .fl{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}.fl.a{background:rgba(214,53,43,.16);color:var(--up)}.fl.w{background:rgba(245,158,11,.2);color:#b97a00}
 .hm{overflow-x:auto}.hm svg{min-width:860px}
 #tip{z-index:60;position:fixed;pointer-events:none;background:#0d1117;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9;display:none;max-width:260px}#tip b{font-size:14px}
+
+/* Compact header & filter banner */
+.wrap{padding:14px 20px 44px}
+.bar{gap:8px 12px;margin-bottom:10px}
+.filters{padding:10px 14px;gap:7px;margin-bottom:12px;border-radius:13px}
+.filters .row{gap:6px 10px}
+.filters label.sel{gap:5px;font-size:12.5px}
+.filters select,.filters input[type=date]{padding:4px 8px;border-radius:8px;font-size:12.5px}
+.filters .chips{gap:5px}
+.filters .chip{padding:4px 10px;font-size:12.5px}
+.filters .chip small{margin-left:4px;font-size:11px}
+.filters .seg2{border-radius:8px}
+.filters .seg2 button{padding:4px 11px;font-size:12.5px}
+.filters .act-row{padding-top:4px;border-top:1px solid var(--line);gap:8px}
+
+/* Thin, light, subtle scrollbars across all scrollable sections */
+.scroll,.hm,.filters{scrollbar-width:thin;scrollbar-color:rgba(102,112,133,.28) transparent}
+.scroll::-webkit-scrollbar,.hm::-webkit-scrollbar,.filters::-webkit-scrollbar{width:6px;height:6px}
+.scroll::-webkit-scrollbar-track,.hm::-webkit-scrollbar-track,.filters::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb,.hm::-webkit-scrollbar-thumb,.filters::-webkit-scrollbar-thumb{background:rgba(102,112,133,.26);border-radius:999px}
+.scroll::-webkit-scrollbar-thumb:hover,.hm::-webkit-scrollbar-thumb:hover,.filters::-webkit-scrollbar-thumb:hover{background:rgba(102,112,133,.45)}
+.scroll::-webkit-scrollbar-corner,.hm::-webkit-scrollbar-corner{background:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scroll,:root:not([data-theme="light"]) .hm,:root:not([data-theme="light"]) .filters{scrollbar-color:rgba(141,151,170,.25) transparent}}
+:root[data-theme="dark"] .scroll,:root[data-theme="dark"] .hm,:root[data-theme="dark"] .filters{scrollbar-color:rgba(141,151,170,.25) transparent}
+
+/* Full-width, clean, readable Dealer Table */
+#dtab table{width:100%;table-layout:auto}
+#dtab th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:11.5px;padding:6px 7px}
+#dtab td{padding:6px 7px;font-size:13px}
+#dtab th:first-child,#dtab td:first-child{min-width:92px}
+#dtab th:nth-child(2),#dtab td:nth-child(2),#dtab th:nth-child(3),#dtab td:nth-child(3){min-width:56px}
+#dtab th:nth-child(4),#dtab td:nth-child(4),#dtab th:nth-child(5),#dtab td:nth-child(5),#dtab th:nth-child(6),#dtab td:nth-child(6){min-width:94px}
+#dtab th:nth-child(7),#dtab td:nth-child(7),#dtab th:nth-child(8),#dtab td:nth-child(8),#dtab th:nth-child(9),#dtab td:nth-child(9){min-width:68px}
+#dtab th:nth-child(10),#dtab td:nth-child(10){min-width:62px}
+#dtab th:nth-child(11),#dtab td:nth-child(11){min-width:64px;text-align:center}
+#dtab th:nth-child(12),#dtab td:nth-child(12){min-width:74px}
 </style></head><body><div class="wrap">
-<h1>Roulette Exposure &amp; Results Dashboard</h1>
-<p class="sub">Bet, win and net result per number, table and period · European wheel · amounts in EUR</p>
+<h1 style="margin-bottom:10px">Roulette Exposure &amp; Results Dashboard</h1>
 <div class="bar"><button class="chip" id="impbtn">⬆ Import Excel / CSV</button><button class="chip" id="rstbtn">↺ Reset all</button><span class="mut" id="imp">Nothing is preloaded: every figure is calculated from the file you upload.</span><input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden></div>
 <div id="ld"><div class="card ldc"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="var(--zero)" stroke-width="8"/><circle class="spin" cx="60" cy="60" r="58.5" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 9" opacity=".7"/><circle id="lrg" cx="60" cy="60" r="54" fill="none" stroke="url(#lg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .3s"/></svg><div class="pc" id="lpc">0%</div></div><b id="lst">Starting…</b><div class="mut" id="lsub" style="font-size:12px;margin-top:2px"></div><div class="lbar"><i id="lbi"></i></div></div></div>
 <div class="card" id="empty" style="text-align:center;padding:56px 20px"><h2 style="font-size:18px">Upload a table-lines file to begin</h2>
@@ -74,8 +109,9 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="row"><label class="sel">Table <select id="tsel"></select></label>
 <label class="sel">From <input type="date" id="d0"></label><label class="sel">To <input type="date" id="d1"></label>
 <div class="chips" id="pre"><button class="chip" data-pre="all">All data</button><button class="chip" data-pre="30">Last 30 days</button><button class="chip" data-pre="7">Last 7 days</button></div>
-<label class="sel" id="dlw">Dealer <select id="dsel"></select></label><label class="sel" id="plw">Player <select id="psel"></select></label><div class="expb"><button class="chip prim" id="expPdf">⬇ Export PDF</button><button class="chip prim" id="expXls">⬇ Export Excel</button></div></div>
-<div class="row"><div class="seg2" id="mseg"><button data-m="B">Bet</button><button data-m="W">Win</button><button data-m="N">Net result</button></div><div class="chips" id="chips"></div></div></div>
+<label class="sel" id="dlw">Dealer <select id="dsel"></select></label><label class="sel" id="plw">Player <select id="psel"></select></label></div>
+<div class="row"><div class="chips" id="chips"></div></div>
+<div class="row act-row"><div class="seg2" id="mseg"><button data-m="B">Bet</button><button data-m="W">Win</button><button data-m="N">Net result</button></div><button class="chip prim" id="expPdf">⬇ Export PDF</button><button class="chip prim" id="expXls">⬇ Export Excel</button></div></div>
 <div id="warn"></div><div class="kpis" id="kpis"></div>
 <div class="g2"><div class="card" id="wheel"></div><div class="card" id="side"></div></div>
 <div class="g3"><div class="card"><h2>Bet vs win by period</h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="ch1"></div></div>
@@ -86,7 +122,8 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="g3" style="margin-bottom:0"><div><h3 style="font-size:14px;margin:0 0 8px">Win / loss distribution by dealer <span class="mut">(click a dealer to filter everything)</span></h3><div class="lg"><span><i class="dot" style="background:var(--dn)"></i>Player lost (house won)</span><span><i class="dot" style="background:var(--up)"></i>Player won</span></div><div id="dvl" class="scroll" style="max-height:400px"></div></div>
 <div><h3 style="font-size:14px;margin:0 0 8px">Luck score vs bet volume</h3><div id="dsc"></div><p class="mut" id="dscn" style="font-size:12px"></p></div></div></div>
 <div class="card" style="margin-bottom:14px"><h2>Winning numbers by dealer <select id="hmo" style="margin-left:8px"><option value="z">Most unusual luck first</option><option value="n">Highest player net first</option><option value="b">Highest volume first</option></select> <select id="hmm"><option value="w">Cell: player win (EUR)</option><option value="c">Cell: times number hit</option></select></h2><div class="hm" id="dhm"></div><p class="mut" style="font-size:12px;margin-bottom:0">Numbers are in wheel order, so a dealer who favours one wheel sector shows up as a bright block. The winning number of a round is inferred from the lines: it must be covered by every winning line and by no losing line; rounds that cannot be pinned to one number are left out.</p></div>
-<div class="g3"><div class="card"><h2>Dealer table</h2><div class="scroll" id="dtab"></div></div><div class="card"><h2>Largest dealer–number wins</h2><div class="scroll" id="dpair"></div></div></div></div>
+<div class="card" style="margin-bottom:14px"><h2>Largest dealer–number wins</h2><div class="scroll" id="dpair"></div></div>
+<div class="card dtab-card" style="margin-bottom:14px"><h2>Dealer table</h2><div class="scroll dtab-scroll" id="dtab"></div></div></div>
 <div class="g3"><div class="card" id="conc"></div><div class="card" id="low"></div></div>
 <div class="g3"><div class="card"><h2>Activity by hour of day</h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="ch3"></div></div><div class="card"><h2>Largest winning lines</h2><div class="scroll" id="big"></div></div></div>
 <div class="card" style="margin-bottom:14px"><h2>Bet types vs combined <span class="mut" id="mtl"></span></h2><div class="multi" id="multi"></div></div>
