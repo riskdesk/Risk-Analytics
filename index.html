@@ -19,7 +19,9 @@ select,input[type=date]{font:inherit;color:var(--ink);background:var(--card);bor
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer}
 .chip small{color:var(--mute);font-weight:500;margin-left:6px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on small{color:#e6efff}
 .seg2{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg2 button{border:0;background:var(--card);color:var(--ink);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.seg2 button.on{background:var(--acc);color:#fff}
-.filters{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.filters{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:30;box-shadow:0 0 0 8px var(--bg),0 10px 26px rgba(0,0,0,.16)}
+@media(max-height:760px),(max-width:700px){.filters{max-height:46vh;overflow:auto}}
+.expb{margin-left:auto;display:flex;gap:8px}.chip.prim{background:var(--acc);border-color:var(--acc);color:#fff}.chip.prim:hover{filter:brightness(1.1)}
 .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 .kpi{padding:14px 16px}.kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.kpi i{display:block;font-style:normal;color:var(--mute);font-size:12px}
@@ -59,7 +61,7 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 .dv small{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.3}
 .fl{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}.fl.a{background:rgba(214,53,43,.16);color:var(--up)}.fl.w{background:rgba(245,158,11,.2);color:#b97a00}
 .hm{overflow-x:auto}.hm svg{min-width:860px}
-#tip{position:fixed;pointer-events:none;background:#0d1117;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9;display:none;max-width:260px}#tip b{font-size:14px}
+#tip{z-index:60;position:fixed;pointer-events:none;background:#0d1117;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9;display:none;max-width:260px}#tip b{font-size:14px}
 </style></head><body><div class="wrap">
 <h1>Roulette Exposure &amp; Results Dashboard</h1>
 <p class="sub">Bet, win and net result per number, table and period · European wheel · amounts in EUR</p>
@@ -71,8 +73,8 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="card filters">
 <div class="row"><label class="sel">Table <select id="tsel"></select></label>
 <label class="sel">From <input type="date" id="d0"></label><label class="sel">To <input type="date" id="d1"></label>
-<div class="chips" id="pre"><button class="chip" data-pre="all">All time</button><button class="chip" data-pre="30">Last 30 days</button><button class="chip" data-pre="7">Last 7 days</button></div>
-<label class="sel" id="dlw">Dealer <select id="dsel"></select></label><label class="sel" id="plw">Player <select id="psel"></select></label></div>
+<div class="chips" id="pre"><button class="chip" data-pre="all">All data</button><button class="chip" data-pre="30">Last 30 days</button><button class="chip" data-pre="7">Last 7 days</button></div>
+<label class="sel" id="dlw">Dealer <select id="dsel"></select></label><label class="sel" id="plw">Player <select id="psel"></select></label><div class="expb"><button class="chip prim" id="expPdf">⬇ Export PDF</button><button class="chip prim" id="expXls">⬇ Export Excel</button></div></div>
 <div class="row"><div class="seg2" id="mseg"><button data-m="B">Bet</button><button data-m="W">Win</button><button data-m="N">Net result</button></div><div class="chips" id="chips"></div></div></div>
 <div id="warn"></div><div class="kpis" id="kpis"></div>
 <div class="g2"><div class="card" id="wheel"></div><div class="card" id="side"></div></div>
@@ -90,14 +92,14 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="card" style="margin-bottom:14px"><h2>Bet types vs combined <span class="mut" id="mtl"></span></h2><div class="multi" id="multi"></div></div>
 <div class="card" style="margin-bottom:14px"><h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2><div class="scroll" id="brk"></div></div>
 <div class="card"><h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2><div class="scroll" id="val"></div>
-<p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as Even Chances</p></div>
+<p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as unallocated.</p></div>
 </div></div><div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-const TYPES=[['Straight','Straight Up'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Other','Even Chances']];
-const TC={Straight:'#3b82f6',Split:'#14b8a6',Street:'#a855f7',Corner:'#f59e0b',Line:'#ec4899',Column:'#22c55e',Dozen:'#06b6d4',Other:'#94a3b8'};
+const TYPES=[['Straight','Straight Up'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Even','Even Chances'],['Game','Other Game'],['Other','Unrecognised']];
+const TC={Straight:'#3b82f6',Split:'#14b8a6',Street:'#a855f7',Corner:'#f59e0b',Line:'#ec4899',Column:'#22c55e',Dozen:'#06b6d4',Even:'#e11d48',Game:'#8b5cf6',Other:'#94a3b8'};
 const EXPN={Straight:1,Split:2,Street:3,Corner:4,Line:6,Column:12,Dozen:12};
 const SECT={Voisins:[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],Tiers:[27,13,36,11,30,8,23,10,5,24,16,33],Orphelins:[1,20,14,31,9,17,34,6]};
 const MN={B:'Bet',W:'Win',N:'Net result'},MK={B:'b',W:'w',N:'n'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -110,7 +112,7 @@ const ncol=n=>n===0?'var(--grn)':RED.has(n)?'var(--red)':'var(--blk)';
 const cname=n=>n===0?'Green':RED.has(n)?'Red':'Black';
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const short=v=>{const a=Math.abs(v);return (v<0?'−':'')+(a>=1000?+(a/1000).toFixed(1)+'k':+a.toFixed(2))};
-let L=[],PM={},FILE={},V={},S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'},DB={min:'',max:''},VALH='',RD=[],HASD=false,SORT={};const IMP0='Nothing is preloaded: every figure is calculated from the file you upload.';
+let RAW=null,FILEI={},L=[],PM={},FILE={},V={},S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'},DB={min:'',max:''},VALH='',RD=[],HASD=false,SORT={};const IMP0='Nothing is preloaded: every figure is calculated from the file you upload.';
 /* ---------- parsing ---------- */
 const nk=h=>String(h==null?'':h).toLowerCase().replace(/[^a-z0-9]/g,'');
 function num(v){if(v==null||v==='')return 0;if(typeof v==='number')return v;let s=String(v).replace(/[\s\u00a0]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/,/g,'');else s=s.replace(',','.');const x=parseFloat(s);return isNaN(x)?0:x}
@@ -120,10 +122,14 @@ const s=String(v==null?'':v).trim();let m;if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})
 if(m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
 const t=Date.parse(s);return isNaN(t)?null:new Date(t).toISOString().slice(0,10)}
 function ph(v){if(typeof v==='number')return Math.min(23,Math.floor((v%1)*24+1e-7));const m=String(v==null?'':v).match(/(\d{1,2}):\d{2}/);return m?Math.min(23,+m[1]):-1}
+const RN=Array.from({length:36},(_,i)=>i+1),EC={red:RN.filter(x=>RED.has(x)),black:RN.filter(x=>!RED.has(x)),odd:RN.filter(x=>x%2===1),even:RN.filter(x=>x%2===0),low:RN.slice(0,18),high:RN.slice(18)};
+const ECA={red:'red',rouge:'red',black:'black',noir:'black',odd:'odd',impair:'odd',even:'even',pair:'even',low:'low',manque:'low',small:'low','118':'low','1to18':'low',high:'high',passe:'high',big:'high','1936':'high','19to36':'high'};
+function ecGroup(p){for(const s of [p,...p.split(/[.\/:|]/)]){const k=s.toLowerCase().replace(/[^a-z0-9]/g,'');if(ECA[k])return ECA[k]}return null}
 function pp(p,game){const key=p+'|'+game;if(PM[key])return PM[key];const [t,...r]=p.split('.'),rest=r.join('.');let n=null,ty=t;
+if(game&&!/roulette/i.test(game))return PM[key]={ty:'Game',n:null,raw:t};
 if(t==='Column'||t==='Dozen'){const k=/first|1st|^1$/i.test(rest)?0:/second|2nd|^2$/i.test(rest)?1:/third|3rd|^3$/i.test(rest)?2:-1;if(k>=0)n=t==='Column'?Array.from({length:12},(_,j)=>1+k+3*j):Array.from({length:12},(_,j)=>1+12*k+j)}
 else if(EXPN[t]){const a=rest.split('-').map(Number);if(a.length===EXPN[t]&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=36))n=a}
-if(game&&!/roulette/i.test(game))n=null;
+else{const g=ecGroup(p);if(g){n=EC[g];ty='Even'}}
 if(!n)ty='Other';return PM[key]={ty,n,raw:t}}
 async function parseRows(rows,onp){
 if(!rows||rows.length<2)throw new Error('The file has no data rows.');
@@ -135,9 +141,9 @@ if(miss.length)throw new Error('Missing required column(s): '+miss.join(', ')+'.
 const out=[],G=new Map(),bad=new Set(),N=rows.length;let skip=0;
 for(let i=1;i<N;i++){if(i%2500===0)await onp(i/N,i.toLocaleString()+' of '+(N-1).toLocaleString()+' rows');
 const r=rows[i];if(!r||r[c.t]==null||r[c.t]==='')continue;const d=pd(r[c.d]);if(!d){skip++;continue}
-const pos=String(r[c.p]==null?'':r[c.p]).trim(),game=c.g>=0&&r[c.g]!=null?String(r[c.g]):'';const P=pp(pos,game);if(!P.n&&P.raw!=='seat')bad.add(pos.split('.')[0]||'(empty)');
+let pos=String(r[c.p]==null?'':r[c.p]).trim();if(typeof r[c.p]==='number'&&r[c.p]>20000){const dd=new Date((Math.floor(r[c.p])-25569)*864e5);if(dd.getUTCMonth()===0&&dd.getUTCDate()===18)pos='1-18'}const game=c.g>=0&&r[c.g]!=null?String(r[c.g]):'';const P=pp(pos,game);if(P.ty==='Other')bad.add(pos.split('.')[0]||'(empty)');
 const b=num(r[c.b]),w=num(r[c.w]),nv=c.nt>=0&&r[c.nt]!==''&&r[c.nt]!=null?num(r[c.nt]):null;
-const ln={d,h:c.h>=0?ph(r[c.h]):-1,t:String(r[c.t]).trim(),pl:c.pl>=0?String(r[c.pl]):'—',dl:c.dl>=0&&r[c.dl]!=null&&r[c.dl]!==''?String(r[c.dl]):'—',r:c.r>=0?r[c.r]:i,pos:pos+'|'+game,ty:P.ty,b,w,nc:nv,nt:nv!==null?nv:w-b,pos0:pos};
+const ln={ri:i-1,g:game,d,h:c.h>=0?ph(r[c.h]):-1,t:String(r[c.t]).trim(),pl:c.pl>=0?String(r[c.pl]):'—',dl:c.dl>=0&&r[c.dl]!=null&&r[c.dl]!==''?String(r[c.dl]):'—',r:c.r>=0?r[c.r]:i,pos:pos+'|'+game,ty:P.ty,b,w,nc:nv,nt:nv!==null?nv:w-b,pos0:pos};
 out.push(ln);const key=ln.t+'|'+ln.r;let g=G.get(key);if(!g)G.set(key,g=[]);g.push(ln)}
 if(!out.length)throw new Error('No valid data rows were found.');
 return{out,G,skip,bad:[...bad],hasD:c.dl>=0}}
@@ -193,13 +199,13 @@ function syncControls(){const ts=[...new Set(L.map(l=>l.t))].sort((a,b)=>a.local
 $('tsel').innerHTML='<option value="ALL">All tables</option>'+ts.map(t=>`<option value="${t}">Table ${t} · ${eur(tb[t])}</option>`).join('');$('tsel').value=S.t;
 $('d0').value=S.d0;$('d1').value=S.d1;$('d0').min=$('d1').min=DB.min;$('d0').max=$('d1').max=DB.max;
 const ps=[...new Set(L.map(l=>l.pl))];$('plw').style.display=ps.length>1?'':'none';$('psel').innerHTML='<option value="ALL">All players</option>'+ps.map(p=>`<option>${p}</option>`).join('');$('psel').value=S.pl;$('dlw').style.display=HASD?'':'none';if(HASD){const db={};L.forEach(l=>db[l.dl]=(db[l.dl]||0)+l.b);$('dsel').innerHTML='<option value="ALL">All dealers</option>'+Object.keys(db).sort((a,b)=>db[b]-db[a]).map(k=>`<option value="${k}">Dealer ${k} · ${eur(db[k])}</option>`).join('');$('dsel').value=S.dl}$('hmo').value=S.hmo;$('hmm').value=S.hmm;
-document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m))}
+document.querySelectorAll('#pre button').forEach(b=>{const p=b.dataset.pre,d1=DB.max,d0=p==='all'?DB.min:(()=>{const d=new Date(Date.parse(DB.max)-(+p-1)*864e5).toISOString().slice(0,10);return d<DB.min?DB.min:d})();b.classList.toggle('on',S.d0===d0&&S.d1===d1)});document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m))}
 function render(){const has=L.length>0;$('app').style.display=has?'':'none';$('empty').style.display=has?'none':'';if(!has)return;syncControls();
 const cur=flt(),A=agg(cur),M=A[S.m],base=flt('y'),AB=agg(base),sc=mkSc(M,S.m),scB=mkSc(AB[S.m],S.m),mk=MK[S.m];
 const tys=TYPES.map(x=>x[0]).filter(k=>base.some(l=>l.ty===k)),TY={};tys.forEach(k=>TY[k]=agg(base.filter(l=>l.ty===k)));
 V={A,AB,TY};const tn=k=>TYPES.find(x=>x[0]===k)[1],T=sum(M);
 $('chips').innerHTML=[['ALL','All bet types',AB]].concat(tys.map(k=>[k,tn(k),TY[k]])).map(([k,n,g])=>`<button class="chip ${S.f===k?'on':''}" data-f="${k}">${n}<small>${S.m==='N'?sg(g.n):eur(g[mk])}</small></button>`).join('');
-$('warn').innerHTML=(A.ub||A.uw)?`<div class="note"><b>${eur(A.ub)}</b> bet and <b>${eur(A.uw)}</b> won in this selection sit on lines that cover no roulette numbers (for example Blackjack seats), so they are not on the wheel but stay in the totals.</div>`:'';
+$('warn').innerHTML=(A.ub||A.uw)?`<div class="note"><b>${eur(A.ub)}</b> bet and <b>${eur(A.uw)}</b> won in this selection sit on Other Game records or unrecognised roulette positions, which cover no numbers, so they are not on the wheel but stay in the totals.</div>`:'';
 $('kpis').innerHTML=[['Total bet',eur(A.b),A.lines.toLocaleString()+' lines · '+A.rounds.toLocaleString()+' rounds',''],['Total win',eur(A.w),'Largest: '+(A.mx?eur(A.mx.w):'—'),''],['Player net',sg(A.n),'House result '+sg(-A.n),cls(A.n)],['Return to player',pct(A.w,A.b),'win ÷ bet',''],['Hit rate',pct(A.hit,A.lines),A.hit+' winning lines',''],['Numbers covered',AB.B.filter(v=>v>1e-9).length+' / 37',A.b?'avg bet/round '+eur(A.b/A.rounds):'','']].map(([l,v,s,c])=>`<div class="card kpi"><span>${l}</span><b class="${c}">${v}</b><i>${s}</i></div>`).join('');
 const h5=T||Math.max(...M)>0?best(M,5):null;
 $('wheel').innerHTML=`<h2>${S.t==='ALL'?'All tables':'Table '+S.t} · ${MN[S.m]} · ${S.f==='ALL'?'all bet types':tn(S.f)}${S.dl!=='ALL'?' · Dealer '+S.dl:''}</h2>`+wheel(M,sc,true,h5&&new Set(h5.nums))+(sc.mx?legend(sc):'<p class="mut">No exposure in this selection.</p>');
@@ -232,8 +238,11 @@ $('brk').innerHTML='<table><tr><th>#</th><th>Wheel pos</th><th>Bet</th><th>Win</
 function buildVal(){const G={};L.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 const hasNet=L.some(l=>l.nc!==null);let tb=0,tw=0,ta=0,tn=0,tu=0,tnc=0;
 const r=ks.map(k=>{const ls=G[k],g=agg(ls),fb=g.b,fw=g.w,ab=sum(g.B),aw=sum(g.W),nc=ls.reduce((s,l)=>s+(l.nc||0),0),ok=Math.abs(fb-ab-g.ub)<.005&&Math.abs(fw-aw-g.uw)<.005;tb+=fb;tw+=fw;ta+=ab;tu+=g.ub;tnc+=nc;
-return `<tr class="click" data-t="${k}"><td>Table ${k}</td><td>${ls.length.toLocaleString()}</td><td>${eur(fb)}</td><td>${eur(ab)}</td><td>${eur(g.ub)}</td><td>${eur(fw)}</td><td>${eur(aw)}</td><td>${hasNet?sg(nc):'—'}</td><td>${sg(fw-fb)}</td><td class="${ok?'ok':'warn'}">${ok?(g.ub?'Reconciled (Even Chances lines)':'Reconciled'):'Check'}</td></tr>`}).join('');
-VALH='<table><tr><th>Table</th><th>Lines</th><th>Bet (file)</th><th>Bet allocated</th><th>Even Chances bet</th><th>Win (file)</th><th>Win allocated</th><th>Net (file column)</th><th>Net (Win − Bet)</th><th>Status</th></tr>'+r+`<tr class="tot"><td><b>Total</b></td><td>${L.length.toLocaleString()}</td><td><b>${eur(tb)}</b></td><td><b>${eur(ta)}</b></td><td>${eur(tu)}</td><td><b>${eur(tw)}</b></td><td></td><td>${hasNet?sg(tnc):'—'}</td><td>${sg(tw-tb)}</td><td></td></tr></table>`;$('val').innerHTML=VALH;enh('val')}
+return `<tr class="click" data-t="${k}"><td>Table ${k}</td><td>${ls.length.toLocaleString()}</td><td>${eur(fb)}</td><td>${eur(ab)}</td><td>${eur(g.ub)}</td><td>${eur(fw)}</td><td>${eur(aw)}</td><td>${hasNet?sg(nc):'—'}</td><td>${sg(fw-fb)}</td><td class="${ok?'ok':'warn'}">${ok?(g.ub?'Reconciled (unallocated lines)':'Reconciled'):'Check'}</td></tr>`}).join('');
+VALH='<table><tr><th>Table</th><th>Lines</th><th>Bet (file)</th><th>Bet allocated</th><th>Unallocated bet</th><th>Win (file)</th><th>Win allocated</th><th>Net (file column)</th><th>Net (Win − Bet)</th><th>Status</th></tr>'+r+`<tr class="tot"><td><b>Total</b></td><td>${L.length.toLocaleString()}</td><td><b>${eur(tb)}</b></td><td><b>${eur(ta)}</b></td><td>${eur(tu)}</td><td><b>${eur(tw)}</b></td><td></td><td>${hasNet?sg(tnc):'—'}</td><td>${sg(tw-tb)}</td><td></td></tr></table>`;const TG={},GG={};L.forEach(l=>{const a=TG[l.ty]||(TG[l.ty]={n:0,b:0,w:0,nt:0}),g=GG[l.g||'(blank)']||(GG[l.g||'(blank)']={n:0,b:0,w:0});a.n++;a.b+=l.b;a.w+=l.w;a.nt+=l.nt;g.n++;g.b+=l.b;g.w+=l.w});
+const tn2=k=>TYPES.find(x=>x[0]===k)[1];
+VALH+='<h2 style="margin:18px 0 8px;font-size:14px">By bet type (whole file)</h2><table><tr><th>Bet type</th><th>Lines</th><th>Bet</th><th>Win</th><th>Net</th></tr>'+TYPES.filter(x=>TG[x[0]]).map(([k,nm])=>`<tr><td>${nm}</td><td>${TG[k].n.toLocaleString()}</td><td>${eur(TG[k].b)}</td><td>${eur(TG[k].w)}</td><td class="${cls(TG[k].nt)}">${sg(TG[k].nt)}</td></tr>`).join('')+'</table>'+'<h2 style="margin:18px 0 8px;font-size:14px">By game type (whole file)</h2><table><tr><th>Game type</th><th>Lines</th><th>Bet</th><th>Win</th></tr>'+Object.keys(GG).map(k=>`<tr><td>${String(k).replace(/</g,'&lt;')}</td><td>${GG[k].n.toLocaleString()}</td><td>${eur(GG[k].b)}</td><td>${eur(GG[k].w)}</td></tr>`).join('')+'</table>';
+$('val').innerHTML=VALH;enh('val')}
 
 /* ---------- sorting ---------- */
 function cv(t){t=t.trim();const s=t.replace(/[€,+\s]/g,'').replace('−','-');if(/^-?\d+(\.\d+)?%?$/.test(s))return parseFloat(s);const m=t.match(/^(?:Table|T|Dealer|D)\s*(-?\d+(?:\.\d+)?)$/);return m?parseFloat(m[1]):t}
@@ -261,7 +270,7 @@ for(let e=Math.ceil(x0);e<=Math.floor(x1);e++)o+=`<text x="${X(Math.pow(10,e))}"
 o+=`<text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="10" fill="var(--mute)">Bet volume (log scale)</text><text x="12" y="${H/2}" font-size="10" fill="var(--mute)" transform="rotate(-90 12 ${H/2})" text-anchor="middle">Luck score z</text>`;
 const mb=Math.max(...P.map(o=>o.b));P.forEach(q=>{const r=3+5*Math.sqrt(q.b/mb),x=X(q.b),y=Y(q.z);o+=`<circle data-dl="${q.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${zc(q.z)}" fill-opacity=".75" stroke="${S.dl===q.id?'var(--ink)':'none'}" stroke-width="2" style="cursor:pointer"><title>Dealer ${q.id} · z ${zf(q.z)} · bet ${eur(q.b)} · net ${sg(q.n)}</title></circle>`;if(Math.abs(q.z)>=2)o+=`<text x="${x+r+2}" y="${y+3}" font-size="10" fill="var(--ink)" pointer-events="none">${q.id}</text>`});return o+'</svg>'}
 function renderDealers(){const sec=$('dsec');if(!HASD){sec.style.display='none';return}sec.style.display='';
-const ds=dealerData();let rw=0,rs=0;for(const q of RD){if(rdOk(q)&&q.aw){rw++;if(q.wn>=0)rs++}}
+const ds=dealerData();V.ds=ds;let rw=0,rs=0;for(const q of RD){if(rdOk(q)&&q.aw){rw++;if(q.wn>=0)rs++}}
 const al=ds.filter(o=>o.V>0&&Math.abs(o.z)>=3).length,wt=ds.filter(o=>o.V>0&&Math.abs(o.z)>=2&&Math.abs(o.z)<3).length;
 $('dsum').innerHTML=`<b>${ds.length}</b> dealers · <b class="up">${al}</b> alert (|z| ≥ 3) · <b>${wt}</b> watch (2 ≤ |z| &lt; 3) · winning number resolved in <b>${rs.toLocaleString()}</b> of ${rw.toLocaleString()} rounds with a win.<br><span class="mut">Luck score z = (actual win − expected win at the standard 97.3% return) ÷ statistical spread of those bets. With ${ds.length} dealers about ${(ds.length*0.0455).toFixed(1)} would exceed |2| by chance alone, so this is an indicator for review, not proof.</span>`;
 const by=[...ds].sort((a,b)=>b.n-a.n),mx=Math.max(0.01,...ds.map(o=>Math.abs(o.n)));
@@ -278,9 +287,198 @@ let T={l:0,b:0,w:0,n:0};ds.forEach(o=>{T.l+=o.lines;T.b+=o.b;T.w+=o.w;T.n+=o.n})
 $('dtab').innerHTML='<table><tr><th>Dealer</th><th>Lines</th><th>Rounds</th><th>Bet</th><th>Win</th><th>Net (player)</th><th>House margin</th><th>RTP</th><th>Hit rate</th><th>Luck z</th><th>Flag</th><th>Most-hit number</th></tr>'+by.map(o=>`<tr class="click ${S.dl===o.id?'on':''}" data-dl="${o.id}"><td>Dealer ${o.id}</td><td>${o.lines.toLocaleString()}</td><td>${o.rounds.toLocaleString()}</td><td>${eur(o.b)}</td><td>${eur(o.w)}</td><td class="${cls(o.n)}">${sg(o.n)}</td><td>${(o.mg*100).toFixed(1)}%</td><td>${pct(o.w,o.b)}</td><td>${pct(o.hit,o.lines)}</td><td>${o.V>0?zf(o.z):'—'}</td><td>${o.V>0?flag(o.z):'—'}</td><td>${o.top>=0?o.top+' ×'+o.topc:'—'}</td></tr>`).join('')+`<tr class="tot"><td><b>Total</b></td><td>${T.l.toLocaleString()}</td><td></td><td><b>${eur(T.b)}</b></td><td><b>${eur(T.w)}</b></td><td class="${cls(T.n)}"><b>${sg(T.n)}</b></td><td>${T.b?((T.b-T.w)/T.b*100).toFixed(1)+'%':'—'}</td><td>${pct(T.w,T.b)}</td><td></td><td></td><td></td><td></td></tr></table>`;
 const pr=[];ds.forEach(o=>{for(const x in o.hc)pr.push({id:o.id,x:+x,c:o.hc[x],w:o.hn[x],s:o.hc[x]/o.rr})});pr.sort((a,b)=>b.w-a.w);
 $('dpair').innerHTML='<table><tr><th>Dealer</th><th>Number</th><th>Rounds hit</th><th>Player win</th><th>Share of dealer rounds</th></tr>'+pr.slice(0,15).map(p=>`<tr class="click" data-dl="${p.id}"><td>Dealer ${p.id}</td><td><span class="pill" style="background:${ncol(p.x)}">${p.x}</span></td><td>${p.c}</td><td class="up">${eur(p.w)}</td><td>${(p.s*100).toFixed(1)}%</td></tr>`).join('')+'</table>'}
+/* ---------- export (PDF / Excel) ---------- */
+const PDFLIBS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'],EXJS='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',LIBP={};
+function loadLib(u){return LIBP[u]||(LIBP[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete LIBP[u];rej(new Error('Could not load a required library. Check your connection.'))};document.head.appendChild(s)}))}
+async function saveFile(name,blob){let dl=null;try{if(typeof claude!=='undefined'&&claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
+if(dl){await dl.save({filename:name,data:blob});return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const today=()=>new Date().toISOString().slice(0,10),tnm=k=>TYPES.find(x=>x[0]===k)[1];
+function filtText(){return [['Table',S.t==='ALL'?'All tables':'Table '+S.t],['Dealer',!HASD?'Not in file':S.dl==='ALL'?'All dealers':'Dealer '+S.dl],['Date range',S.d0===DB.min&&S.d1===DB.max?`All data (${DB.min} to ${DB.max})`:`${S.d0} to ${S.d1}`],['Player',S.pl==='ALL'?'All players':'Player '+S.pl],['Bet type',S.f==='ALL'?'All bet types':tnm(S.f)],['Wheel metric',MN[S.m]]]}
+const expMsg=e=>e&&e.code==='declined'?'Save cancelled.':(e&&e.message)||String(e);
+/* ---- PDF ---- */
+const LIGHT={bg:'#f4f5f8',card:'#ffffff',ink:'#14181f',mute:'#667085',line:'#e3e6ec',zero:'#e9ecf2',acc:'#1f6feb',red:'#d6352b',blk:'#1b1f27',grn:'#0f7a3d',up:'#d6352b',dn:'#1f6feb',cb:'#3b82f6',cw:'#f59e0b'};
+function svgPng(svg,scale){return new Promise((res,rej)=>{let s=svg.replace(/var\(--([a-z]+)\)/g,(m,k)=>LIGHT[k]||'#888');const vb=s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!vb)return rej(new Error('Chart not available.'));const w=+vb[1],h=+vb[2];
+s=s.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" font-family="Helvetica,Arial,sans-serif" `);
+const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);res({url:c.toDataURL('image/png'),w,h})};img.onerror=()=>rej(new Error('Chart rendering failed.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const pu=s=>String(s==null?'':s).replace(/[−–—]/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\u00a0/g,' ').replace(/[^\x00-\xFF€]/g,'');
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function domTbl(id,idx){const el=$(id),tb=el&&el.querySelectorAll('table')[idx||0];if(!tb)return null;const trs=[...tb.querySelectorAll('tr')],hc=[...trs[0].children],keep=hc.map(th=>th.dataset.ns===undefined);
+const txt=c=>{const k=c.cloneNode(true);k.querySelectorAll('.sb,i.dot').forEach(x=>x.remove());return pu(k.textContent.replace(/\s+/g,' ').trim())};
+const head=hc.filter((_,i)=>keep[i]).map(txt),body=[],tot=[];trs.slice(1).forEach(r=>{const row=[...r.children].filter((_,i)=>keep[i]).map(txt);(r.classList.contains('tot')?tot:body).push(row)});return{head,body,tot}}
+function ptxt(p){const c=p.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));c.querySelectorAll('.pill').forEach(s=>s.textContent=s.textContent+' ');return pu(c.textContent.replace(/[ \t]+/g,' ').trim())}
+async function exportPDF(){if(!L.length||!V.A)return;
+try{$('ld').classList.add('on');await prog(2,'Preparing PDF report…','Loading PDF libraries');await loadLib(PDFLIBS[0]);window.jsPDF=window.jspdf.jsPDF;await loadLib(PDFLIBS[1]);
+const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),PW=297,PH=210,M=12,TOP=22,BOT=PH-16,W=PW-2*M;let y=TOP;
+const INK=[20,24,31],MUT=[102,112,125],ACC=[31,111,235],LN=[227,230,236],A=V.A,AB=V.AB,TY=V.TY,ft=filtText(),gen=new Date().toLocaleString('en-GB');
+const E=v=>pu(eur(v)),SG=v=>pu(sg(v)),np=()=>{doc.addPage();y=TOP},ens=h=>{if(y+h>BOT)np()};
+const sec=(t,sub)=>{ens(18);doc.setFillColor(...ACC);doc.rect(M,y,1.6,6.5,'F');doc.setFont('helvetica','bold').setFontSize(13).setTextColor(...INK);doc.text(pu(t),M+4,y+5);const w=doc.getTextWidth(pu(t));if(sub){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(...MUT);doc.text(pu(sub),M+8+w,y+5)}y+=11};
+const sub2=(t,x)=>{doc.setFont('helvetica','bold').setFontSize(9).setTextColor(...INK);doc.text(pu(t),x,y+3)};
+const para=(t,fs,col,w)=>{doc.setFont('helvetica','normal').setFontSize(fs||8.5).setTextColor(...(col||MUT));const ls=doc.splitTextToSize(pu(t),w||W);ens(ls.length*(fs?fs*.5:4.2)+3);doc.text(ls,M,y+3);y+=ls.length*(fs?fs*.5:4.2)+3};
+const card=(x,yy,w,h,lab,val,sub,col)=>{doc.setDrawColor(...LN).setFillColor(255,255,255);doc.roundedRect(x,yy,w,h,2.5,2.5,'FD');doc.setFont('helvetica','bold').setFontSize(7).setTextColor(...MUT);doc.text(pu(lab).toUpperCase(),x+4,yy+6);doc.setFontSize(16).setTextColor(...(col||INK));doc.text(pu(val),x+4,yy+15);doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text(pu(sub||''),x+4,yy+21)};
+const tbl=(id,idx,o={})=>{const t=domTbl(id,idx);if(!t||!t.body.length)return false;ens(24);doc.autoTable({head:[t.head],body:t.body,foot:t.tot.length?t.tot:undefined,showFoot:'lastPage',startY:y,margin:{left:o.left||M,right:M,top:TOP,bottom:16},tableWidth:o.width||'auto',theme:'grid',
+styles:{font:'helvetica',fontSize:o.fs||7.5,cellPadding:o.pad||1.4,lineColor:LN,lineWidth:.15,textColor:INK,overflow:'linebreak'},headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[233,236,242],textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,249,252]},columnStyles:{0:{fontStyle:'bold'}},
+didParseCell:d=>{const c=d.cell,tx=(c.text||[]).join('');c.styles.halign=d.column.index?'right':'left';if(d.section==='head')return;if(/^\+[€\d]/.test(tx))c.styles.textColor=[214,53,43];else if(/^-[€\d]/.test(tx))c.styles.textColor=[31,111,235];else if(tx==='Alert'){c.styles.textColor=[214,53,43];c.styles.fontStyle='bold'}else if(tx==='Watch'){c.styles.textColor=[185,122,0];c.styles.fontStyle='bold'}}});
+y=doc.lastAutoTable.finalY+6;return true};
+const svgOf=id=>{const e=$(id)&&$(id).querySelector('svg');return e?e.outerHTML:null};
+const img=async(id,x,w,sc)=>{const s=svgOf(id);if(!s)return 0;const p=await svgPng(s,sc||2.4),h=w*p.h/p.w;doc.addImage(p.url,'PNG',x,y,w,h);return h};
+/* page 1 */
+doc.setFillColor(...INK);doc.rect(0,0,PW,40,'F');doc.setFillColor(...ACC);doc.rect(0,40,PW,1.6,'F');
+doc.setTextColor(255,255,255).setFont('helvetica','bold').setFontSize(24);doc.text('Roulette Exposure & Results Report',M,19);
+doc.setFont('helvetica','normal').setFontSize(10).setTextColor(190,200,215);doc.text(pu(`Generated ${gen}  |  Source file: ${FILEI.name||'uploaded file'}`),M,28);doc.text(pu(`${L.length.toLocaleString()} lines imported  |  ${DB.min} to ${DB.max}`),M,34);
+y=47;sec('Applied filters','the report reflects exactly this selection');
+const bw=(W-8)/3;ft.forEach(([k,v],i)=>{const x=M+(i%3)*(bw+4),yy=y+Math.floor(i/3)*16;doc.setDrawColor(...LN).setFillColor(248,249,252);doc.roundedRect(x,yy,bw,14,2,2,'FD');doc.setFont('helvetica','bold').setFontSize(7).setTextColor(...MUT);doc.text(pu(k).toUpperCase(),x+4,yy+5);doc.setFontSize(10).setTextColor(...INK);doc.text(doc.splitTextToSize(pu(v),bw-8)[0],x+4,yy+11)});y+=35;
+sec('Key figures');const cw4=(W-12)/4,cw3=(W-8)/3,UP=[214,53,43],DN=[31,111,235],cov=AB.B.filter(v=>v>1e-9).length;
+[['Total bet',E(A.b),`${A.lines.toLocaleString()} lines | ${A.rounds.toLocaleString()} rounds`],['Total win',E(A.w),`Largest win ${A.mx?E(A.mx.w):'-'}`],['Player net',SG(A.n),'player view (win - bet)',A.n>0.004?UP:A.n<-0.004?DN:INK],['House result',SG(-A.n),'positive = house ahead',-A.n>0.004?DN:-A.n<-0.004?UP:INK]].forEach((c,i)=>card(M+i*(cw4+4),y,cw4,24,c[0],c[1],c[2],c[3]));y+=28;
+[['RTP (return to player)',pct(A.w,A.b),'win / bet'],['Hit rate',pct(A.hit,A.lines),`${A.hit.toLocaleString()} winning lines of ${A.lines.toLocaleString()}`],['Number coverage',`${cov} / 37`,'numbers with at least one bet']].forEach((c,i)=>card(M+i*(cw3+4),y,cw3,24,c[0],c[1],c[2]));y+=29;
+const pk=A[S.m].indexOf(Math.max(...A[S.m])),hl=[];
+if(A.ub||A.uw)hl.push(`${E(A.ub)} bet and ${E(A.uw)} won sit on Other Game records or unrecognised positions: included in totals, not on the wheel.`);
+if(Math.max(...A[S.m])>0)hl.push(`Highest ${MN[S.m].toLowerCase()} on number ${pk} (${S.m==='N'?SG(A[S.m][pk]):E(A[S.m][pk])}).`);
+if(V.ds){const al=V.ds.filter(o=>o.V>0&&Math.abs(o.z)>=3).length;hl.push(`${V.ds.length} dealers in selection, ${al} with a luck score beyond |3| (indicator for review, not proof).`)}
+if(hl.length){sub2('Highlights',M);y+=5;hl.forEach(t=>para('- '+t,8.5,INK))}
+/* page 2: wheel */
+await prog(20,'Building PDF…','Roulette wheel');np();sec('Roulette wheel exposure',`${MN[S.m]} | ${S.f==='ALL'?'all bet types':tnm(S.f)}`);
+const wp=await svgPng(svgOf('wheel'),3);doc.addImage(wp.url,'PNG',M,y,146,146);
+const rx=M+154,rw=W-154;doc.setFont('helvetica','bold').setFontSize(9).setTextColor(...INK);doc.text('Colour scale',rx,y+3);
+const sc=mkSc(A[S.m],S.m);if(sc.mx){for(let i=0;i<80;i++){const u=i/79;const c=S.m==='N'?ct(Math.abs(u*2-1),u<.5,'N'):ct(u,false,S.m);doc.setFillColor(...c);doc.rect(rx+i*rw/80,y+6,rw/80+.15,5,'F')}
+doc.setFont('helvetica','normal').setFontSize(7).setTextColor(...MUT);const tk=S.m==='N'?[[-1,0],[-.25,.25],[0,.5],[.25,.75],[1,1]]:[[0,0],[.05,Math.sqrt(.05)],[.25,.5],[.5,Math.sqrt(.5)],[1,1]];tk.forEach(([v,p],i)=>doc.text(pu(S.m==='N'?sg(sc.mx*v):eur(sc.mx*v)),rx+p*rw,y+15,{align:i===0?'left':i===tk.length-1?'right':'center'}))}
+doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);const lg=doc.splitTextToSize(pu(S.m==='N'?'Blue favours the house, red costs the house (player ahead). Square-root scale. White outline marks the densest 5-number neighbourhood; inner bars show size.':'Blue = low, green/yellow = medium, red = high exposure, grey = none. Square-root scale. White outline marks the densest 5-number neighbourhood; inner bars show size.'),rw);doc.text(lg,rx,y+20);
+const M0=A[S.m],ord=[...Array(37).keys()].sort((a,b)=>M0[b]-M0[a]||a-b).slice(0,10);const tt=sum(M0);
+doc.autoTable({head:[['Rank','Number','Colour',MN[S.m],'Share']],body:ord.map((n,i)=>[i+1,n,cname(n),S.m==='N'?SG(M0[n]):E(M0[n]),S.m==='N'?'-':pct(M0[n],tt)]),startY:y+34,margin:{left:rx,right:M,top:TOP,bottom:16},tableWidth:rw,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:1.5,lineColor:LN,lineWidth:.15,textColor:INK},headStyles:{fillColor:INK,textColor:255},alternateRowStyles:{fillColor:[248,249,252]},didParseCell:d=>{if(d.section==='body'&&d.column.index===1){const n=+d.cell.text[0];d.cell.styles.fontStyle='bold';d.cell.styles.textColor=n===0?[15,122,61]:RED.has(n)?[214,53,43]:INK}}});
+y+=150;
+/* page 3: charts */
+await prog(35,'Building PDF…','Charts');np();sec('Bet vs win and cumulative net result');
+const hw=(W-5)/2;sub2('Bet vs win by period',M);sub2('Cumulative net result (player view)',M+hw+5);y+=5;const h1=await img('ch1',M,hw),h2=await img('ch2',M+hw+5,hw);y+=Math.max(h1,h2)+6;
+ens(70);sub2('Activity by hour of day',M);sub2('Largest winning lines',M+hw+5);y+=5;const yy0=y,h3=await img('ch3',M,hw);const ys=y;y=yy0;tbl('big',0,{left:M+hw+5,width:hw,fs:7});y=Math.max(y,ys+h3+6);
+/* page 4: bet types */
+await prog(48,'Building PDF…','Bet types');np();sec('Bet type breakdown',"includes Even Chances and Other Game");
+let sx=M;const ttl=AB.b||1;doc.setLineWidth(.1);for(const k of Object.keys(TY)){const w=TY[k].b/ttl*W;if(w<=0)continue;doc.setFillColor(...hx(TC[k]));doc.rect(sx,y,w,6,'F');sx+=w}y+=10;
+let lx=M;Object.keys(TY).forEach(k=>{doc.setFillColor(...hx(TC[k]));doc.circle(lx+1.5,y+1.5,1.4,'F');doc.setFont('helvetica','normal').setFontSize(8).setTextColor(...INK);const t=`${tnm(k)} ${pct(TY[k].b,ttl)}`;doc.text(pu(t),lx+4.5,y+2.8);lx+=doc.getTextWidth(pu(t))+10});y+=8;
+tbl('tmix',0,{fs:8.5,pad:2});
+const minis=[...$('multi').querySelectorAll('.mini')];if(minis.length){ens(70);sec('Bet types vs combined exposure',`${MN[S.m]} | shared colour scale`);const mw=(W-4*5)/5;let col=0;for(const m of minis){if(col===5){col=0;y+=mw+12;ens(mw+12)}const s=m.querySelector('svg').outerHTML,p=await svgPng(s,2.2),x=M+col*(mw+5);doc.setFont('helvetica','bold').setFontSize(8.5).setTextColor(...INK);doc.text(pu(m.querySelector('b').textContent),x+mw/2,y+3,{align:'center'});doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text(pu(m.querySelector('span').textContent),x+mw/2,y+7,{align:'center'});doc.addImage(p.url,'PNG',x,y+8,mw,mw);col++}y+=mw+14}
+/* tables & exposure */
+await prog(60,'Building PDF…','Tables and exposure');np();sec('Table analysis',S.t==='ALL'?'all tables in the selection':'filtered to Table '+S.t);tbl('tcmp',0,{fs:8});
+np();sec('Exposure, concentration and sectors');
+[...$('conc').querySelectorAll('p')].forEach(p=>para(ptxt(p),8.5,INK));tbl('conc',0,{fs:8});
+ens(30);[...$('low').querySelectorAll('p')].forEach(p=>para(ptxt(p),8.5,INK));
+/* number breakdown */
+np();sec('Number-by-number breakdown','Bet, win and net result per number (allocated by coverage)');tbl('brk',0,{fs:6.5,pad:.5});
+/* dealers */
+if(HASD&&V.ds&&V.ds.length){await prog(72,'Building PDF…','Dealer analysis');np();sec('Dealer analysis','indicators for possible dealer-player collusion');para(ptxt($('dsum')),8.5,INK);
+sub2('Luck score vs bet volume',M);sub2('Largest dealer results (player net, top 14 by size)',M+hw+5);y+=5;const ys0=y;const hs=await img('dsc',M,hw,2.2);
+const dl=[...V.ds].sort((a,b)=>Math.abs(b.n)-Math.abs(a.n)).slice(0,14),mx=Math.max(.01,...dl.map(o=>Math.abs(o.n))),bx=M+hw+5,cx=bx+16+34;
+dl.forEach((o,i)=>{const yy=ys0+i*4.9;doc.setFont('helvetica','bold').setFontSize(7.5).setTextColor(...INK);doc.text('D'+o.id,bx,yy+3.2);const L2=Math.abs(o.n)/mx*34;doc.setFillColor(...(o.n>=0?[214,53,43]:[31,111,235]));doc.rect(o.n>=0?cx:cx-L2,yy+.6,L2,3.2,'F');doc.setFont('helvetica','normal').setFontSize(7).setTextColor(...MUT);doc.text(pu(`${sg(o.n)}  (${(o.mg*100).toFixed(1)}%)`),bx+hw,yy+3.2,{align:'right'})});
+doc.setDrawColor(...MUT).setLineWidth(.2).line(cx,ys0,cx,ys0+14*4.9);y=Math.max(ys0+14*4.9,ys0+hs)+6;
+await prog(80,'Building PDF…','Dealer heatmap');ens(95);sub2('Winning numbers by dealer (wheel order; player win in rounds where the number hit)',M);y+=5;const hh=await img('dhm',M,W,2);y+=hh+3;para('Winning numbers are inferred per round: covered by every winning line and by no losing line; unresolved rounds are left out.',7.5);
+np();sec('Dealer table');tbl('dtab',0,{fs:7,pad:1});ens(40);sec('Largest dealer-number wins');tbl('dpair',0,{fs:8})}
+/* validation */
+await prog(90,'Building PDF…','Validation');np();sec('Data validation and reconciliation','whole file, independent of filters');
+para(`File: ${FILEI.name||'-'} | rows read ${(FILEI.rows||0).toLocaleString()} | lines imported ${L.length.toLocaleString()} | rows skipped ${(FILEI.skip||0).toLocaleString()}`,8.5,INK);
+sub2('Per table: file totals vs amounts allocated to numbers',M);y+=5;tbl('val',0,{fs:7});ens(60);sub2('By bet type',M);y+=5;tbl('val',1,{fs:8,width:150});ens(40);sub2('By game type',M);y+=5;tbl('val',2,{fs:8,width:150});
+para('Method: each line is spread equally across the numbers it covers (Straight 100%, Split /2, Street /3, Corner /4, Six Line /6, Column and Dozen /12, Red, Black, Odd, Even, Low and High /18 with 0 excluded). Win and net use the same split, so per-number win and net are attributed results, not spin outcomes. Other Game records and unrecognised positions are never placed on the wheel but remain in all totals. Net uses the NET EUR column when present.',8);
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);if(i>1){doc.setFillColor(...INK);doc.rect(0,0,PW,12,'F');doc.setFillColor(...ACC);doc.rect(0,12,PW,.8,'F');doc.setTextColor(255,255,255).setFont('helvetica','bold').setFontSize(9);doc.text('Roulette Exposure & Results Report',M,7.8);doc.setFont('helvetica','normal').setFontSize(7).setTextColor(190,200,215);doc.text(pu(ft.slice(0,5).map(([k,v])=>k+': '+v.replace(/All data \(.*\)/,'All data')).join('  |  ')),PW-M,7.8,{align:'right'})}
+doc.setDrawColor(...LN).setLineWidth(.2).line(M,PH-11,PW-M,PH-11);doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text('Generated '+gen,M,PH-6.5);doc.text(`Page ${i} of ${n}`,PW-M,PH-6.5,{align:'right'})}
+await prog(97,'Saving PDF…','');await saveFile(`Roulette_Report_${today()}.pdf`,doc.output('blob'));await prog(100,'Done');await new Promise(r=>setTimeout(r,300));$('ld').classList.remove('on')}
+catch(e){$('ld').classList.remove('on');$('imp').textContent='PDF export: '+expMsg(e);console.error(e)}}
+/* ---- Excel ---- */
+const colL=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+async function exportXLSX(){if(!L.length||!V.A)return;
+try{$('ld').classList.add('on');await prog(2,'Preparing Excel export…','Loading Excel library');await loadLib(EXJS);
+const wb=new ExcelJS.Workbook();wb.creator='Roulette Exposure & Results Dashboard';wb.created=new Date();
+const FE='"€"#,##0.00;-"€"#,##0.00',FP='0.0%',FI='#,##0',FZ='+0.00;-0.00;0.00';
+const bd={style:'thin',color:{argb:'FFE3E6EC'}},BD={top:bd,left:bd,right:bd,bottom:bd},HF={type:'pattern',pattern:'solid',fgColor:{argb:'FF14181F'}},TF={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9ECF2'}},AF={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8F9FC'}};
+const ft=filtText(),fline=ft.map(([k,v])=>k+': '+v).join('  |  '),A=V.A,AB=V.AB,TY=V.TY,tys=Object.keys(TY);
+const cfr=()=>[{type:'cellIs',operator:'greaterThan',formulae:[0],priority:1,style:{font:{color:{argb:'FFD6352B'},bold:true}}},{type:'cellIs',operator:'lessThan',formulae:[0],priority:2,style:{font:{color:{argb:'FF1F6FEB'},bold:true}}}];
+const sheet=(name,title,widths,note)=>{const ws=wb.addWorksheet(name,{views:[{showGridLines:false}]});ws.getCell('A1').value=title;ws.getCell('A1').font={bold:true,size:15,color:{argb:'FF14181F'}};ws.getCell('A2').value=note||('Filters: '+fline);ws.getCell('A2').font={italic:true,color:{argb:'FF667085'}};widths.forEach((w,i)=>ws.getColumn(i+1).width=w);return ws};
+const put=(ws,r0,heads,rows,fmts,o={})=>{const hr=ws.getRow(r0);heads.forEach((t,i)=>{const c=hr.getCell(i+1);c.value=t;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=HF;c.border=BD;c.alignment={vertical:'middle',horizontal:i?'right':'left',wrapText:true}});hr.height=30;
+rows.forEach((rw,k)=>{const r=ws.getRow(r0+1+k);rw.forEach((v,i)=>{const c=r.getCell(i+1);if(v!==null&&v!==undefined&&v!==''){c.value=typeof v==='number'?Math.round(v*1e8)/1e8:v}if(fmts[i])c.numFmt=fmts[i];c.border=BD;if(i)c.alignment={horizontal:'right'};if(k%2)c.fill=AF})});
+const f=r0+1,l=r0+rows.length;let t=null;
+if(o.tot&&rows.length){t=l+1;const r=ws.getRow(t),sums=heads.map((_,i)=>rows.reduce((s,x)=>s+(typeof x[i]==='number'?x[i]:0),0));heads.forEach((_,i)=>{const c=r.getCell(i+1),sp=o.tot[i];if(i===0)c.value='Total';else if(sp==='sum'){const L2=colL(i+1);c.value={formula:`SUM(${L2}${f}:${L2}${l})`,result:sums[i]}}else if(Array.isArray(sp)){c.value={formula:`IFERROR(${colL(sp[0]+1)}${t}/${colL(sp[1]+1)}${t},0)`,result:sums[sp[1]]?sums[sp[0]]/sums[sp[1]]:0}}else if(sp!==undefined&&sp!==null)c.value=sp;
+c.font={bold:true};c.fill=TF;c.border=BD;if(fmts[i])c.numFmt=fmts[i];if(i)c.alignment={horizontal:'right'}})}
+(o.cf||[]).forEach(i=>ws.addConditionalFormatting({ref:`${colL(i+1)}${f}:${colL(i+1)}${t||l}`,rules:cfr()}));
+if(o.filter&&rows.length)ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:heads.length}};
+if(o.freeze)ws.views=[{state:'frozen',ySplit:r0,showGridLines:false}];return{h:r0,f,l,t}};
+const sectOf=n=>Object.keys(SECT).find(k=>SECT[k].includes(n))||'';
+const hid=(a,b)=>b?a/b:0;
+/* Summary */
+await prog(8,'Building Excel…','Summary');
+{const ws=sheet('Summary','Roulette Exposure & Results Dashboard: Export',[34,38,22,22]);ws.getCell('A2').value='Generated '+new Date().toLocaleString('en-GB')+'  |  Source file: '+(FILEI.name||'-');
+ws.getCell('A4').value='Applied filters';ws.getCell('A4').font={bold:true,size:12};put(ws,5,['Filter','Selection'],ft,[null,null]);
+const cov=AB.B.filter(v=>v>1e-9).length;let r0=5+ft.length+3;ws.getCell('A'+(r0-1)).value='Key figures (current selection)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const kp=[['Total bet (EUR)',A.b,FE],['Total win (EUR)',A.w,FE],['Player net (EUR)',A.n,FE],['House result (EUR)',-A.n,FE],['RTP (win / bet)',hid(A.w,A.b),FP],['Hit rate (winning lines / lines)',hid(A.hit,A.lines),FP],['Lines',A.lines,FI],['Rounds',A.rounds,FI],['Numbers covered (of 37)',cov,FI],['Bet on Other Game / unrecognised lines (EUR)',A.ub,FE],['Win on Other Game / unrecognised lines (EUR)',A.uw,FE],['Largest single win (EUR)',A.mx?A.mx.w:0,FE]];
+const pr=put(ws,r0,['Metric','Value'],kp.map(k=>[k[0],k[1]]),[null,null]);kp.forEach((k,i)=>{const c=ws.getCell(pr.f+i,2);c.numFmt=k[2];if(i===2||i===3)c.font={bold:true,color:{argb:(i===2?k[1]:-k[1])>0.004?'FFD6352B':(i===2?k[1]:-k[1])<-0.004?'FF1F6FEB':'FF14181F'}}});
+r0=pr.l+3;ws.getCell('A'+(r0-1)).value='Whole file (independent of filters)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const fb=L.reduce((s,l)=>s+l.b,0),fw=L.reduce((s,l)=>s+l.w,0),fn=L.reduce((s,l)=>s+l.nt,0);
+const wf=[['Rows read from file',FILEI.rows||0,FI],['Lines imported',L.length,FI],['Rows skipped (invalid date)',FILEI.skip||0,FI],['Date range',DB.min+' to '+DB.max,null],['Tables',new Set(L.map(l=>l.t)).size,FI],['Dealers',HASD?new Set(L.map(l=>l.dl)).size:'n/a',FI],['Players',new Set(L.map(l=>l.pl)).size,FI],['Total bet (EUR)',fb,FE],['Total win (EUR)',fw,FE],['Player net (EUR)',fn,FE]];
+const p2=put(ws,r0,['Metric','Value'],wf.map(k=>[k[0],k[1]]),[null,null]);wf.forEach((k,i)=>{if(k[2])ws.getCell(p2.f+i,2).numFmt=k[2]});
+const nr=p2.l+3;ws.getCell('A'+nr).value='Colour convention: red = player ahead (costs the house), blue = player behind (favours the house). Net result uses the NET EUR column when present, otherwise Win - Bet. Amounts in EUR.';ws.getCell('A'+nr).font={italic:true,color:{argb:'FF667085'}}}
+/* Raw data */
+await prog(14,'Building Excel…','Raw data');
+{const ws=wb.addWorksheet('Raw Data',{views:[{state:'frozen',ySplit:1}]});const hdr=[...RAW.hdr],nc=hdr.length,dI=hdr.findIndex(h=>nk(h)==='date'),tI=hdr.findIndex(h=>nk(h)==='time');
+const hr=ws.addRow([...hdr,'Dashboard Bet Type']);hr.eachCell((c,i)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=i>nc?{type:'pattern',pattern:'solid',fgColor:{argb:'FF1F6FEB'}}:HF;c.alignment={vertical:'middle'}});hr.height=22;
+const tyBy=new Array(RAW.rows.length).fill('(not imported)');L.forEach(l=>{tyBy[l.ri]=tnm(l.ty)});
+for(let i=0;i<RAW.rows.length;i++){const src=RAW.rows[i],row=[];for(let j=0;j<nc;j++)row.push(src&&src[j]!==undefined?src[j]:null);row.push(tyBy[i]);const r=ws.addRow(row);if(dI>=0&&typeof row[dI]==='number')r.getCell(dI+1).numFmt='yyyy-mm-dd';if(tI>=0&&typeof row[tI]==='number')r.getCell(tI+1).numFmt='hh:mm:ss';
+if(i%4000===3999)await prog(14+i/RAW.rows.length*30,'Building Excel…',`Raw data: ${(i+1).toLocaleString()} of ${RAW.rows.length.toLocaleString()} rows`)}
+hdr.forEach((h,i)=>{const k=nk(h);ws.getColumn(i+1).width=k==='betposition'?24:k==='date'||k==='time'?12:k.endsWith('eur')?13:k==='gametype'?16:14});ws.getColumn(nc+1).width=18;ws.autoFilter={from:{row:1,column:1},to:{row:1,column:nc+1}}}
+/* Bet types */
+await prog(46,'Building Excel…','Bet type analysis');
+{const ws=sheet('Bet Type Analysis','Bet Type Analysis',[24,10,10,14,14,16,16,10,10,12,14,14]);const ttl=AB.b||1;
+const rows=tys.map(k=>{const g=TY[k];return [tnm(k),g.lines,g.rounds,g.b,g.w,g.n,-g.n,hid(g.w,g.b),hid(g.hit,g.lines),g.b/ttl,hid(g.b,g.lines),(k==='Game'||k==='Other')?null:g.B.filter(v=>v>1e-9).length]});
+const r=put(ws,4,['Bet type','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','RTP','Hit rate','Share of bet','Avg bet per line','Numbers covered'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FI],{tot:[0,'sum',AB.rounds,'sum','sum','sum','sum',[4,3],hid(AB.hit,AB.lines),'sum',[3,1],AB.B.filter(v=>v>1e-9).length],cf:[5,6],filter:true,freeze:true});
+ws.getCell('A'+(r.t+2)).value='Even Chances = Red, Black, Odd, Even, Low (1-18) and High (19-36); each covers 18 numbers and never includes 0. Other Game = records whose Game Type is not roulette (not placed on the wheel). Unrecognised = roulette positions the dashboard could not classify.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}
+/* Tables */
+await prog(52,'Building Excel…','Table analysis');
+{const ws=sheet('Table Analysis','Table Analysis',[12,10,10,14,14,16,16,10,10,12,16,12,12,16,16]);const all=flt('t'),G={};all.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const tot=agg(all),ttl=tot.b||1;
+const ks=Object.keys(G).sort((a,b)=>G[b].reduce((s,l)=>s+l.b,0)-G[a].reduce((s,l)=>s+l.b,0));
+const rows=ks.map(k=>{const g=agg(G[k]),pk=g.B.indexOf(Math.max(...g.B));return ['Table '+k,g.lines,g.rounds,g.b,g.w,g.n,-g.n,hid(g.w,g.b),hid(g.hit,g.lines),g.b/ttl,g.ub,g.B.filter(v=>v>1e-9).length,Math.max(...g.B)>0?pk:null,Math.max(...g.B),sum(g.B)?best(g.B,5).sum/sum(g.B):0]});
+put(ws,4,['Table','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','RTP','Hit rate','Share of bet','Bet not on numbers (EUR)','Numbers covered','Peak number','Peak number bet (EUR)','Densest 5 neighbours (share of bet)'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FI,'0',FE,FP],{tot:[0,'sum',tot.rounds,'sum','sum','sum','sum',[4,3],hid(tot.hit,tot.lines),'sum','sum',tot.B.filter(v=>v>1e-9).length,null,null,null],cf:[5,6],filter:true,freeze:true})}
+/* Dealers */
+await prog(58,'Building Excel…','Dealer analysis');
+{const ws=sheet('Dealer Analysis','Dealer Analysis',[12,10,10,14,14,16,16,12,10,10,14,16,10,10,14,12,10]);
+if(!HASD||!V.ds){ws.getCell('A4').value='The imported file has no Dealer ID column.'}else{const ds=[...V.ds].sort((a,b)=>b.n-a.n),ttl=sum(ds.map(o=>o.b))||1;
+const rows=ds.map(o=>[ 'Dealer '+o.id,o.lines,o.rounds,o.b,o.w,o.n,-o.n,o.mg,hid(o.w,o.b),hid(o.hit,o.lines),o.big,o.E,o.V>0?o.z:null,o.V>0?(Math.abs(o.z)>=3?'Alert':Math.abs(o.z)>=2?'Watch':'-'):'-',o.rr,o.top>=0?o.top:null,o.top>=0?o.topc:null,o.b/ttl]);
+const r=put(ws,4,['Dealer','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','House margin','RTP','Hit rate','Largest win (EUR)','Expected win at 97.3% RTP (EUR)','Luck score z','Flag','Rounds with resolved winning number','Most-hit number','Times hit','Share of bet'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FE,FZ,null,FI,'0',FI,FP],{tot:[0,'sum','',  'sum','sum','sum','sum',[6,3],[4,3],hid(ds.reduce((s,o)=>s+o.hit,0),ds.reduce((s,o)=>s+o.lines,0)),null,'sum',null,null,'sum',null,null,'sum'],cf:[5,6,12],filter:true,freeze:true});
+ws.getCell('A'+(r.t+2)).value='Luck score z = (actual win - expected win at 97.3% return) / statistical spread of the bets. |z| >= 3 = Alert, 2 to 3 = Watch. An indicator for review, not proof of collusion; with many dealers some will exceed |2| by chance.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}}
+/* Numbers */
+await prog(66,'Building Excel…','Number breakdown');
+{const tk=tys.filter(k=>k!=='Game'&&k!=='Other');const ws=sheet('Number Breakdown','Number Breakdown',[10,10,13,12,14,14,16,10,12,...tk.map(()=>16)]);const tt=sum(A.B)||1;
+const rows=ORDER.map(n=>n).sort((a,b)=>a-b).map(n=>[n,cname(n),sectOf(n),ORDER.indexOf(n)+1,A.B[n],A.W[n],A.N[n],hid(A.W[n],A.B[n]),A.B[n]/tt,...tk.map(k=>TY[k].B[n])]);
+const r=put(ws,4,['Number','Colour','Sector','Wheel position','Bet (EUR)','Win (EUR)','Net result (EUR)','RTP','Share of bet',...tk.map(k=>'Bet: '+tnm(k))],rows,[ '0',null,null,'0',FE,FE,FE,FP,FP,...tk.map(()=>FE)],{tot:[0,null,null,null,'sum','sum','sum',[5,4],'sum',...tk.map(()=> 'sum')],cf:[6],filter:true,freeze:true});
+rows.forEach((rw,i)=>{const c=ws.getCell(r.f+i,2),k=rw[1];c.fill={type:'pattern',pattern:'solid',fgColor:{argb:k==='Red'?'FFD6352B':k==='Green'?'FF0F7A3D':'FF1B1F27'}};c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center'}});
+ws.getCell('A'+(r.t+2)).value='Bet, win and net per number are attributed by coverage (each line is split equally across the numbers it covers). Other Game and unrecognised lines are not included.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}
+/* Exposure */
+await prog(74,'Building Excel…','Exposure analysis');
+{const ws=sheet('Exposure Analysis','Exposure Analysis',[26,16,16,16,16,14,14,18]);ws.getCell('A4').value='Sectors';ws.getCell('A4').font={bold:true,size:12};const tb=sum(A.B)||1;
+const sr=Object.entries(SECT).map(([k,ns])=>{const b=sum(ns.map(n=>A.B[n])),w=sum(ns.map(n=>A.W[n])),nn=sum(ns.map(n=>A.N[n]));return [k,ns.length,b,w,nn,b/tb,ns.length/37,b/tb-ns.length/37]});
+const p1=put(ws,5,['Sector','Numbers','Bet (EUR)','Win (EUR)','Net result (EUR)','Share of bet','Fair share','Over / under weight'],sr,[null,FI,FE,FE,FE,FP,FP,'+0.0%;-0.0%;0.0%'],{tot:[0,'sum','sum','sum','sum','sum','sum',null],cf:[4,7]});
+let r0=p1.t+3;ws.getCell('A'+(r0-1)).value='Concentration on neighbouring numbers (wheel order)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const nb=[];['B','W','N'].forEach(m=>[5,9].forEach(k=>{const b=best(A[m],k);nb.push([MN[m],k+' neighbours',b.nums.join(', '),b.sum,m==='N'?null:hid(b.sum,sum(A[m])),k/37])}));
+const p2=put(ws,r0,['Metric','Window','Numbers','Amount (EUR)','Share of total','Share of wheel'],nb,[null,null,null,FE,FP,FP]);
+r0=p2.l+3;ws.getCell('A'+(r0-1)).value='Coverage';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const z=ORDER.filter(n=>A.B[n]<1e-9).sort((a,b)=>a-b);let run=0,rb=0,rs=0;for(let i=0;i<74;i++){if(A.B[ORDER[i%37]]<1e-9){run++;if(run>rb&&run<=37){rb=run;rs=i-run+1}}else run=0}
+const cv2=[['Numbers covered (any bet type)',AB.B.filter(v=>v>1e-9).length],['Numbers covered (current selection)',A.B.filter(v=>v>1e-9).length],['Numbers with no bet',z.length?z.join(', '):'none'],['Longest uncovered run on the wheel',rb>1?rb+' numbers: '+Array.from({length:rb},(_,j)=>ORDER[(rs+j)%37]).join(', '):'none']];
+const p3=put(ws,r0,['Item','Value'],cv2,[null,null]);r0=p3.l+3;ws.getCell('A'+(r0-1)).value='Coverage by bet type';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+put(ws,r0,['Bet type','Numbers covered','Bet on numbers (EUR)'],tys.filter(k=>k!=='Game'&&k!=='Other').map(k=>[tnm(k),TY[k].B.filter(v=>v>1e-9).length,sum(TY[k].B)]),[null,FI,FE])}
+/* Validation */
+await prog(82,'Building Excel…','Validation');
+{const ws=sheet('Validation','Validation and Reconciliation',[26,10,14,14,14,14,14,14,14,14,14,14,14,26],'Whole file, independent of the filters.');const G={};L.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),hasNet=L.some(l=>l.nc!==null);
+const rows=ks.map(k=>{const ls=G[k],g=agg(ls),ab=sum(g.B),aw=sum(g.W),nc=ls.reduce((s,l)=>s+(l.nc||0),0),ok=Math.abs(g.b-ab-g.ub)<.005&&Math.abs(g.w-aw-g.uw)<.005;return ['Table '+k,ls.length,g.b,ab,g.ub,g.b-ab-g.ub,g.w,aw,g.uw,g.w-aw-g.uw,hasNet?nc:null,g.w-g.b,hasNet?nc-(g.w-g.b):null,ok?(g.ub?'Reconciled (some lines not on numbers)':'Reconciled'):'Check']});
+const r=put(ws,4,['Table','Lines','Bet in file (EUR)','Bet allocated to numbers','Bet not on numbers','Bet difference','Win in file (EUR)','Win allocated to numbers','Win not on numbers','Win difference','Net: NET EUR column','Net: Win - Bet','Net difference (rounding)','Status'],rows,[null,FI,FE,FE,FE,FE,FE,FE,FE,FE,FE,FE,FE,null],{tot:[0,'sum','sum','sum','sum','sum','sum','sum','sum','sum','sum','sum','sum',null],cf:[10,11],filter:true,freeze:true});
+let r0=r.t+3;ws.getCell('A'+(r0-1)).value='By bet type (whole file)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const TG={},GG={};L.forEach(l=>{const a=TG[l.ty]||(TG[l.ty]={n:0,b:0,w:0,nt:0}),k=l.g||'(blank)',g=GG[k]||(GG[k]={n:0,b:0,w:0,nt:0});a.n++;a.b+=l.b;a.w+=l.w;a.nt+=l.nt;g.n++;g.b+=l.b;g.w+=l.w;g.nt+=l.nt});
+const p2=put(ws,r0,['Bet type','Lines','Bet (EUR)','Win (EUR)','Net (EUR)'],TYPES.filter(x=>TG[x[0]]).map(([k,nm])=>[nm,TG[k].n,TG[k].b,TG[k].w,TG[k].nt]),[null,FI,FE,FE,FE],{tot:[0,'sum','sum','sum','sum'],cf:[4]});
+r0=p2.t+3;ws.getCell('A'+(r0-1)).value='By game type (whole file)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const p3=put(ws,r0,['Game type','Lines','Bet (EUR)','Win (EUR)','Net (EUR)'],Object.keys(GG).map(k=>[k,GG[k].n,GG[k].b,GG[k].w,GG[k].nt]),[null,FI,FE,FE,FE],{tot:[0,'sum','sum','sum','sum'],cf:[4]});
+r0=p3.t+3;ws.getCell('A'+(r0-1)).value='File checks';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+put(ws,r0,['Check','Value'],[['Rows read from file',FILEI.rows||0],['Lines imported',L.length],['Rows skipped (invalid date)',FILEI.skip||0],['Raw Data sheet rows',RAW.rows.length]],[null,FI])}
+await prog(92,'Writing workbook…','');const buf=await wb.xlsx.writeBuffer();
+await saveFile(`Roulette_Dashboard_Export_${today()}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+await prog(100,'Done');await new Promise(r=>setTimeout(r,300));$('ld').classList.remove('on')}
+catch(e){$('ld').classList.remove('on');$('imp').textContent='Excel export: '+expMsg(e);console.error(e)}}
+
 /* ---------- import & events ---------- */
 function loadLines(out,name,info,rd,hasD){L=out;RD=rd;HASD=hasD;SORT={};DB.min=out.reduce((m,l)=>l.d<m?l.d:m,'9999');DB.max=out.reduce((m,l)=>l.d>m?l.d:m,'0');S={...S,t:'ALL',f:'ALL',d0:DB.min,d1:DB.max,pl:'ALL',dl:'ALL',sel:null};
-const tb={};L.forEach(l=>tb[l.t]=(tb[l.t]||0)+l.b);S.t=Object.keys(tb).sort((a,b)=>tb[b]-tb[a])[0];buildVal();render();$('imp').textContent=`${name}: ${L.length.toLocaleString()} lines · ${DB.min} to ${DB.max}. ${info}`}
+S.t='ALL';buildVal();render();$('imp').textContent=`${name}: ${L.length.toLocaleString()} lines · ${DB.min} to ${DB.max}. ${info}`}
 const tick=()=>new Promise(r=>setTimeout(r,25));
 async function prog(p,txt,sub){p=Math.max(0,Math.min(100,p));$('lpc').textContent=Math.round(p)+'%';$('lrg').style.strokeDashoffset=339.29*(1-p/100);$('lbi').style.width=p+'%';if(txt)$('lst').textContent=txt;if(sub!==undefined)$('lsub').textContent=sub;await tick()}
 function readFile(f,cb){return new Promise((res,rej)=>{const r=new FileReader();r.onprogress=e=>{if(e.lengthComputable)cb(e.loaded/e.total)};r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsArrayBuffer(f)})}
@@ -288,18 +486,18 @@ async function importFile(f){try{if(!/\.(xlsx|xls|csv)$/i.test(f.name))throw new
 if(typeof XLSX==='undefined')throw new Error('The spreadsheet reader could not be loaded (check your connection).');
 $('ld').classList.add('on');await prog(1,'Reading file…',f.name+' · '+Math.round(f.size/1024).toLocaleString()+' KB');
 const buf=await readFile(f,x=>prog(1+x*19));await prog(22,'Opening workbook…');
-const wb=XLSX.read(buf,{type:'array'});await prog(36,'Extracting rows…');
+const wb=XLSX.read(buf,{type:'array',raw:/\.csv$/i.test(f.name)});await prog(36,'Extracting rows…');
 const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true});await prog(42,'Validating columns…');
-PM={};const r=await parseRows(rows,(p,t)=>prog(42+p*40,'Parsing bet lines…',t));
+RAW={hdr:rows[0],rows:rows.slice(1)};PM={};const r=await parseRows(rows,(p,t)=>prog(42+p*40,'Parsing bet lines…',t));
 await prog(83,'Resolving winning numbers…','');const rd=await resolveRounds(r.G,(p,t)=>prog(83+p*12,'Resolving winning numbers…',t));
 await prog(96,'Building dashboard…','');
-loadLines(r.out,f.name,(r.bad.length?`Unrecognised bet types kept as Even Chances: ${r.bad.slice(0,5).join(', ')}. `:'All bet positions recognised. ')+(r.hasD?'':'No Dealer ID column, dealer analysis is hidden. ')+(r.skip?`${r.skip} row(s) skipped (invalid date).`:''),rd,r.hasD);
+FILEI={rows:rows.length-1,skip:r.skip,name:f.name};loadLines(r.out,f.name,(r.bad.length?`Unrecognised bet types kept as unallocated: ${r.bad.slice(0,5).join(', ')}. `:'All bet positions recognised. ')+(r.hasD?'':'No Dealer ID column, dealer analysis is hidden. ')+(r.skip?`${r.skip} row(s) skipped (invalid date).`:''),rd,r.hasD);
 await prog(100,'Done');await new Promise(x=>setTimeout(x,350));$('ld').classList.remove('on')}
 catch(e){$('ld').classList.remove('on');$('imp').textContent='Import failed: '+e.message}}
-function resetAll(){L=[];PM={};RD=[];HASD=false;SORT={};S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'};DB={min:'',max:''};V={};VALH='';$('val').innerHTML='';$('ld').classList.remove('on');$('tip').style.display='none';$('imp').textContent=IMP0;render();scrollTo({top:0,behavior:'smooth'})}
+function resetAll(){RAW=null;FILEI={};L=[];PM={};RD=[];HASD=false;SORT={};S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'};DB={min:'',max:''};V={};VALH='';$('val').innerHTML='';$('ld').classList.remove('on');$('tip').style.display='none';$('imp').textContent=IMP0;render();scrollTo({top:0,behavior:'smooth'})}
 function preset(p){if(p==='all'){S.d0=DB.min;S.d1=DB.max}else{S.d1=DB.max;const d=new Date(Date.parse(DB.max)-(+p-1)*864e5).toISOString().slice(0,10);S.d0=d<DB.min?DB.min:d}render()}
 $('impbtn').onclick=()=>$('fi').click();$('fi').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
-$('tsel').onchange=e=>{S.t=e.target.value;S.sel=null;render()};$('psel').onchange=e=>{S.pl=e.target.value;render()};$('dsel').onchange=e=>{S.dl=e.target.value;render()};$('hmo').onchange=e=>{S.hmo=e.target.value;render()};$('hmm').onchange=e=>{S.hmm=e.target.value;render()};$('rstbtn').onclick=resetAll;
+$('tsel').onchange=e=>{S.t=e.target.value;S.sel=null;render()};$('psel').onchange=e=>{S.pl=e.target.value;render()};$('dsel').onchange=e=>{S.dl=e.target.value;render()};$('hmo').onchange=e=>{S.hmo=e.target.value;render()};$('hmm').onchange=e=>{S.hmm=e.target.value;render()};$('rstbtn').onclick=resetAll;$('expPdf').onclick=exportPDF;$('expXls').onclick=exportXLSX;
 $('d0').onchange=e=>{S.d0=e.target.value||DB.min;render()};$('d1').onchange=e=>{S.d1=e.target.value||DB.max;render()};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)importFile(f)});
 document.addEventListener('click',e=>{let c;const q=s=>c=e.target.closest(s);
