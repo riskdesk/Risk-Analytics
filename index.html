@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Roulette Exposure &amp; Results Dashboard</title>
+<title>Risk Analysis Tool</title>
 <style>
 :root{--bg:#f4f5f8;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e3e6ec;--zero:#e9ecf2;--acc:#1f6feb;--red:#d6352b;--blk:#1b1f27;--grn:#0f7a3d;--up:#d6352b;--dn:#1f6feb;--cb:#3b82f6;--cw:#f59e0b;--sh:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e14;--card:#131824;--ink:#e8ecf4;--mute:#8d97aa;--line:#222a3a;--zero:#1b2232;--acc:#58a6ff;--up:#ff6b5e;--dn:#6aa9ff;--sh:0 8px 28px rgba(0,0,0,.35)}}
@@ -98,12 +98,135 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 #dtab th:nth-child(10),#dtab td:nth-child(10){min-width:62px}
 #dtab th:nth-child(11),#dtab td:nth-child(11){min-width:64px;text-align:center}
 #dtab th:nth-child(12),#dtab td:nth-child(12){min-width:74px}
-</style></head><body><div class="wrap">
-<h1 style="margin-bottom:10px">Roulette Exposure &amp; Results Dashboard</h1>
+
+/* === Risk Analysis Tool: Sidebar & Multi-Module Layout === */
+:root{--sb-w:276px;--sb-wc:66px;--sb-bg:#eceff5;--sb-bdr:#d8dde8;--sb-hov:rgba(31,111,235,.08);--sb-act:rgba(31,111,235,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sb-bg:#0e131e;--sb-bdr:#1d2536;--sb-hov:rgba(88,166,255,.09);--sb-act:rgba(88,166,255,.16)}}
+:root[data-theme="dark"]{--sb-bg:#0e131e;--sb-bdr:#1d2536;--sb-hov:rgba(88,166,255,.09);--sb-act:rgba(88,166,255,.16)}
+
+.rat-shell{display:flex;min-height:100vh;width:100%}
+.rat-side{width:var(--sb-w);flex:0 0 var(--sb-w);background:var(--sb-bg);border-right:1px solid var(--sb-bdr);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:45;transition:width .22s ease,flex-basis .22s ease,transform .22s ease;user-select:none}
+.rat-shell.sb-col .rat-side{width:var(--sb-wc);flex-basis:var(--sb-wc)}
+.rat-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.rat-main .wrap{max-width:1420px;width:100%;margin:0 auto}
+
+/* Top Branding */
+.rat-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--sb-bdr);min-height:62px}
+.rat-brand-id{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.rat-logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(135deg,rgba(31,111,235,.18),rgba(20,184,166,.16));border:1px solid rgba(88,166,255,.32);display:grid;place-items:center;color:var(--acc)}
+.rat-title{font-size:15px;font-weight:750;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rat-sub{font-size:10.5px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.rat-tog{width:28px;height:28px;flex:0 0 28px;border-radius:8px;border:1px solid var(--sb-bdr);background:var(--card);color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.rat-tog:hover{color:var(--ink);border-color:var(--acc)}
+.rat-shell.sb-col .rat-brand{justify-content:center;padding:14px 8px 12px}
+.rat-shell.sb-col .rat-brand-id{display:none}
+
+/* Navigation Tree */
+.rat-nav{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:10px 8px 20px;scrollbar-width:thin;scrollbar-color:rgba(102,112,133,.28) transparent}
+.rat-nav::-webkit-scrollbar{width:5px}
+.rat-nav::-webkit-scrollbar-track{background:transparent}
+.rat-nav::-webkit-scrollbar-thumb{background:rgba(102,112,133,.26);border-radius:999px}
+
+.rat-sec{margin-bottom:6px}
+.rat-sec-btn,.rat-item{width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
+.rat-sec-btn{padding:8px 10px;font-size:11.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.rat-sec-btn:hover{background:var(--sb-hov);color:var(--ink)}
+.rat-sec-btn.has-act{color:var(--acc)}
+
+.rat-ico{width:17px;height:17px;flex:0 0 17px;display:inline-flex;align-items:center;justify-content:center;opacity:.88}
+.rat-lbl{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rat-chev{width:14px;height:14px;flex:0 0 14px;opacity:.65;transition:transform .2s ease}
+.open > .rat-sec-btn .rat-chev,.open > .rat-item .rat-chev{transform:rotate(90deg)}
+
+/* Smooth Collapsible Subtrees */
+.rat-sublist{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.open > .rat-sublist{grid-template-rows:1fr}
+.rat-sublist-in{overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-top:2px}
+
+/* Level 2 (Categories / Direct Items) */
+.rat-l2 .rat-item{padding:7px 10px 7px 14px;font-size:13px;font-weight:600;color:var(--ink)}
+.rat-l2 .rat-item:hover{background:var(--sb-hov)}
+.rat-l2 .rat-item.on{background:var(--sb-act);color:var(--acc)}
+.rat-l2 .rat-item.has-act{color:var(--acc)}
+
+/* Level 3 (Leaf Submodules) */
+.rat-l3 .rat-item{padding:6px 10px 6px 34px;font-size:12.5px;font-weight:500;color:var(--mute)}
+.rat-l3 .rat-item:hover{background:var(--sb-hov);color:var(--ink)}
+.rat-l3 .rat-item.on{background:var(--sb-act);color:var(--acc);font-weight:650}
+
+.rat-badge{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(15,122,61,.16);color:var(--grn);letter-spacing:.03em;text-transform:uppercase;flex:0 0 auto}
+
+/* Collapsed Desktop Sidebar Mode */
+.rat-shell.sb-col .rat-lbl,.rat-shell.sb-col .rat-chev,.rat-shell.sb-col .rat-badge,.rat-shell.sb-col .rat-sublist{display:none}
+.rat-shell.sb-col .rat-sec-btn,.rat-shell.sb-col .rat-item{justify-content:center;padding:10px 0}
+.rat-shell.sb-col .rat-ico{width:20px;height:20px;flex-basis:20px}
+
+/* Mobile Header & Drawer */
+.rat-mbar{display:none;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--sb-bg);border-bottom:1px solid var(--sb-bdr);position:sticky;top:0;z-index:40}
+.rat-mbtn{border:1px solid var(--sb-bdr);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rat-back{display:none;position:fixed;inset:0;background:rgba(8,12,20,.55);z-index:44}
+@media(max-width:860px){
+  .rat-mbar{display:flex}
+  .rat-side{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);width:var(--sb-w)!important;flex-basis:var(--sb-w)!important}
+  .rat-shell.sb-open .rat-side{transform:translateX(0)}
+  .rat-shell.sb-open .rat-back{display:block}
+  .rat-shell.sb-col .rat-brand{justify-content:space-between;padding:14px 14px 12px}
+  .rat-shell.sb-col .rat-brand-id,.rat-shell.sb-col .rat-lbl,.rat-shell.sb-col .rat-chev,.rat-shell.sb-col .rat-badge{display:flex}
+  .rat-shell.sb-col .rat-sublist{display:grid}
+  .rat-shell.sb-col .rat-sec-btn{justify-content:flex-start;padding:8px 10px}
+  .rat-shell.sb-col .rat-item{justify-content:flex-start;padding:7px 10px 7px 14px}
+  .rat-shell.sb-col .rat-l3 .rat-item{padding-left:34px}
+}
+
+/* Under Construction View */
+.rat-uc{max-width:680px;margin:48px auto;text-align:center;padding:44px 28px}
+.rat-uc-crumb{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);background:var(--sb-act);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+.rat-uc-icons{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 18px}
+.rat-uc-box{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--zero);color:var(--acc)}
+.rat-uc-box.warn-ico{color:#f59e0b;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.1)}
+.rat-uc h2{font-size:22px;margin:0 0 6px}
+.rat-uc-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#d98200;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);padding:4px 12px;border-radius:999px;margin:6px 0 14px}
+.rat-uc p{color:var(--mute);font-size:14px;max-width:480px;margin:0 auto 22px;line-height:1.55}
+.rat-uc-foot{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding-top:16px;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="rat-shell" id="ratShell">
+  <div class="rat-back" id="ratBack"></div>
+  <aside class="rat-side" id="ratSide" aria-label="Main navigation">
+    <div class="rat-brand">
+      <div class="rat-brand-id">
+        <div class="rat-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2z"/>
+            <path d="M7.5 13h2.3l1.4-3.2 2.1 5.2 1.5-2h1.7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="rat-title">Risk Analysis Tool</div>
+          <div class="rat-sub">Casino Risk Intelligence</div>
+        </div>
+      </div>
+      <button class="rat-tog" id="ratTog" type="button" title="Collapse / expand sidebar" aria-label="Collapse or expand sidebar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="rat-nav" id="ratNav"></nav>
+  </aside>
+  <div class="rat-main">
+    <div class="rat-mbar">
+      <button class="rat-mbtn" id="ratMbtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Menu
+      </button>
+      <span style="font-weight:700;font-size:14px">Risk Analysis Tool</span>
+      <span style="width:54px"></span>
+    </div>
+    <div id="ratViewEuro">
+      <div class="wrap">
+<h1 style="margin-bottom:10px">European Roulette</h1>
 <div class="bar"><button class="chip" id="impbtn">⬆ Import Excel / CSV</button><button class="chip" id="rstbtn">↺ Reset all</button><span class="mut" id="imp">Nothing is preloaded: every figure is calculated from the file you upload.</span><input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden></div>
 <div id="ld"><div class="card ldc"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="var(--zero)" stroke-width="8"/><circle class="spin" cx="60" cy="60" r="58.5" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 9" opacity=".7"/><circle id="lrg" cx="60" cy="60" r="54" fill="none" stroke="url(#lg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .3s"/></svg><div class="pc" id="lpc">0%</div></div><b id="lst">Starting…</b><div class="mut" id="lsub" style="font-size:12px;margin-top:2px"></div><div class="lbar"><i id="lbi"></i></div></div></div>
 <div class="card" id="empty" style="text-align:center;padding:56px 20px"><h2 style="font-size:18px">Upload a table-lines file to begin</h2>
-<p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date, Table, Bet Position, Bet EUR, Win EUR</b> · also used when present: Time, PlayerID, Round ID, Game Type, NET EUR.<br>One row per bet position, for example <code>Straight.17</code>, <code>Split.17-20</code>, <code>Corner.1-2-4-5</code>, <code>Column.firstColumn</code>.</p></div>
+<p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date, Table, Bet Position, Bet EUR, Win EUR</b> · also used when present: Time, PlayerID, Round ID, Game Type, NET EUR, Dealer ID.<br>Also accepted: a combined <b>Date / Time</b> column, <b>Table ID</b> instead of Table, and no Win EUR column when NET EUR is present (Win = Bet + NET).<br>One row per bet position, for example <code>Straight.17</code>, <code>Split.17-20</code>, <code>Corner.1-2-4-5</code>, <code>Column.firstColumn</code>.</p></div>
 <div id="app" style="display:none">
 <div class="card filters">
 <div class="row"><label class="sel">Table <select id="tsel"></select></label>
@@ -130,7 +253,15 @@ tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2p
 <div class="card" style="margin-bottom:14px"><h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2><div class="scroll" id="brk"></div></div>
 <div class="card"><h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2><div class="scroll" id="val"></div>
 <p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as unallocated.</p></div>
-</div></div><div id="tip"></div>
+</div>
+    </div>
+    <div id="ratViewUc" style="display:none">
+      <div class="wrap">
+        <div class="card rat-uc" id="ratUcCard"></div>
+      </div>
+    </div>
+  </div>
+</div><div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
@@ -168,18 +299,24 @@ if(t==='Column'||t==='Dozen'){const k=/first|1st|^1$/i.test(rest)?0:/second|2nd|
 else if(EXPN[t]){const a=rest.split('-').map(Number);if(a.length===EXPN[t]&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=36))n=a}
 else{const g=ecGroup(p);if(g){n=EC[g];ty='Even'}}
 if(!n)ty='Other';return PM[key]={ty,n,raw:t}}
+function normPos(p){let m=p.match(/^(STRAIGHT_UP|STRAIGHT|SPLIT|STREET|CORNER|SIX_LINE|LINE)_(\d[\d_-]*)$/i);
+if(m){const T={straightup:'Straight',straight:'Straight',split:'Split',street:'Street',corner:'Corner',sixline:'Line',line:'Line'}[m[1].toLowerCase().replace(/_/g,'')];return T+'.'+m[2].replace(/_/g,'-')}
+m=p.match(/^(COLUMN|DOZEN)_(FIRST|SECOND|THIRD|1ST|2ND|3RD|1|2|3)$/i);
+if(m)return m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+'.'+m[2].toLowerCase();return p}
 async function parseRows(rows,onp){
 if(!rows||rows.length<2)throw new Error('The file has no data rows.');
 const hd=rows[0].map(nk),ix=k=>hd.indexOf(k);
 const c={d:ix('date'),h:ix('time'),pl:ix('playerid'),r:ix('roundid'),g:ix('gametype'),t:ix('table'),p:ix('betposition'),b:ix('beteur'),w:ix('wineur'),nt:ix('neteur'),dl:ix('dealerid')};
+if(c.d<0)c.d=ix('datetime');if(c.h<0)c.h=ix('datetime');
 if(c.t<0&&ix('tableid')>=0&&c.p<0)throw new Error('This looks like an aggregated pivot file. Please upload the table-lines export (one row per bet position).');
-const miss=[['d','Date'],['t','Table'],['p','Bet Position'],['b','Bet EUR'],['w','Win EUR']].filter(([k])=>c[k]<0).map(x=>x[1]);
+if(c.t<0&&c.p>=0)c.t=ix('tableid');
+const miss=[['d','Date'],['t','Table'],['p','Bet Position'],['b','Bet EUR'],['w','Win EUR']].filter(([k])=>c[k]<0&&!(k==='w'&&c.nt>=0)).map(x=>x[1]);
 if(miss.length)throw new Error('Missing required column(s): '+miss.join(', ')+'.');
 const out=[],G=new Map(),bad=new Set(),N=rows.length;let skip=0;
 for(let i=1;i<N;i++){if(i%2500===0)await onp(i/N,i.toLocaleString()+' of '+(N-1).toLocaleString()+' rows');
 const r=rows[i];if(!r||r[c.t]==null||r[c.t]==='')continue;const d=pd(r[c.d]);if(!d){skip++;continue}
-let pos=String(r[c.p]==null?'':r[c.p]).trim();if(typeof r[c.p]==='number'&&r[c.p]>20000){const dd=new Date((Math.floor(r[c.p])-25569)*864e5);if(dd.getUTCMonth()===0&&dd.getUTCDate()===18)pos='1-18'}const game=c.g>=0&&r[c.g]!=null?String(r[c.g]):'';const P=pp(pos,game);if(P.ty==='Other')bad.add(pos.split('.')[0]||'(empty)');
-const b=num(r[c.b]),w=num(r[c.w]),nv=c.nt>=0&&r[c.nt]!==''&&r[c.nt]!=null?num(r[c.nt]):null;
+let pos=String(r[c.p]==null?'':r[c.p]).trim();if(typeof r[c.p]==='number'&&r[c.p]>20000){const dd=new Date((Math.floor(r[c.p])-25569)*864e5);if(dd.getUTCMonth()===0&&dd.getUTCDate()===18)pos='1-18'}pos=normPos(pos);const game=c.g>=0&&r[c.g]!=null?String(r[c.g]):'';const P=pp(pos,game);if(P.ty==='Other')bad.add(pos.split('.')[0]||'(empty)');
+const b=num(r[c.b]),nv=c.nt>=0&&r[c.nt]!==''&&r[c.nt]!=null?num(r[c.nt]):null,w=c.w>=0?num(r[c.w]):Math.round((b+(nv===null?0:nv))*100)/100;
 const ln={ri:i-1,g:game,d,h:c.h>=0?ph(r[c.h]):-1,t:String(r[c.t]).trim(),pl:c.pl>=0?String(r[c.pl]):'—',dl:c.dl>=0&&r[c.dl]!=null&&r[c.dl]!==''?String(r[c.dl]):'—',r:c.r>=0?r[c.r]:i,pos:pos+'|'+game,ty:P.ty,b,w,nc:nv,nt:nv!==null?nv:w-b,pos0:pos};
 out.push(ln);const key=ln.t+'|'+ln.r;let g=G.get(key);if(!g)G.set(key,g=[]);g.push(ln)}
 if(!out.length)throw new Error('No valid data rows were found.');
@@ -545,4 +682,212 @@ document.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.clo
 const n=+g.dataset.n,mi=g.closest('.mini'),k=mi?mi.dataset.f:null,src=mi?(k==='ALL'?V.AB:V.TY[k]):V.A,tn=x=>TYPES.find(y=>y[0]===x)[1];
 tip.innerHTML=`<b>${n}</b> · ${cname(n)}<br>Bet ${eur(src.B[n])}<br>Win ${eur(src.W[n])}<br>Net ${sg(src.N[n])} · RTP ${pct(src.W[n],src.B[n])}`+(mi?'':'<hr style="border:0;border-top:1px solid #333">'+Object.keys(V.TY).map(x=>`${tn(x)}: ${S.m==='N'?sg(V.TY[x].N[n]):eur(V.TY[x][S.m][n])}`).join('<br>'));
 tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+/* ---------- Risk Analysis Tool: Navigation & Module Router ---------- */
+(function(){
+  const SVG_CHEV = '<svg class="rat-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  const LOGO_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2z"/><path d="M7.5 13h2.3l1.4-3.2 2.1 5.2 1.5-2h1.7"/></svg>';
+  const CONSTR_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+
+  const ICONS = {
+    players: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    tables: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>',
+    checkbox: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    roulette: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="21"/><line x1="3" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="21" y2="12"/></svg>',
+    blackjack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="11" height="15" rx="2"/><path d="M9 2h10a2 2 0 0 1 2 2v13"/></svg>',
+    baccarat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 3 20 12 12 21 4 12 12 3"/></svg>',
+    wheel: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="3" x2="12" y2="10"/><line x1="19.8" y1="7.5" x2="13.7" y2="11"/><line x1="19.8" y1="16.5" x2="13.7" y2="13"/><line x1="12" y1="21" x2="12" y2="14"/><line x1="4.2" y1="16.5" x2="10.3" y2="13"/><line x1="4.2" y1="7.5" x2="10.3" y2="11"/></svg>',
+    sicbo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>',
+    bacbo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="8" height="8" rx="1.5"/><rect x="13" y="11" width="8" height="8" rx="1.5"/></svg>',
+    dragontiger: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    football: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="12 8 15.5 10.5 14 14.5 10 14.5 8.5 10.5"/></svg>'
+  };
+
+  const NAV_TREE = [
+    {
+      id: 'pa', label: 'Player Analyses', icon: 'players',
+      children: [
+        {
+          id: 'pa-roulette', label: 'Roulette', icon: 'roulette',
+          children: [
+            { id: 'pa-roulette-eu', label: 'European Roulette', live: true },
+            { id: 'pa-roulette-us', label: 'American Roulette' },
+            { id: 'pa-roulette-mp', label: 'Multiplayer Roulette' }
+          ]
+        },
+        {
+          id: 'pa-blackjack', label: 'Blackjack', icon: 'blackjack',
+          children: [
+            { id: 'pa-bj-common', label: 'Common Blackjack' },
+            { id: 'pa-bj-ultimate', label: 'Ultimate Blackjack' }
+          ]
+        },
+        { id: 'pa-baccarat', label: 'Baccarat', icon: 'baccarat' },
+        {
+          id: 'pa-wheel', label: 'Wheel', icon: 'wheel',
+          children: [
+            { id: 'pa-wheel-golden', label: 'Golden Wheel' },
+            { id: 'pa-wheel-ra', label: 'Land of Ra' }
+          ]
+        },
+        { id: 'pa-sicbo', label: 'Sic Bo', icon: 'sicbo' },
+        { id: 'pa-bacbo', label: 'Bac Bo', icon: 'bacbo' },
+        { id: 'pa-dragontiger', label: 'Dragon Tiger', icon: 'dragontiger' },
+        { id: 'pa-football', label: 'Football Duel', icon: 'football' }
+      ]
+    },
+    {
+      id: 'ta', label: 'Table Analysis', icon: 'tables',
+      children: [
+        {
+          id: 'ta-roulette', label: 'Roulette', icon: 'roulette',
+          children: [
+            { id: 'ta-roulette-eu', label: 'European Roulette' },
+            { id: 'ta-roulette-us', label: 'American Roulette' },
+            { id: 'ta-roulette-mp', label: 'Multiplayer Roulette' }
+          ]
+        },
+        {
+          id: 'ta-wheel', label: 'Wheel', icon: 'wheel',
+          children: [
+            { id: 'ta-wheel-golden', label: 'Golden Wheel' },
+            { id: 'ta-wheel-ra', label: 'Land of Ra' }
+          ]
+        }
+      ]
+    },
+    { id: 'checkbox', label: 'Checkbox', icon: 'checkbox', standalone: true }
+  ];
+
+  const OPEN_GROUPS = new Set(['pa', 'pa-roulette']);
+  let ACTIVE_ID = 'pa-roulette-eu';
+
+  const META = {};
+  function indexTree(nodes, trail = []) {
+    for (const n of nodes) {
+      const path = [...trail, n.label];
+      META[n.id] = { ...n, path };
+      if (n.children) indexTree(n.children, path);
+    }
+  }
+  indexTree(NAV_TREE);
+
+  function renderNav() {
+    const nav = $('ratNav');
+    if (!nav) return;
+    let html = '';
+    for (const sec of NAV_TREE) {
+      if (sec.standalone) {
+        const isAct = ACTIVE_ID === sec.id;
+        html += `<div class="rat-sec">
+          <button type="button" class="rat-sec-btn ${isAct ? 'has-act' : ''}" style="${isAct ? 'background:var(--sb-act);color:var(--acc)' : ''}" data-nav-leaf="${sec.id}" title="${sec.label}">
+            <span class="rat-ico">${ICONS[sec.icon]}</span>
+            <span class="rat-lbl">${sec.label}</span>
+          </button>
+        </div>`;
+        continue;
+      }
+      const secOpen = OPEN_GROUPS.has(sec.id);
+      const secHasAct = META[ACTIVE_ID] && META[ACTIVE_ID].path[0] === sec.label;
+      html += `<div class="rat-sec ${secOpen ? 'open' : ''}">
+        <button type="button" class="rat-sec-btn ${secHasAct ? 'has-act' : ''}" data-nav-tog="${sec.id}" title="${sec.label}">
+          <span class="rat-ico">${ICONS[sec.icon]}</span>
+          <span class="rat-lbl">${sec.label}</span>
+          ${SVG_CHEV}
+        </button>
+        <div class="rat-sublist"><div class="rat-sublist-in rat-l2">`;
+      for (const cat of sec.children) {
+        if (cat.children) {
+          const catOpen = OPEN_GROUPS.has(cat.id);
+          const catHasAct = META[ACTIVE_ID] && META[ACTIVE_ID].path[0] === sec.label && META[ACTIVE_ID].path[1] === cat.label;
+          html += `<div class="${catOpen ? 'open' : ''}">
+            <button type="button" class="rat-item ${catHasAct ? 'has-act' : ''}" data-nav-tog="${cat.id}">
+              <span class="rat-ico">${ICONS[cat.icon]}</span>
+              <span class="rat-lbl">${cat.label}</span>
+              ${SVG_CHEV}
+            </button>
+            <div class="rat-sublist"><div class="rat-sublist-in rat-l3">`;
+          for (const leaf of cat.children) {
+            const on = ACTIVE_ID === leaf.id;
+            html += `<button type="button" class="rat-item ${on ? 'on' : ''}" data-nav-leaf="${leaf.id}">
+              <span class="rat-lbl">${leaf.label}</span>
+              ${leaf.live ? '<span class="rat-badge">Live</span>' : ''}
+            </button>`;
+          }
+          html += `</div></div></div>`;
+        } else {
+          const on = ACTIVE_ID === cat.id;
+          html += `<button type="button" class="rat-item ${on ? 'on' : ''}" data-nav-leaf="${cat.id}">
+            <span class="rat-ico">${ICONS[cat.icon]}</span>
+            <span class="rat-lbl">${cat.label}</span>
+          </button>`;
+        }
+      }
+      html += `</div></div></div>`;
+    }
+    nav.innerHTML = html;
+  }
+
+  function selectModule(id) {
+    const item = META[id];
+    if (!item) return;
+    ACTIVE_ID = id;
+    const euroView = $('ratViewEuro');
+    const ucView = $('ratViewUc');
+    if (item.live) {
+      euroView.style.display = '';
+      ucView.style.display = 'none';
+    } else {
+      euroView.style.display = 'none';
+      ucView.style.display = '';
+      $('ratUcCard').innerHTML = `
+        <div class="rat-uc-crumb">${item.path.join(' → ')}</div>
+        <div class="rat-uc-icons">
+          <div class="rat-uc-box">${LOGO_SVG}</div>
+          <div class="rat-uc-box warn-ico">${CONSTR_SVG}</div>
+        </div>
+        <h2>${item.label}</h2>
+        <div class="rat-uc-tag">Under Construction</div>
+        <p>This analytical module is currently under development and will be available in a future update.</p>
+        <div class="rat-uc-foot">${LOGO_SVG}<span><strong>Risk Analysis Tool</strong> · Casino Risk Intelligence Platform</span></div>
+      `;
+    }
+    $('ratShell').classList.remove('sb-open');
+    renderNav();
+  }
+
+  document.addEventListener('click', e => {
+    const tog = e.target.closest('[data-nav-tog]');
+    if (tog) {
+      const id = tog.dataset.navTog;
+      if ($('ratShell').classList.contains('sb-col') && innerWidth > 860) {
+        $('ratShell').classList.remove('sb-col');
+        OPEN_GROUPS.add(id);
+      } else {
+        OPEN_GROUPS.has(id) ? OPEN_GROUPS.delete(id) : OPEN_GROUPS.add(id);
+      }
+      renderNav();
+      return;
+    }
+    const leaf = e.target.closest('[data-nav-leaf]');
+    if (leaf) {
+      selectModule(leaf.dataset.navLeaf);
+    }
+  });
+
+  $('ratTog').onclick = () => {
+    const sh = $('ratShell');
+    if (innerWidth <= 860) {
+      sh.classList.remove('sb-open');
+    } else {
+      sh.classList.toggle('sb-col');
+      const svg = $('ratTog').querySelector('svg');
+      if (svg) svg.style.transform = sh.classList.contains('sb-col') ? 'rotate(180deg)' : '';
+    }
+  };
+  $('ratMbtn').onclick = () => $('ratShell').classList.add('sb-open');
+  $('ratBack').onclick = () => $('ratShell').classList.remove('sb-open');
+
+  renderNav();
+})();
 </script></body></html>
