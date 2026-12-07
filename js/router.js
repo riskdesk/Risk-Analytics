@@ -13,12 +13,16 @@ const loadedViews = {
 
 let currentDropHandler = null;
 
-async function ensureViewFragment(viewKey, containerId, url, initFn) {
+// Resolve relative to js/router.js so it works identically on localhost and GitHub Pages (/Risk-Analytics/)
+const resolvePageUrl = pageFile => new URL(`../pages/${pageFile}`, import.meta.url).href;
+
+async function ensureViewFragment(viewKey, containerId, pageFile, initFn) {
   if (loadedViews[viewKey]) return;
   const container = $(containerId);
   if (!container) return;
+  const url = resolvePageUrl(pageFile);
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}`);
+  if (!res.ok) throw new Error(`Failed to load ${pageFile}`);
   container.innerHTML = await res.text();
   loadedViews[viewKey] = true;
   if (initFn) initFn();
@@ -37,21 +41,21 @@ export async function selectModule(id) {
   if ($('tip')) $('tip').style.display = 'none';
 
   if (id === 'pa-bj-common') {
-    await ensureViewFragment('bj', 'ratViewBj', 'pages/common-blackjack.html', initBlackjackModule);
+    await ensureViewFragment('bj', 'ratViewBj', 'common-blackjack.html', initBlackjackModule);
     euroView.style.display = 'none';
     ucView.style.display = 'none';
     bjView.style.display = '';
     currentDropHandler = importBlackjackFile;
     window.RAT_DROP = importBlackjackFile;
   } else if (id === 'pa-roulette-eu' || item.live) {
-    await ensureViewFragment('euro', 'ratViewEuro', 'pages/european-roulette.html', initRouletteModule);
+    await ensureViewFragment('euro', 'ratViewEuro', 'european-roulette.html', initRouletteModule);
     euroView.style.display = '';
     ucView.style.display = 'none';
     bjView.style.display = 'none';
     currentDropHandler = importRouletteFile;
     window.RAT_DROP = null;
   } else {
-    await ensureViewFragment('uc', 'ratViewUc', 'pages/under-construction.html');
+    await ensureViewFragment('uc', 'ratViewUc', 'under-construction.html');
     bjView.style.display = 'none';
     euroView.style.display = 'none';
     ucView.style.display = '';
@@ -80,8 +84,8 @@ export function initGlobalDragDrop() {
 
 export async function preloadAllFragments() {
   await Promise.all([
-    ensureViewFragment('euro', 'ratViewEuro', 'pages/european-roulette.html', initRouletteModule),
-    ensureViewFragment('bj', 'ratViewBj', 'pages/common-blackjack.html', initBlackjackModule),
-    ensureViewFragment('uc', 'ratViewUc', 'pages/under-construction.html')
+    ensureViewFragment('euro', 'ratViewEuro', 'european-roulette.html', initRouletteModule),
+    ensureViewFragment('bj', 'ratViewBj', 'common-blackjack.html', initBlackjackModule),
+    ensureViewFragment('uc', 'ratViewUc', 'under-construction.html')
   ]);
 }

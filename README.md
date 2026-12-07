@@ -2,6 +2,8 @@
 
 A modular, browser-based analytical dashboard and investigation reporting platform for Casino Risk Management. Currently featuring **European Roulette** and **Common Blackjack** player and table risk analysis modules.
 
+- **Production (GitHub Pages)**: [https://riskdesk.github.io/Risk-Analytics/](https://riskdesk.github.io/Risk-Analytics/)
+
 ---
 
 ## 1. Project Structure
@@ -10,7 +12,9 @@ A modular, browser-based analytical dashboard and investigation reporting platfo
 Risk analysis Tool/
 │
 ├── index.html                                   # Main application shell & entry point
-├── Risk_Analysis_Tool_Blackjack_Portrait.html   # Untouched original single-file backup
+├── .nojekyll                                    # Disables Jekyll processing on GitHub Pages
+├── .github/workflows/deploy-pages.yml           # GitHub Actions deployment workflow for GitHub Pages
+├── Risk_Analysis_Tool_Blackjack_Portrait.html   # Untouched original single-file backup (dev reference)
 │
 ├── pages/                                       # HTML view fragments loaded by the router
 │   ├── european-roulette.html                   # European Roulette dashboard view
@@ -30,7 +34,7 @@ Risk analysis Tool/
 ├── js/                                          # ES Module JavaScript architecture
 │   ├── app.js                                   # Application bootstrap & initialization
 │   ├── navigation.js                            # Sidebar navigation hierarchy, icons, drawer & collapse logic
-│   ├── router.js                                # View fragment loader, module switching & drag-drop routing
+│   ├── router.js                                # Subpath-safe view fragment loader & drag-drop routing
 │   ├── components.js                            # Shared UI helpers (Under Construction renderer, table sorting)
 │   │
 │   ├── shared/                                  # Cross-module utilities
@@ -67,7 +71,7 @@ Risk analysis Tool/
 │       └── blackjack-csv.js                     # 6 specialized UTF-8 BOM CSV exports for Blackjack
 │
 ├── assets/                                      # Static assets directory
-│   ├── icons/
+│   ├── icons/favicon.svg                        # Application shield favicon
 │   ├── images/
 │   └── fonts/
 │
@@ -76,40 +80,40 @@ Risk analysis Tool/
 
 ---
 
-## 2. Application Architecture
+## 2. Environments: Local Development vs. GitHub Pages Production
 
-- **Vanilla ES Modules**: Built with standard HTML5, CSS3 custom properties, and native JavaScript ES modules (`<script type="module" src="js/app.js">`). No build step, bundler, or framework is required.
-- **State Isolation**:
-  - European Roulette state is encapsulated in `RState` (`js/roulette/state.js`).
-  - Common Blackjack state is encapsulated in `B` (`js/blackjack/state.js`).
-  - Switching between modules preserves loaded datasets, active filters, and expanded rows in each module without state contamination or duplicate event listeners.
-- **Shared Shell & Fragment Routing**:
-  - `index.html` provides the persistent sidebar navigation (`#ratSide`), mobile header/drawer (`.rat-mbar`), global loading modal (`#ld`), and floating tooltip (`#tip`).
-  - `js/router.js` loads HTML fragments from `pages/*.html` into their respective view containers (`#ratViewEuro`, `#ratViewBj`, `#ratViewUc`), initializes each module's event bindings once, and routes window drag-and-drop file imports to the active module.
+The application is environment-agnostic and works identically in both **Local Development** and **GitHub Pages Production** without any build step or hardcoded URLs:
+- All stylesheets and scripts in `index.html` use explicit relative paths (`./css/...`, `./js/app.js`).
+- `js/router.js` resolves HTML fragments via `new URL('../pages/' + pageFile, import.meta.url).href`, ensuring fragment fetching works whether hosted at root (`/`) or under a repository subpath (`/Risk-Analytics/`).
 
----
+### A. Running Locally (Development & Testing)
+Start a local static HTTP server in the project root:
 
-## 3. Running the Project Locally
-
-Because the application uses native JavaScript ES modules (`import` / `export`) and fetches HTML fragments from `pages/`, it must be served over a local HTTP server rather than opened via the `file://` protocol.
-
-### Option A: Python (built-in)
 ```bash
 python -m http.server 8123
 ```
-Then open `http://localhost:8123/index.html` in your browser.
+Open your local browser to test and verify changes before committing.
 
-### Option B: Node.js (`npx serve` or `http-server`)
-```bash
-npx serve -l 8123
-```
+### B. Publishing to GitHub Pages (Production)
+1. Verify all changes locally first.
+2. Stage and commit approved changes:
+   ```bash
+   git status
+   git add -A
+   git commit -m "Describe your approved change"
+   ```
+3. Push to the `main` branch:
+   ```bash
+   git push origin main
+   ```
+4. **Automatic Deployment**: Pushing to `main` triggers `.github/workflows/deploy-pages.yml`, which packages only the production runtime files (`index.html`, `.nojekyll`, `pages/`, `css/`, `js/`, `assets/`) and publishes them to:
+   **https://riskdesk.github.io/Risk-Analytics/**
 
-### Option C: VS Code Live Server
-Right-click `index.html` in VS Code and select **Open with Live Server**.
+*(Note: In your GitHub repository under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**—or **Deploy from a branch (`main` / `/root`)**—both are fully supported).*
 
 ---
 
-## 4. How to Add a New Analytical Module
+## 3. How to Add a New Analytical Module
 
 1. **Create the HTML fragment**:
    Add `pages/my-new-module.html` with the module's root wrapper and controls.
@@ -119,13 +123,13 @@ Right-click `index.html` in VS Code and select **Open with Live Server**.
    Create `js/my-new-module/` with `state.js`, `parser.js`, `calculations.js`, `rendering.js`, `events.js`, and `index.js`.
 4. **Register in the Router (`js/router.js`)**:
    - Add a view container `<div id="ratViewMyModule" style="display:none"></div>` in `index.html`.
-   - In `js/router.js`, call `ensureViewFragment('myModule', 'ratViewMyModule', 'pages/my-new-module.html', initMyModule)` when its navigation ID is selected, and assign `currentDropHandler` to its file import function.
+   - In `js/router.js`, call `ensureViewFragment('myModule', 'ratViewMyModule', 'my-new-module.html', initMyModule)` when its navigation ID is selected, and assign `currentDropHandler` to its file import function.
 5. **Mark as Live in Navigation (`js/navigation.js`)**:
    Add `live: true` to the corresponding item in `NAV_TREE`.
 
 ---
 
-## 5. How to Add New Navigation Items
+## 4. How to Add New Navigation Items
 
 Open `js/navigation.js` and edit `NAV_TREE`:
 - **Add a leaf item** under an existing category:
@@ -146,9 +150,9 @@ Open `js/navigation.js` and edit `NAV_TREE`:
 
 ---
 
-## 6. External Dependencies
+## 5. External Dependencies
 
-External libraries are loaded via CDN and managed centrally:
+External libraries are loaded via HTTPS CDN and managed centrally:
 - **SheetJS (`xlsx.full.min.js` v0.18.5)**: Included in `index.html` for parsing `.xlsx`, `.xls`, and `.csv` files in both modules.
 - **jsPDF (`v2.5.1`) & jsPDF-AutoTable (`v3.8.2`)**: Lazy-loaded on demand via `loadLib()` in `js/shared/file-import.js` when generating Roulette or Blackjack PDF reports.
 - **ExcelJS (`v4.4.0`)**: Lazy-loaded on demand via `loadLib()` in `js/shared/file-import.js` when exporting the multi-sheet Roulette Excel workbook.
