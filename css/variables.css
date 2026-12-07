@@ -1,0 +1,63 @@
+/* === CSS Variables & Theme Definitions === */
+:root {
+  --bg: #f4f5f8;
+  --card: #fff;
+  --ink: #14181f;
+  --mute: #667085;
+  --line: #e3e6ec;
+  --zero: #e9ecf2;
+  --acc: #1f6feb;
+  --red: #d6352b;
+  --blk: #1b1f27;
+  --grn: #0f7a3d;
+  --up: #d6352b;
+  --dn: #1f6feb;
+  --cb: #3b82f6;
+  --cw: #f59e0b;
+  --sh: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+  --sb-w: 276px;
+  --sb-wc: 66px;
+  --sb-bg: #eceff5;
+  --sb-bdr: #d8dde8;
+  --sb-hov: rgba(31,111,235,.08);
+  --sb-act: rgba(31,111,235,.14);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e14;
+    --card: #131824;
+    --ink: #e8ecf4;
+    --mute: #8d97aa;
+    --line: #222a3a;
+    --zero: #1b2232;
+    --acc: #58a6ff;
+    --up: #ff6b5e;
+    --dn: #6aa9ff;
+    --sh: 0 8px 28px rgba(0,0,0,.35);
+    --sb-bg: #0e131e;
+    --sb-bdr: #1d2536;
+    --sb-hov: rgba(88,166,255,.09);
+    --sb-act: rgba(88,166,255,.16);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0e14;
+  --card: #131824;
+  --ink: #e8ecf4;
+  --mute: #8d97aa;
+  --line: #222a3a;
+  --zero: #1b2232;
+  --acc: #58a6ff;
+  --up: #ff6b5e;
+  --dn: #6aa9ff;
+  --sh: 0 8px 28px rgba(0,0,0,.35);
+  --sb-bg: #0e131e;
+  --sb-bdr: #1d2536;
+  --sb-hov: rgba(88,166,255,.09);
+  --sb-act: rgba(88,166,255,.16);
+}

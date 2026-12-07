@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risk Analysis Tool</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#14181f;--mute:#667085;--line:#e3e6ec;--zero:#e9ecf2;--acc:#1f6feb;--red:#d6352b;--blk:#1b1f27;--grn:#0f7a3d;--up:#d6352b;--dn:#1f6feb;--cb:#3b82f6;--cw:#f59e0b;--sh:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e14;--card:#131824;--ink:#e8ecf4;--mute:#8d97aa;--line:#222a3a;--zero:#1b2232;--acc:#58a6ff;--up:#ff6b5e;--dn:#6aa9ff;--sh:0 8px 28px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0b0e14;--card:#131824;--ink:#e8ecf4;--mute:#8d97aa;--line:#222a3a;--zero:#1b2232;--acc:#58a6ff;--up:#ff6b5e;--dn:#6aa9ff;--sh:0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1380px;margin:0 auto;padding:22px 20px 48px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}h2{font-size:15px;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:4px 0 16px}.mut{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:18px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+label.sel{display:flex;gap:8px;align-items:center;color:var(--mute);font-weight:600}
+select,input[type=date]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-weight:600;color-scheme:light dark}
+.chips,.seg2{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer}
+.chip small{color:var(--mute);font-weight:500;margin-left:6px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on small{color:#e6efff}
+.seg2{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg2 button{border:0;background:var(--card);color:var(--ink);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.seg2 button.on{background:var(--acc);color:#fff}
+.filters{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:30;box-shadow:0 0 0 8px var(--bg),0 10px 26px rgba(0,0,0,.16)}
+@media(max-height:760px),(max-width:700px){.filters{max-height:46vh;overflow:auto}}
+.expb{margin-left:auto;display:flex;gap:8px}.chip.prim{background:var(--acc);border-color:var(--acc);color:#fff}.chip.prim:hover{filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{padding:14px 16px}.kpi b{display:block;font-size:21px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.kpi i{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:14px}
+@media(max-width:940px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+#wheel svg{width:100%;height:auto;max-height:720px;display:block}.card svg{display:block;width:100%;height:auto}
+.seg{cursor:pointer}.seg:hover path.f{stroke:var(--ink);stroke-width:2}
+.legend{margin-top:8px}.grad{height:10px;border-radius:6px}.ticks{position:relative;height:16px;color:var(--mute);font-size:11px}.ticks i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.rank{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;margin:5px 0;cursor:pointer}
+.nb{width:30px;height:24px;border-radius:7px;color:#fff;font-weight:700;display:grid;place-items:center;font-size:12px}
+.rb{height:8px;border-radius:5px;background:var(--zero);overflow:hidden}.rb i{display:block;height:100%}
+.rank em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600}
+.pill{display:inline-block;min-width:26px;text-align:center;padding:2px 6px;margin:2px;border-radius:6px;color:#fff;font-weight:700;font-size:12px}
+.note{background:var(--zero);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:center}.mini.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.mini b{display:block}.mini span{color:var(--mute);font-size:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-size:12px;position:sticky;top:0;background:var(--card)}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto;max-height:460px}tr.click{cursor:pointer}tr.click:hover td{background:var(--zero)}
+.ok{color:var(--grn);font-weight:700}.warn{color:#c47a00;font-weight:700}
+.tc{display:grid;grid-template-columns:54px 1fr 150px;gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer}.tc:hover,.tc.on{background:var(--zero)}
+.tc .b{height:6px;border-radius:4px;margin:2px 0}.tc small{display:block;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);line-height:1.3}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-bottom:12px}.stack i{display:block}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.sb{border:0;background:none;color:var(--mute);cursor:pointer;font-size:11px;padding:0 0 0 6px;margin:0;vertical-align:middle;font-family:inherit}.sb:hover,.sb.on{color:var(--acc)}
+tr.click.on td{background:var(--zero)}.bb{height:6px;border-radius:4px;margin:2px 0}
+#ld{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(8,12,20,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#ld.on{display:grid}
+.ldc{width:min(380px,90vw);text-align:center;padding:30px 26px}.ring{position:relative;width:170px;height:170px;margin:0 auto 14px}.ring svg{width:170px;height:170px}
+.ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.spin{transform-box:fill-box;transform-origin:center;animation:rot 2.4s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.lbar{height:6px;background:var(--zero);border-radius:4px;overflow:hidden;margin-top:14px}.lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#14b8a6,#f59e0b);transition:width .25s}
+.dv{display:grid;grid-template-columns:56px 1fr 175px;gap:10px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer}.dv:hover,.dv.on{background:var(--zero)}
+.dvb{position:relative;height:14px}.dvb:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute);opacity:.5}.dvb i{position:absolute;top:2px;height:10px;border-radius:3px}
+.dv small{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.3}
+.fl{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}.fl.a{background:rgba(214,53,43,.16);color:var(--up)}.fl.w{background:rgba(245,158,11,.2);color:#b97a00}
+.hm{overflow-x:auto}.hm svg{min-width:860px}
+#tip{z-index:60;position:fixed;pointer-events:none;background:#0d1117;color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:9;display:none;max-width:260px}#tip b{font-size:14px}
+
+/* Compact header & filter banner */
+.wrap{padding:14px 20px 44px}
+.bar{gap:8px 12px;margin-bottom:10px}
+.filters{padding:10px 14px;gap:7px;margin-bottom:12px;border-radius:13px}
+.filters .row{gap:6px 10px}
+.filters label.sel{gap:5px;font-size:12.5px}
+.filters select,.filters input[type=date]{padding:4px 8px;border-radius:8px;font-size:12.5px}
+.filters .chips{gap:5px}
+.filters .chip{padding:4px 10px;font-size:12.5px}
+.filters .chip small{margin-left:4px;font-size:11px}
+.filters .seg2{border-radius:8px}
+.filters .seg2 button{padding:4px 11px;font-size:12.5px}
+.filters .act-row{padding-top:4px;border-top:1px solid var(--line);gap:8px}
+
+/* Thin, light, subtle scrollbars across all scrollable sections */
+.scroll,.hm,.filters{scrollbar-width:thin;scrollbar-color:rgba(102,112,133,.28) transparent}
+.scroll::-webkit-scrollbar,.hm::-webkit-scrollbar,.filters::-webkit-scrollbar{width:6px;height:6px}
+.scroll::-webkit-scrollbar-track,.hm::-webkit-scrollbar-track,.filters::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb,.hm::-webkit-scrollbar-thumb,.filters::-webkit-scrollbar-thumb{background:rgba(102,112,133,.26);border-radius:999px}
+.scroll::-webkit-scrollbar-thumb:hover,.hm::-webkit-scrollbar-thumb:hover,.filters::-webkit-scrollbar-thumb:hover{background:rgba(102,112,133,.45)}
+.scroll::-webkit-scrollbar-corner,.hm::-webkit-scrollbar-corner{background:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scroll,:root:not([data-theme="light"]) .hm,:root:not([data-theme="light"]) .filters{scrollbar-color:rgba(141,151,170,.25) transparent}}
+:root[data-theme="dark"] .scroll,:root[data-theme="dark"] .hm,:root[data-theme="dark"] .filters{scrollbar-color:rgba(141,151,170,.25) transparent}
+
+/* Full-width, clean, readable Dealer Table */
+#dtab table{width:100%;table-layout:auto}
+#dtab th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:11.5px;padding:6px 7px}
+#dtab td{padding:6px 7px;font-size:13px}
+#dtab th:first-child,#dtab td:first-child{min-width:92px}
+#dtab th:nth-child(2),#dtab td:nth-child(2),#dtab th:nth-child(3),#dtab td:nth-child(3){min-width:56px}
+#dtab th:nth-child(4),#dtab td:nth-child(4),#dtab th:nth-child(5),#dtab td:nth-child(5),#dtab th:nth-child(6),#dtab td:nth-child(6){min-width:94px}
+#dtab th:nth-child(7),#dtab td:nth-child(7),#dtab th:nth-child(8),#dtab td:nth-child(8),#dtab th:nth-child(9),#dtab td:nth-child(9){min-width:68px}
+#dtab th:nth-child(10),#dtab td:nth-child(10){min-width:62px}
+#dtab th:nth-child(11),#dtab td:nth-child(11){min-width:64px;text-align:center}
+#dtab th:nth-child(12),#dtab td:nth-child(12){min-width:74px}
+
+/* === Risk Analysis Tool: Sidebar & Multi-Module Layout === */
+:root{--sb-w:276px;--sb-wc:66px;--sb-bg:#eceff5;--sb-bdr:#d8dde8;--sb-hov:rgba(31,111,235,.08);--sb-act:rgba(31,111,235,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sb-bg:#0e131e;--sb-bdr:#1d2536;--sb-hov:rgba(88,166,255,.09);--sb-act:rgba(88,166,255,.16)}}
+:root[data-theme="dark"]{--sb-bg:#0e131e;--sb-bdr:#1d2536;--sb-hov:rgba(88,166,255,.09);--sb-act:rgba(88,166,255,.16)}
+
+.rat-shell{display:flex;min-height:100vh;width:100%}
+.rat-side{width:var(--sb-w);flex:0 0 var(--sb-w);background:var(--sb-bg);border-right:1px solid var(--sb-bdr);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:45;transition:width .22s ease,flex-basis .22s ease,transform .22s ease;user-select:none}
+.rat-shell.sb-col .rat-side{width:var(--sb-wc);flex-basis:var(--sb-wc)}
+.rat-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.rat-main .wrap{max-width:1420px;width:100%;margin:0 auto}
+
+/* Top Branding */
+.rat-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--sb-bdr);min-height:62px}
+.rat-brand-id{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.rat-logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(135deg,rgba(31,111,235,.18),rgba(20,184,166,.16));border:1px solid rgba(88,166,255,.32);display:grid;place-items:center;color:var(--acc)}
+.rat-title{font-size:15px;font-weight:750;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rat-sub{font-size:10.5px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.rat-tog{width:28px;height:28px;flex:0 0 28px;border-radius:8px;border:1px solid var(--sb-bdr);background:var(--card);color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.rat-tog:hover{color:var(--ink);border-color:var(--acc)}
+.rat-shell.sb-col .rat-brand{justify-content:center;padding:14px 8px 12px}
+.rat-shell.sb-col .rat-brand-id{display:none}
+
+/* Navigation Tree */
+.rat-nav{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:10px 8px 20px;scrollbar-width:thin;scrollbar-color:rgba(102,112,133,.28) transparent}
+.rat-nav::-webkit-scrollbar{width:5px}
+.rat-nav::-webkit-scrollbar-track{background:transparent}
+.rat-nav::-webkit-scrollbar-thumb{background:rgba(102,112,133,.26);border-radius:999px}
+
+.rat-sec{margin-bottom:6px}
+.rat-sec-btn,.rat-item{width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
+.rat-sec-btn{padding:8px 10px;font-size:11.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.rat-sec-btn:hover{background:var(--sb-hov);color:var(--ink)}
+.rat-sec-btn.has-act{color:var(--acc)}
+
+.rat-ico{width:17px;height:17px;flex:0 0 17px;display:inline-flex;align-items:center;justify-content:center;opacity:.88}
+.rat-lbl{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rat-chev{width:14px;height:14px;flex:0 0 14px;opacity:.65;transition:transform .2s ease}
+.open > .rat-sec-btn .rat-chev,.open > .rat-item .rat-chev{transform:rotate(90deg)}
+
+/* Smooth Collapsible Subtrees */
+.rat-sublist{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.open > .rat-sublist{grid-template-rows:1fr}
+.rat-sublist-in{overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-top:2px}
+
+/* Level 2 (Categories / Direct Items) */
+.rat-l2 .rat-item{padding:7px 10px 7px 14px;font-size:13px;font-weight:600;color:var(--ink)}
+.rat-l2 .rat-item:hover{background:var(--sb-hov)}
+.rat-l2 .rat-item.on{background:var(--sb-act);color:var(--acc)}
+.rat-l2 .rat-item.has-act{color:var(--acc)}
+
+/* Level 3 (Leaf Submodules) */
+.rat-l3 .rat-item{padding:6px 10px 6px 34px;font-size:12.5px;font-weight:500;color:var(--mute)}
+.rat-l3 .rat-item:hover{background:var(--sb-hov);color:var(--ink)}
+.rat-l3 .rat-item.on{background:var(--sb-act);color:var(--acc);font-weight:650}
+
+.rat-badge{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(15,122,61,.16);color:var(--grn);letter-spacing:.03em;text-transform:uppercase;flex:0 0 auto}
+
+/* Collapsed Desktop Sidebar Mode */
+.rat-shell.sb-col .rat-lbl,.rat-shell.sb-col .rat-chev,.rat-shell.sb-col .rat-badge,.rat-shell.sb-col .rat-sublist{display:none}
+.rat-shell.sb-col .rat-sec-btn,.rat-shell.sb-col .rat-item{justify-content:center;padding:10px 0}
+.rat-shell.sb-col .rat-ico{width:20px;height:20px;flex-basis:20px}
+
+/* Mobile Header & Drawer */
+.rat-mbar{display:none;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--sb-bg);border-bottom:1px solid var(--sb-bdr);position:sticky;top:0;z-index:40}
+.rat-mbtn{border:1px solid var(--sb-bdr);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rat-back{display:none;position:fixed;inset:0;background:rgba(8,12,20,.55);z-index:44}
+@media(max-width:860px){
+  .rat-mbar{display:flex}
+  .rat-side{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);width:var(--sb-w)!important;flex-basis:var(--sb-w)!important}
+  .rat-shell.sb-open .rat-side{transform:translateX(0)}
+  .rat-shell.sb-open .rat-back{display:block}
+  .rat-shell.sb-col .rat-brand{justify-content:space-between;padding:14px 14px 12px}
+  .rat-shell.sb-col .rat-brand-id,.rat-shell.sb-col .rat-lbl,.rat-shell.sb-col .rat-chev,.rat-shell.sb-col .rat-badge{display:flex}
+  .rat-shell.sb-col .rat-sublist{display:grid}
+  .rat-shell.sb-col .rat-sec-btn{justify-content:flex-start;padding:8px 10px}
+  .rat-shell.sb-col .rat-item{justify-content:flex-start;padding:7px 10px 7px 14px}
+  .rat-shell.sb-col .rat-l3 .rat-item{padding-left:34px}
+}
+
+/* Under Construction View */
+.rat-uc{max-width:680px;margin:48px auto;text-align:center;padding:44px 28px}
+.rat-uc-crumb{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);background:var(--sb-act);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+.rat-uc-icons{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 18px}
+.rat-uc-box{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--zero);color:var(--acc)}
+.rat-uc-box.warn-ico{color:#f59e0b;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.1)}
+.rat-uc h2{font-size:22px;margin:0 0 6px}
+.rat-uc-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#d98200;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);padding:4px 12px;border-radius:999px;margin:6px 0 14px}
+.rat-uc p{color:var(--mute);font-size:14px;max-width:480px;margin:0 auto 22px;line-height:1.55}
+.rat-uc-foot{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding-top:16px;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="rat-shell" id="ratShell">
+  <div class="rat-back" id="ratBack"></div>
+  <aside class="rat-side" id="ratSide" aria-label="Main navigation">
+    <div class="rat-brand">
+      <div class="rat-brand-id">
+        <div class="rat-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2z"/>
+            <path d="M7.5 13h2.3l1.4-3.2 2.1 5.2 1.5-2h1.7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="rat-title">Risk Analysis Tool</div>
+          <div class="rat-sub">Casino Risk Intelligence</div>
+        </div>
+      </div>
+      <button class="rat-tog" id="ratTog" type="button" title="Collapse / expand sidebar" aria-label="Collapse or expand sidebar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="rat-nav" id="ratNav"></nav>
+  </aside>
+  <div class="rat-main">
+    <div class="rat-mbar">
+      <button class="rat-mbtn" id="ratMbtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Menu
+      </button>
+      <span style="font-weight:700;font-size:14px">Risk Analysis Tool</span>
+      <span style="width:54px"></span>
+    </div>
+    <div id="ratViewEuro">
+      <div class="wrap">
+<h1 style="margin-bottom:10px">European Roulette</h1>
+<div class="bar"><button class="chip" id="impbtn">⬆ Import Excel / CSV</button><button class="chip" id="rstbtn">↺ Reset all</button><span class="mut" id="imp">Nothing is preloaded: every figure is calculated from the file you upload.</span><input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden></div>
+<div id="ld"><div class="card ldc"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset=".5" stop-color="#14b8a6"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle cx="60" cy="60" r="54" fill="none" stroke="var(--zero)" stroke-width="8"/><circle class="spin" cx="60" cy="60" r="58.5" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 9" opacity=".7"/><circle id="lrg" cx="60" cy="60" r="54" fill="none" stroke="url(#lg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .3s"/></svg><div class="pc" id="lpc">0%</div></div><b id="lst">Starting…</b><div class="mut" id="lsub" style="font-size:12px;margin-top:2px"></div><div class="lbar"><i id="lbi"></i></div></div></div>
+<div class="card" id="empty" style="text-align:center;padding:56px 20px"><h2 style="font-size:18px">Upload a table-lines file to begin</h2>
+<p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date, Table, Bet Position, Bet EUR, Win EUR</b> · also used when present: Time, PlayerID, Round ID, Game Type, NET EUR, Dealer ID.<br>Also accepted: a combined <b>Date / Time</b> column, <b>Table ID</b> instead of Table, and no Win EUR column when NET EUR is present (Win = Bet + NET).<br>One row per bet position, for example <code>Straight.17</code>, <code>Split.17-20</code>, <code>Corner.1-2-4-5</code>, <code>Column.firstColumn</code>.</p></div>
+<div id="app" style="display:none">
+<div class="card filters">
+<div class="row"><label class="sel">Table <select id="tsel"></select></label>
+<label class="sel">From <input type="date" id="d0"></label><label class="sel">To <input type="date" id="d1"></label>
+<div class="chips" id="pre"><button class="chip" data-pre="all">All data</button><button class="chip" data-pre="30">Last 30 days</button><button class="chip" data-pre="7">Last 7 days</button></div>
+<label class="sel" id="dlw">Dealer <select id="dsel"></select></label><label class="sel" id="plw">Player <select id="psel"></select></label></div>
+<div class="row"><div class="chips" id="chips"></div></div>
+<div class="row act-row"><div class="seg2" id="mseg"><button data-m="B">Bet</button><button data-m="W">Win</button><button data-m="N">Net result</button></div><button class="chip prim" id="expPdf">⬇ Export PDF</button><button class="chip prim" id="expXls">⬇ Export Excel</button></div></div>
+<div id="warn"></div><div class="kpis" id="kpis"></div>
+<div class="g2"><div class="card" id="wheel"></div><div class="card" id="side"></div></div>
+<div class="g3"><div class="card"><h2>Bet vs win by period</h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="ch1"></div></div>
+<div class="card"><h2>Cumulative net result (player view)</h2><div id="ch2"></div></div></div>
+<div class="g3"><div class="card"><h2>Tables compared <span class="mut">(click to open)</span></h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="tcmp" class="scroll" style="max-height:420px"></div></div>
+<div class="card"><h2>Bet types: volume and results <span class="mut">(click to filter)</span></h2><div id="tmix"></div></div></div>
+<div id="dsec" style="display:none"><div class="card" style="margin-bottom:14px"><h2>Dealer analysis <span class="mut">· indicators for possible dealer–player collusion</span></h2><div class="note" id="dsum"></div>
+<div class="g3" style="margin-bottom:0"><div><h3 style="font-size:14px;margin:0 0 8px">Win / loss distribution by dealer <span class="mut">(click a dealer to filter everything)</span></h3><div class="lg"><span><i class="dot" style="background:var(--dn)"></i>Player lost (house won)</span><span><i class="dot" style="background:var(--up)"></i>Player won</span></div><div id="dvl" class="scroll" style="max-height:400px"></div></div>
+<div><h3 style="font-size:14px;margin:0 0 8px">Luck score vs bet volume</h3><div id="dsc"></div><p class="mut" id="dscn" style="font-size:12px"></p></div></div></div>
+<div class="card" style="margin-bottom:14px"><h2>Winning numbers by dealer <select id="hmo" style="margin-left:8px"><option value="z">Most unusual luck first</option><option value="n">Highest player net first</option><option value="b">Highest volume first</option></select> <select id="hmm"><option value="w">Cell: player win (EUR)</option><option value="c">Cell: times number hit</option></select></h2><div class="hm" id="dhm"></div><p class="mut" style="font-size:12px;margin-bottom:0">Numbers are in wheel order, so a dealer who favours one wheel sector shows up as a bright block. The winning number of a round is inferred from the lines: it must be covered by every winning line and by no losing line; rounds that cannot be pinned to one number are left out.</p></div>
+<div class="card" style="margin-bottom:14px"><h2>Largest dealer–number wins</h2><div class="scroll" id="dpair"></div></div>
+<div class="card dtab-card" style="margin-bottom:14px"><h2>Dealer table</h2><div class="scroll dtab-scroll" id="dtab"></div></div></div>
+<div class="g3"><div class="card" id="conc"></div><div class="card" id="low"></div></div>
+<div class="g3"><div class="card"><h2>Activity by hour of day</h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="ch3"></div></div><div class="card"><h2>Largest winning lines</h2><div class="scroll" id="big"></div></div></div>
+<div class="card" style="margin-bottom:14px"><h2>Bet types vs combined <span class="mut" id="mtl"></span></h2><div class="multi" id="multi"></div></div>
+<div class="card" style="margin-bottom:14px"><h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2><div class="scroll" id="brk"></div></div>
+<div class="card"><h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2><div class="scroll" id="val"></div>
+<p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as unallocated.</p></div>
+</div>
+    </div>
+</div><!-- end ratViewEuro -->
+    <div id="ratViewBj" style="display:none"><div class="wrap" id="bjRoot">
+<h1 style="margin-bottom:10px">Common Blackjack</h1>
+<div class="bar"><button class="chip" id="bjImp">⬆ Import Excel / CSV</button><button class="chip" id="bjRst">↺ Reset all</button><span class="mut" id="bjMsg">Nothing is preloaded: every figure is calculated from the file you upload.</span><input type="file" id="bjFi" accept=".xlsx,.xls,.csv" hidden></div>
+<div class="card" id="bjEmpty" style="text-align:center;padding:56px 20px"><h2 style="font-size:18px">Upload a blackjack betting file to begin</h2>
+<p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date (or Date / Time), Table (or Table ID), Bet Position, Bet EUR</b> and <b>Win EUR or NET EUR</b> · also used when present: Time, PlayerID, IP address, Dealer ID, Round ID, Game Type, Currency.<br>Bet positions such as <code>main_3</code>, <code>double_3</code>, <code>split_4</code>, <code>pair_4</code>, <code>21+3_4</code>, <code>insurance_5</code>. Total / summary rows are excluded automatically.</p></div>
+<div id="bjApp" style="display:none"><div class="card filters" id="bjFlt"></div><div id="bjBody"></div></div></div></div>
+    <div id="ratViewUc" style="display:none">
+      <div class="wrap">
+        <div class="card rat-uc" id="ratUcCard"></div>
+      </div>
+    </div>
+  </div>
+</div><div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const TYPES=[['Straight','Straight Up'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Even','Even Chances'],['Game','Other Game'],['Other','Unrecognised']];
+const TC={Straight:'#3b82f6',Split:'#14b8a6',Street:'#a855f7',Corner:'#f59e0b',Line:'#ec4899',Column:'#22c55e',Dozen:'#06b6d4',Even:'#e11d48',Game:'#8b5cf6',Other:'#94a3b8'};
+const EXPN={Straight:1,Split:2,Street:3,Corner:4,Line:6,Column:12,Dozen:12};
+const SECT={Voisins:[22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25],Tiers:[27,13,36,11,30,8,23,10,5,24,16,33],Orphelins:[1,20,14,31,9,17,34,6]};
+const MN={B:'Bet',W:'Win',N:'Net result'},MK={B:'b',W:'w',N:'n'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $=id=>document.getElementById(id);
+const eur=v=>'€'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg=v=>(v>0.004?'+':v<-0.004?'−':'')+eur(Math.abs(v));
+const cls=v=>v>0.004?'up':v<-0.004?'dn':'';
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+const ncol=n=>n===0?'var(--grn)':RED.has(n)?'var(--red)':'var(--blk)';
+const cname=n=>n===0?'Green':RED.has(n)?'Red':'Black';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const short=v=>{const a=Math.abs(v);return (v<0?'−':'')+(a>=1000?+(a/1000).toFixed(1)+'k':+a.toFixed(2))};
+let RAW=null,FILEI={},L=[],PM={},FILE={},V={},S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'},DB={min:'',max:''},VALH='',RD=[],HASD=false,SORT={};const IMP0='Nothing is preloaded: every figure is calculated from the file you upload.';
+/* ---------- parsing ---------- */
+const nk=h=>String(h==null?'':h).toLowerCase().replace(/[^a-z0-9]/g,'');
+function num(v){if(v==null||v==='')return 0;if(typeof v==='number')return v;let s=String(v).replace(/[\s\u00a0]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/,/g,'');else s=s.replace(',','.');const x=parseFloat(s);return isNaN(x)?0:x}
+function pd(v){if(v instanceof Date)return new Date(Math.round(v.getTime()/864e5)*864e5).toISOString().slice(0,10);
+if(typeof v==='number')return new Date((Math.floor(v)-25569)*864e5).toISOString().slice(0,10);
+const s=String(v==null?'':v).trim();let m;if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[1]+'-'+m[2]+'-'+m[3];
+if(m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/))return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+const t=Date.parse(s);return isNaN(t)?null:new Date(t).toISOString().slice(0,10)}
+function ph(v){if(typeof v==='number')return Math.min(23,Math.floor((v%1)*24+1e-7));const m=String(v==null?'':v).match(/(\d{1,2}):\d{2}/);return m?Math.min(23,+m[1]):-1}
+const RN=Array.from({length:36},(_,i)=>i+1),EC={red:RN.filter(x=>RED.has(x)),black:RN.filter(x=>!RED.has(x)),odd:RN.filter(x=>x%2===1),even:RN.filter(x=>x%2===0),low:RN.slice(0,18),high:RN.slice(18)};
+const ECA={red:'red',rouge:'red',black:'black',noir:'black',odd:'odd',impair:'odd',even:'even',pair:'even',low:'low',manque:'low',small:'low','118':'low','1to18':'low',high:'high',passe:'high',big:'high','1936':'high','19to36':'high'};
+function ecGroup(p){for(const s of [p,...p.split(/[.\/:|]/)]){const k=s.toLowerCase().replace(/[^a-z0-9]/g,'');if(ECA[k])return ECA[k]}return null}
+function pp(p,game){const key=p+'|'+game;if(PM[key])return PM[key];const [t,...r]=p.split('.'),rest=r.join('.');let n=null,ty=t;
+if(game&&!/roulette/i.test(game))return PM[key]={ty:'Game',n:null,raw:t};
+if(t==='Column'||t==='Dozen'){const k=/first|1st|^1$/i.test(rest)?0:/second|2nd|^2$/i.test(rest)?1:/third|3rd|^3$/i.test(rest)?2:-1;if(k>=0)n=t==='Column'?Array.from({length:12},(_,j)=>1+k+3*j):Array.from({length:12},(_,j)=>1+12*k+j)}
+else if(EXPN[t]){const a=rest.split('-').map(Number);if(a.length===EXPN[t]&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=36))n=a}
+else{const g=ecGroup(p);if(g){n=EC[g];ty='Even'}}
+if(!n)ty='Other';return PM[key]={ty,n,raw:t}}
+function normPos(p){let m=p.match(/^(STRAIGHT_UP|STRAIGHT|SPLIT|STREET|CORNER|SIX_LINE|LINE)_(\d[\d_-]*)$/i);
+if(m){const T={straightup:'Straight',straight:'Straight',split:'Split',street:'Street',corner:'Corner',sixline:'Line',line:'Line'}[m[1].toLowerCase().replace(/_/g,'')];return T+'.'+m[2].replace(/_/g,'-')}
+m=p.match(/^(COLUMN|DOZEN)_(FIRST|SECOND|THIRD|1ST|2ND|3RD|1|2|3)$/i);
+if(m)return m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+'.'+m[2].toLowerCase();return p}
+async function parseRows(rows,onp){
+if(!rows||rows.length<2)throw new Error('The file has no data rows.');
+const hd=rows[0].map(nk),ix=k=>hd.indexOf(k);
+const c={d:ix('date'),h:ix('time'),pl:ix('playerid'),r:ix('roundid'),g:ix('gametype'),t:ix('table'),p:ix('betposition'),b:ix('beteur'),w:ix('wineur'),nt:ix('neteur'),dl:ix('dealerid')};
+if(c.d<0)c.d=ix('datetime');if(c.h<0)c.h=ix('datetime');
+if(c.t<0&&ix('tableid')>=0&&c.p<0)throw new Error('This looks like an aggregated pivot file. Please upload the table-lines export (one row per bet position).');
+if(c.t<0&&c.p>=0)c.t=ix('tableid');
+const miss=[['d','Date'],['t','Table'],['p','Bet Position'],['b','Bet EUR'],['w','Win EUR']].filter(([k])=>c[k]<0&&!(k==='w'&&c.nt>=0)).map(x=>x[1]);
+if(miss.length)throw new Error('Missing required column(s): '+miss.join(', ')+'.');
+const out=[],G=new Map(),bad=new Set(),N=rows.length;let skip=0;
+for(let i=1;i<N;i++){if(i%2500===0)await onp(i/N,i.toLocaleString()+' of '+(N-1).toLocaleString()+' rows');
+const r=rows[i];if(!r||r[c.t]==null||r[c.t]==='')continue;const d=pd(r[c.d]);if(!d){skip++;continue}
+let pos=String(r[c.p]==null?'':r[c.p]).trim();if(typeof r[c.p]==='number'&&r[c.p]>20000){const dd=new Date((Math.floor(r[c.p])-25569)*864e5);if(dd.getUTCMonth()===0&&dd.getUTCDate()===18)pos='1-18'}pos=normPos(pos);const game=c.g>=0&&r[c.g]!=null?String(r[c.g]):'';const P=pp(pos,game);if(P.ty==='Other')bad.add(pos.split('.')[0]||'(empty)');
+const b=num(r[c.b]),nv=c.nt>=0&&r[c.nt]!==''&&r[c.nt]!=null?num(r[c.nt]):null,w=c.w>=0?num(r[c.w]):Math.round((b+(nv===null?0:nv))*100)/100;
+const ln={ri:i-1,g:game,d,h:c.h>=0?ph(r[c.h]):-1,t:String(r[c.t]).trim(),pl:c.pl>=0?String(r[c.pl]):'—',dl:c.dl>=0&&r[c.dl]!=null&&r[c.dl]!==''?String(r[c.dl]):'—',r:c.r>=0?r[c.r]:i,pos:pos+'|'+game,ty:P.ty,b,w,nc:nv,nt:nv!==null?nv:w-b,pos0:pos};
+out.push(ln);const key=ln.t+'|'+ln.r;let g=G.get(key);if(!g)G.set(key,g=[]);g.push(ln)}
+if(!out.length)throw new Error('No valid data rows were found.');
+return{out,G,skip,bad:[...bad],hasD:c.dl>=0}}
+async function resolveRounds(G,onp){const RDl=[];let i=0;const tot=G.size;
+for(const [k,ls] of G){const f=ls[0],cand=Array(37).fill(true);let aw=false,rw=0,rb=0;
+for(const l of ls){rw+=l.w;rb+=l.b;const n=PM[l.pos].n;if(!n)continue;if(l.w>0){aw=true;const s=new Set(n);for(let x=0;x<37;x++)if(!s.has(x))cand[x]=false}else if(l.b>0){for(const x of n)cand[x]=false}}
+let wn=-1;if(aw){const c=[];cand.forEach((v,x)=>v&&c.push(x));if(c.length===1)wn=c[0]}
+RDl.push({dl:f.dl,t:f.t,d:f.d,pl:f.pl,wn,aw,rw,rb});if(++i%3000===0)await onp(i/tot,i.toLocaleString()+' of '+tot.toLocaleString()+' rounds')}
+return RDl}
+/* ---------- aggregation ---------- */
+function agg(ls){const B=Array(37).fill(0),W=Array(37).fill(0),N=Array(37).fill(0);let ub=0,uw=0,b=0,w=0,nsum=0,hit=0,mx=null;const R=new Set();
+for(const l of ls){b+=l.b;w+=l.w;nsum+=l.nt;if(l.w>0)hit++;if(!mx||l.w>mx.w)mx=l;R.add(l.r);const n=PM[l.pos].n;if(n){const k=1/n.length;for(const x of n){B[x]+=l.b*k;W[x]+=l.w*k;N[x]+=l.nt*k}}else{ub+=l.b;uw+=l.w}}
+return{B,W,N,ub,uw,b,w,n:nsum,hit,mx,lines:ls.length,rounds:R.size}}
+const flt=(skip='')=>L.filter(l=>(skip.includes('t')||S.t==='ALL'||l.t===S.t)&&(skip.includes('y')||S.f==='ALL'||l.ty===S.f)&&(skip.includes('d')||(l.d>=S.d0&&l.d<=S.d1))&&(skip.includes('p')||S.pl==='ALL'||l.pl===S.pl)&&(skip.includes('l')||S.dl==='ALL'||l.dl===S.dl));
+/* ---------- colour ---------- */
+const SEQ=[[0,[39,80,122]],[.35,[31,164,138]],[.7,[240,192,64]],[1,[240,80,60]]],NEU=[233,237,245],POS=[220,38,38],NEG=[37,99,235];
+const mix=(a,b,u)=>a.map((c,j)=>Math.round(c+(b[j]-c)*u));
+function ct(t,neg,m){if(m==='N')return mix(NEU,neg?NEG:POS,t);for(let i=1;i<SEQ.length;i++)if(t<=SEQ[i][0]){const[a,ca]=SEQ[i-1],[b,cb]=SEQ[i];return mix(ca,cb,(t-a)/(b-a))}return SEQ[3][1]}
+function col(v,sc){if(!v||!sc.mx||Math.abs(v)<1e-9)return null;return ct(Math.min(1,Math.sqrt(Math.abs(v)/sc.mx)),v<0,sc.m)}
+const rgb=c=>c?`rgb(${c})`:'var(--zero)',dark=c=>!c||(0.299*c[0]+0.587*c[1]+0.114*c[2])<150;
+const mkSc=(a,m)=>({m,mx:Math.max(0,...a.map(Math.abs))});
+function seg(r0,r1,a0,a1){const p=(r,a)=>(300+r*Math.sin(a)).toFixed(1)+' '+(300-r*Math.cos(a)).toFixed(1);return `M${p(r1,a0)}A${r1} ${r1} 0 0 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 0 0 ${p(r0,a0)}Z`}
+function best(a,k){let b=-Infinity,s=0;for(let i=0;i<37;i++){let x=0;for(let j=0;j<k;j++)x+=a[ORDER[(i+j)%37]];if(x>b){b=x;s=i}}return{sum:b,nums:Array.from({length:k},(_,j)=>ORDER[(s+j)%37])}}
+function wheel(a,sc,big,hot){const st=2*Math.PI/37;let o='<svg viewBox="0 0 600 600" role="img" aria-label="Roulette wheel">';
+ORDER.forEach((n,i)=>{const a0=(i-.5)*st,a1=(i+.5)*st,am=i*st,v=a[n],c=col(v,sc),tc=dark(c)?'#fff':'#111',h=hot&&hot.has(n),R=big?[225,272]:[195,285];
+o+=`<g class="seg" data-n="${n}"><path d="${seg(285,296,a0,a1)}" fill="${ncol(n)}"/><path class="f" d="${seg(R[0],R[1],a0,a1)}" fill="${rgb(c)}" stroke="${h?'#fff':'var(--card)'}" stroke-width="${h?3:1.2}"/>`;
+if(big){const Lh=88*Math.sqrt(Math.abs(v)/(sc.mx||1));if(c)o+=`<path d="${seg(205-Lh,205,a0+.012,a1-.012)}" fill="${rgb(c)}" opacity=".9"/>`;else o+=`<path d="${seg(203,205,a0+.012,a1-.012)}" fill="var(--line)"/>`;
+const x=300+250*Math.sin(am),y=300-250*Math.cos(am);o+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="${tc}" transform="rotate(${(am*180/Math.PI).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${n}</text>`}
+o+='</g>'});
+if(big){const T=sum(a);o+=`<text x="300" y="285" text-anchor="middle" font-size="13" fill="var(--mute)" letter-spacing="1.5">${S.m==='N'?'NET RESULT':S.m==='W'?'WIN ALLOCATED':'BET EXPOSURE'}</text><text x="300" y="316" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">${S.m==='N'?sg(T):eur(T)}</text>`}
+return o+'</svg>'}
+function legend(sc){let g,tk;if(sc.m==='N'){const u=[-1,-.75,-.5,-.25,0,.25,.5,.75,1];g=u.map((x,i)=>`rgb(${ct(Math.abs(x),x<0,'N')}) ${i*12.5}%`).join(',');tk=[[-1,-1],[-.25,-.5],[0,0],[.25,.5],[1,1]].map(([x,u])=>`<i style="left:${(u+1)*50}%">${sg(sc.mx*x)}</i>`).join('')}
+else{g=SEQ.map(([t,c])=>`rgb(${c}) ${t*100}%`).join(',');tk=[0,.05,.25,.5,1].map(x=>`<i style="left:${Math.sqrt(x)*100}%">${eur(sc.mx*x)}</i>`).join('')}
+return `<div class="legend"><div class="grad" style="background:linear-gradient(90deg,${g})"></div><div class="ticks">${tk}</div><div class="mut" style="font-size:12px;margin-top:6px">${sc.m==='N'?'Blue = favours the house · red = costs the house (player ahead) · pale = near zero':'Blue = low · green/yellow = medium · red = high · grey = none'} · square-root scale · white outline = densest 5-number neighbourhood · inner bars = size</div></div>`}
+/* ---------- charts ---------- */
+function nice(m){if(m<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function lab(k){if(k.length===7){const[y,m]=k.split('-');return MON[+m-1]+' '+y.slice(2)}if(k.length===10){const[y,m,d]=k.split('-');return d+' '+MON[+m-1]}return k}
+function barsSVG(keys,ser){const W=640,H=230,pl=46,pr=8,pt=10,pb=28,n=keys.length;if(!n)return '<p class="mut">No data in this selection.</p>';
+const mx=nice(Math.max(0.01,...ser.flatMap(s=>s.v))),bw=(W-pl-pr)/n,g=bw*.14,w=(bw-2*g)/ser.length;let o=`<svg viewBox="0 0 ${W} ${H}">`;
+for(let i=0;i<=4;i++){const y=pt+(H-pt-pb)*(1-i/4);o+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mute)">${short(mx*i/4)}</text>`}
+keys.forEach((k,i)=>{ser.forEach((s,j)=>{const h=(H-pt-pb)*s.v[i]/mx;o+=`<rect x="${(pl+i*bw+g+j*w).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.c}"><title>${lab(k)} · ${s.n}: ${eur(s.v[i])}</title></rect>`});
+if(i%Math.ceil(n/9)===0)o+=`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab(k)}</text>`});return o+'</svg>'}
+function lineSVG(keys,vals){const W=640,H=230,pl=52,pr=10,pt=12,pb=28,n=keys.length;if(!n)return '<p class="mut">No data in this selection.</p>';
+let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.08;lo-=pad;hi+=pad;const X=i=>pl+(n===1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+let o=`<svg viewBox="0 0 ${W} ${H}">`;for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mute)">${short(v)}</text>`}
+o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+const pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+o+=`<polygon points="${X(0)},${Y(0)} ${pts} ${X(n-1)},${Y(0)}" fill="var(--up)" opacity=".10"/><polyline points="${pts}" fill="none" stroke="var(--up)" stroke-width="2.4" stroke-linejoin="round"/>`;
+vals.forEach((v,i)=>{o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.2" fill="${v>=0?'var(--up)':'var(--dn)'}"><title>${lab(keys[i])} · cumulative ${sg(v)}</title></circle>`;if(i%Math.ceil(n/9)===0)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab(keys[i])}</text>`});
+return o+'</svg>'}
+/* ---------- render ---------- */
+function syncControls(){const ts=[...new Set(L.map(l=>l.t))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));const tb={};L.forEach(l=>tb[l.t]=(tb[l.t]||0)+l.b);
+$('tsel').innerHTML='<option value="ALL">All tables</option>'+ts.map(t=>`<option value="${t}">Table ${t} · ${eur(tb[t])}</option>`).join('');$('tsel').value=S.t;
+$('d0').value=S.d0;$('d1').value=S.d1;$('d0').min=$('d1').min=DB.min;$('d0').max=$('d1').max=DB.max;
+const ps=[...new Set(L.map(l=>l.pl))];$('plw').style.display=ps.length>1?'':'none';$('psel').innerHTML='<option value="ALL">All players</option>'+ps.map(p=>`<option>${p}</option>`).join('');$('psel').value=S.pl;$('dlw').style.display=HASD?'':'none';if(HASD){const db={};L.forEach(l=>db[l.dl]=(db[l.dl]||0)+l.b);$('dsel').innerHTML='<option value="ALL">All dealers</option>'+Object.keys(db).sort((a,b)=>db[b]-db[a]).map(k=>`<option value="${k}">Dealer ${k} · ${eur(db[k])}</option>`).join('');$('dsel').value=S.dl}$('hmo').value=S.hmo;$('hmm').value=S.hmm;
+document.querySelectorAll('#pre button').forEach(b=>{const p=b.dataset.pre,d1=DB.max,d0=p==='all'?DB.min:(()=>{const d=new Date(Date.parse(DB.max)-(+p-1)*864e5).toISOString().slice(0,10);return d<DB.min?DB.min:d})();b.classList.toggle('on',S.d0===d0&&S.d1===d1)});document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m))}
+function render(){const has=L.length>0;$('app').style.display=has?'':'none';$('empty').style.display=has?'none':'';if(!has)return;syncControls();
+const cur=flt(),A=agg(cur),M=A[S.m],base=flt('y'),AB=agg(base),sc=mkSc(M,S.m),scB=mkSc(AB[S.m],S.m),mk=MK[S.m];
+const tys=TYPES.map(x=>x[0]).filter(k=>base.some(l=>l.ty===k)),TY={};tys.forEach(k=>TY[k]=agg(base.filter(l=>l.ty===k)));
+V={A,AB,TY};const tn=k=>TYPES.find(x=>x[0]===k)[1],T=sum(M);
+$('chips').innerHTML=[['ALL','All bet types',AB]].concat(tys.map(k=>[k,tn(k),TY[k]])).map(([k,n,g])=>`<button class="chip ${S.f===k?'on':''}" data-f="${k}">${n}<small>${S.m==='N'?sg(g.n):eur(g[mk])}</small></button>`).join('');
+$('warn').innerHTML=(A.ub||A.uw)?`<div class="note"><b>${eur(A.ub)}</b> bet and <b>${eur(A.uw)}</b> won in this selection sit on Other Game records or unrecognised roulette positions, which cover no numbers, so they are not on the wheel but stay in the totals.</div>`:'';
+$('kpis').innerHTML=[['Total bet',eur(A.b),A.lines.toLocaleString()+' lines · '+A.rounds.toLocaleString()+' rounds',''],['Total win',eur(A.w),'Largest: '+(A.mx?eur(A.mx.w):'—'),''],['Player net',sg(A.n),'House result '+sg(-A.n),cls(A.n)],['Return to player',pct(A.w,A.b),'win ÷ bet',''],['Hit rate',pct(A.hit,A.lines),A.hit+' winning lines',''],['Numbers covered',AB.B.filter(v=>v>1e-9).length+' / 37',A.b?'avg bet/round '+eur(A.b/A.rounds):'','']].map(([l,v,s,c])=>`<div class="card kpi"><span>${l}</span><b class="${c}">${v}</b><i>${s}</i></div>`).join('');
+const h5=T||Math.max(...M)>0?best(M,5):null;
+$('wheel').innerHTML=`<h2>${S.t==='ALL'?'All tables':'Table '+S.t} · ${MN[S.m]} · ${S.f==='ALL'?'all bet types':tn(S.f)}${S.dl!=='ALL'?' · Dealer '+S.dl:''}</h2>`+wheel(M,sc,true,h5&&new Set(h5.nums))+(sc.mx?legend(sc):'<p class="mut">No exposure in this selection.</p>');
+const order=[...Array(37).keys()].sort((x,y)=>M[y]-M[x]||x-y),s=S.sel;
+const fm=v=>S.m==='N'?sg(v):eur(v),rc=v=>S.m==='N'?(v<0?'var(--dn)':'var(--up)'):'var(--acc)';
+let det='';if(s!==null)det=`<div class="note"><b>Number ${s}</b> · ${cname(s)}<br>Bet ${eur(A.B[s])} · Win ${eur(A.W[s])} · Net <span class="${cls(A.N[s])}">${sg(A.N[s])}</span> · RTP ${pct(A.W[s],A.B[s])}<br><span class="mut">${tys.map(k=>tn(k)+': '+fm(TY[k][S.m][s])).join(' · ')}</span></div>`;
+$('side').innerHTML=det+`<h2>Top numbers by ${MN[S.m].toLowerCase()}</h2>`+(sc.mx?order.slice(0,10).map(n=>`<div class="rank" data-n="${n}"><span class="nb" style="background:${ncol(n)}">${n}</span><div class="rb"><i style="width:${Math.abs(M[n])/sc.mx*100}%;background:${rc(M[n])}"></i></div><em class="${S.m==='N'?cls(M[n]):''}">${fm(M[n])}</em></div>`).join(''):'<p class="mut">Nothing to rank.</p>');
+/* charts */
+const long=cur.length&&(Date.parse(cur.reduce((m,l)=>l.d>m?l.d:m,'0'))-Date.parse(cur.reduce((m,l)=>l.d<m?l.d:m,'9')))/864e5>62,P={};
+cur.forEach(l=>{const k=long?l.d.slice(0,7):l.d,o=P[k]||(P[k]={b:0,w:0,n:0});o.b+=l.b;o.w+=l.w;o.n+=l.nt});const pk=Object.keys(P).sort();
+$('ch1').innerHTML=barsSVG(pk,[{n:'Bet',c:'var(--cb)',v:pk.map(k=>P[k].b)},{n:'Win',c:'var(--cw)',v:pk.map(k=>P[k].w)}]);
+let cu=0;$('ch2').innerHTML=lineSVG(pk,pk.map(k=>cu+=P[k].n))+`<p class="mut" style="margin:6px 0 0">${long?'Monthly':'Daily'} buckets with activity only · red above zero = player ahead.</p>`;
+const H=Array.from({length:24},()=>({b:0,w:0}));cur.forEach(l=>{if(l.h>=0){H[l.h].b+=l.b;H[l.h].w+=l.w}});const hk=H.map((_,i)=>String(i).padStart(2,'0'));
+$('ch3').innerHTML=cur.some(l=>l.h>=0)?barsSVG(hk,[{n:'Bet',c:'var(--cb)',v:H.map(x=>x.b)},{n:'Win',c:'var(--cw)',v:H.map(x=>x.w)}]):'<p class="mut">No time column in the file.</p>';
+const TT={};flt('t').forEach(l=>{const o=TT[l.t]||(TT[l.t]={b:0,w:0,n:0,c:0});o.b+=l.b;o.w+=l.w;o.n+=l.nt;o.c++});const tk=Object.keys(TT).sort((a,b)=>TT[b].b-TT[a].b),tm=Math.max(0.01,...tk.map(k=>Math.max(TT[k].b,TT[k].w)));
+$('tcmp').innerHTML=tk.length?'<table><tr><th>Table</th><th data-ns>Bet / win</th><th>Bet</th><th>Win</th><th>Net</th><th>RTP</th></tr>'+tk.map(k=>{const o=TT[k];return `<tr class="click ${S.t===k?'on':''}" data-t="${k}"><td>Table ${k}</td><td style="min-width:110px"><div class="bb" style="width:${o.b/tm*100}%;background:var(--cb)"></div><div class="bb" style="width:${o.w/tm*100}%;background:var(--cw)"></div></td><td>${eur(o.b)}</td><td>${eur(o.w)}</td><td class="${cls(o.n)}">${sg(o.n)}</td><td>${pct(o.w,o.b)}</td></tr>`}).join('')+'</table>':'<p class="mut">No data.</p>';
+$('tmix').innerHTML=`<div class="stack">${tys.map(k=>`<i style="width:${TY[k].b/(AB.b||1)*100}%;background:${TC[k]}" title="${tn(k)}"></i>`).join('')}</div><table><tr><th>Type</th><th>Lines</th><th>Bet</th><th>Win</th><th>Net</th><th>RTP</th><th>Hit</th></tr>`+tys.map(k=>{const g=TY[k];return `<tr class="click" data-f="${k}"><td><i class="dot" style="background:${TC[k]}"></i>${tn(k)}</td><td>${g.lines.toLocaleString()}</td><td>${eur(g.b)}</td><td>${eur(g.w)}</td><td class="${cls(g.n)}">${sg(g.n)}</td><td>${pct(g.w,g.b)}</td><td>${pct(g.hit,g.lines)}</td></tr>`}).join('')+'</table>';
+/* concentration */
+let cc='<h2>Concentration &amp; sectors</h2>';const hi=S.m==='N'?'highest player net':S.m==='W'?'highest win':'highest bet exposure';
+if(sc.mx){const h9=best(M,9),tot=T||1;cc+=`<p><b>Densest 5 neighbours (${hi}):</b> ${h5.nums.map(n=>`<span class="pill" style="background:${ncol(n)}">${n}</span>`).join('')}<br><span class="mut">${fm(h5.sum)} on 13.5% of the wheel${S.m==='N'?'':' · '+(h5.sum/tot*100).toFixed(1)+'% of total'}</span></p><p><b>Densest 9 neighbours:</b> ${h9.nums.map(n=>`<span class="pill" style="background:${ncol(n)}">${n}</span>`).join('')}<br><span class="mut">${fm(h9.sum)} on 24.3% of the wheel${S.m==='N'?'':' · '+(h9.sum/tot*100).toFixed(1)+'% of total'}</span></p>`;
+const tb=sum(A.B)||1;cc+='<table><tr><th>Sector</th><th>Nums</th><th>Bet</th><th>Win</th><th>Net</th><th>Bet share</th><th>Fair</th></tr>'+Object.entries(SECT).map(([k,ns])=>{const b=sum(ns.map(n=>A.B[n])),w=sum(ns.map(n=>A.W[n])),nn=sum(ns.map(n=>A.N[n]));return `<tr><td>${k}</td><td>${ns.length}</td><td>${eur(b)}</td><td>${eur(w)}</td><td class="${cls(nn)}">${sg(nn)}</td><td>${(b/tb*100).toFixed(1)}%</td><td>${(ns.length/37*100).toFixed(1)}%</td></tr>`}).join('')+'</table>'}else cc+='<p class="mut">No allocated exposure.</p>';
+$('conc').innerHTML=cc;
+const z=ORDER.filter(n=>A.B[n]<1e-9),lo=S.m==='N'?order.slice(-5).reverse():order.filter(n=>M[n]>1e-9).slice(-5).reverse();let run=0,rb=0,rs=0;for(let i=0;i<74;i++){if(A.B[ORDER[i%37]]<1e-9){run++;if(run>rb&&run<=37){rb=run;rs=i-run+1}}else run=0}
+$('low').innerHTML='<h2>Least covered &amp; gaps</h2>'+(A.B.some(v=>v>0)?`<p><b>Numbers with no bet (${z.length}):</b> ${z.length?z.map(n=>`<span class="pill" style="background:${ncol(n)}">${n}</span>`).join(''):'<span class="mut">none, every number covered</span>'}</p><p><b>${S.m==='N'?'Most favourable to the house':'Lowest non-zero '+MN[S.m].toLowerCase()}:</b><br>${lo.map(n=>`<span class="pill" style="background:${ncol(n)}">${n}</span> ${fm(M[n])}`).join(' &nbsp; ')}</p>${rb>1?`<p><b>Longest uncovered run on the wheel:</b> ${rb} numbers (${Array.from({length:rb},(_,j)=>ORDER[(rs+j)%37]).join(', ')})</p>`:''}`:'<p class="mut">Nothing to analyse.</p>');
+$('big').innerHTML='<table><tr><th>Date</th><th>Table</th><th>Position</th><th>Bet</th><th>Win</th><th>×</th></tr>'+[...cur].sort((a,b)=>b.w-a.w).slice(0,8).filter(l=>l.w>0).map(l=>`<tr><td>${l.d}</td><td>${l.t}</td><td>${l.pos0}</td><td>${eur(l.b)}</td><td class="up">${eur(l.w)}</td><td>${l.b?(l.w/l.b).toFixed(1):'—'}</td></tr>`).join('')+'</table>';
+$('mtl').textContent='· '+MN[S.m]+' · shared colour scale · click a wheel to filter';
+$('multi').innerHTML=[['ALL','Combined',AB]].concat(tys.map(k=>[k,tn(k),TY[k]])).map(([k,n,g])=>`<div class="mini ${S.f===k?'on':''}" data-f="${k}"><b>${n}</b><span>${S.m==='N'?sg(g.n):eur(g[mk])}</span>${wheel(g[S.m],scB,false)}</div>`).join('');
+const rows=[...Array(37).keys()].sort((x,y)=>M[y]-M[x]||x-y);
+$('brk').innerHTML='<table><tr><th>#</th><th>Wheel pos</th><th>Bet</th><th>Win</th><th>Net</th><th>RTP</th><th>Bet share</th></tr>'+rows.map(n=>`<tr class="click" data-n="${n}"><td><span class="pill" style="background:${ncol(n)}">${n}</span></td><td>${ORDER.indexOf(n)+1}</td><td>${eur(A.B[n])}</td><td>${eur(A.W[n])}</td><td class="${cls(A.N[n])}">${sg(A.N[n])}</td><td>${pct(A.W[n],A.B[n])}</td><td>${pct(A.B[n],sum(A.B))}</td></tr>`).join('')+`<tr class="tot"><td><b>Sum</b></td><td></td><td><b>${eur(sum(A.B))}</b></td><td><b>${eur(sum(A.W))}</b></td><td class="${cls(sum(A.N))}"><b>${sg(sum(A.N))}</b></td><td>${pct(sum(A.W),sum(A.B))}</td><td>100%</td></tr></table>`;renderDealers();['brk','tmix','conc','big','tcmp','dtab','dpair'].forEach(enh)}
+function buildVal(){const G={};L.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+const hasNet=L.some(l=>l.nc!==null);let tb=0,tw=0,ta=0,tn=0,tu=0,tnc=0;
+const r=ks.map(k=>{const ls=G[k],g=agg(ls),fb=g.b,fw=g.w,ab=sum(g.B),aw=sum(g.W),nc=ls.reduce((s,l)=>s+(l.nc||0),0),ok=Math.abs(fb-ab-g.ub)<.005&&Math.abs(fw-aw-g.uw)<.005;tb+=fb;tw+=fw;ta+=ab;tu+=g.ub;tnc+=nc;
+return `<tr class="click" data-t="${k}"><td>Table ${k}</td><td>${ls.length.toLocaleString()}</td><td>${eur(fb)}</td><td>${eur(ab)}</td><td>${eur(g.ub)}</td><td>${eur(fw)}</td><td>${eur(aw)}</td><td>${hasNet?sg(nc):'—'}</td><td>${sg(fw-fb)}</td><td class="${ok?'ok':'warn'}">${ok?(g.ub?'Reconciled (unallocated lines)':'Reconciled'):'Check'}</td></tr>`}).join('');
+VALH='<table><tr><th>Table</th><th>Lines</th><th>Bet (file)</th><th>Bet allocated</th><th>Unallocated bet</th><th>Win (file)</th><th>Win allocated</th><th>Net (file column)</th><th>Net (Win − Bet)</th><th>Status</th></tr>'+r+`<tr class="tot"><td><b>Total</b></td><td>${L.length.toLocaleString()}</td><td><b>${eur(tb)}</b></td><td><b>${eur(ta)}</b></td><td>${eur(tu)}</td><td><b>${eur(tw)}</b></td><td></td><td>${hasNet?sg(tnc):'—'}</td><td>${sg(tw-tb)}</td><td></td></tr></table>`;const TG={},GG={};L.forEach(l=>{const a=TG[l.ty]||(TG[l.ty]={n:0,b:0,w:0,nt:0}),g=GG[l.g||'(blank)']||(GG[l.g||'(blank)']={n:0,b:0,w:0});a.n++;a.b+=l.b;a.w+=l.w;a.nt+=l.nt;g.n++;g.b+=l.b;g.w+=l.w});
+const tn2=k=>TYPES.find(x=>x[0]===k)[1];
+VALH+='<h2 style="margin:18px 0 8px;font-size:14px">By bet type (whole file)</h2><table><tr><th>Bet type</th><th>Lines</th><th>Bet</th><th>Win</th><th>Net</th></tr>'+TYPES.filter(x=>TG[x[0]]).map(([k,nm])=>`<tr><td>${nm}</td><td>${TG[k].n.toLocaleString()}</td><td>${eur(TG[k].b)}</td><td>${eur(TG[k].w)}</td><td class="${cls(TG[k].nt)}">${sg(TG[k].nt)}</td></tr>`).join('')+'</table>'+'<h2 style="margin:18px 0 8px;font-size:14px">By game type (whole file)</h2><table><tr><th>Game type</th><th>Lines</th><th>Bet</th><th>Win</th></tr>'+Object.keys(GG).map(k=>`<tr><td>${String(k).replace(/</g,'&lt;')}</td><td>${GG[k].n.toLocaleString()}</td><td>${eur(GG[k].b)}</td><td>${eur(GG[k].w)}</td></tr>`).join('')+'</table>';
+$('val').innerHTML=VALH;enh('val')}
+
+/* ---------- sorting ---------- */
+function cv(t){t=t.trim();const s=t.replace(/[€,+\s]/g,'').replace('−','-');if(/^-?\d+(\.\d+)?%?$/.test(s))return parseFloat(s);const m=t.match(/^(?:Table|T|Dealer|D)\s*(-?\d+(?:\.\d+)?)$/);return m?parseFloat(m[1]):t}
+function sortTable(tb,st){const trs=[...tb.querySelectorAll('tr')].slice(1);if(!trs.length)return;const rows=trs.filter(r=>!r.classList.contains('tot')),tot=trs.filter(r=>r.classList.contains('tot')),val=r=>cv(r.children[st.i]?r.children[st.i].textContent:'');
+rows.sort((a,b)=>{const x=val(a),y=val(b);let c;if(typeof x==='string'&&typeof y==='string')c=x.localeCompare(y,undefined,{numeric:true});else{const p=typeof x==='number'?x:-Infinity,q=typeof y==='number'?y:-Infinity;c=p<q?-1:p>q?1:0}return -st.d*c});
+const par=trs[0].parentNode;rows.concat(tot).forEach(r=>par.appendChild(r))}
+function enh(id){const el=$(id);if(!el)return;el.querySelectorAll('table').forEach((tb,ti)=>{const key=id+ti,st=SORT[key],hr=tb.querySelector('tr');if(!hr)return;
+[...hr.children].forEach((th,i)=>{if(th.dataset.ns!==undefined)return;const on=st&&st.i===i;th.insertAdjacentHTML('beforeend',`<button class="sb ${on?'on':''}" data-sk="${key}" data-i="${i}" title="Sort highest to lowest / lowest to highest">${on?(st.d>0?'▼':'▲'):'⇅'}</button>`)});if(st)sortTable(tb,st)})}
+function sortClick(b){const key=b.dataset.sk,i=+b.dataset.i,st=SORT[key],ns=st&&st.i===i?{i,d:-st.d}:{i,d:1},tb=b.closest('table');SORT[key]=ns;sortTable(tb,ns);tb.querySelectorAll('.sb').forEach(x=>{const on=+x.dataset.i===i;x.classList.toggle('on',on);x.textContent=on?(ns.d>0?'▼':'▲'):'⇅'})}
+/* ---------- dealers ---------- */
+const rdOk=q=>(S.t==='ALL'||q.t===S.t)&&q.d>=S.d0&&q.d<=S.d1&&(S.pl==='ALL'||q.pl===S.pl);
+const zf=z=>(z>=0?'+':'−')+Math.abs(z).toFixed(1);
+const flag=z=>{const a=Math.abs(z);return a>=3?'<span class="fl a">Alert</span>':a>=2?'<span class="fl w">Watch</span>':'—'};
+const zc=z=>Math.abs(z)>=3?(z>0?'var(--up)':'var(--dn)'):Math.abs(z)>=2?'#f59e0b':'var(--mute)';
+function dealerData(){const D={};
+for(const l of flt('yl')){const o=D[l.dl]||(D[l.dl]={id:l.dl,lines:0,R:new Set(),b:0,w:0,wa:0,n:0,hit:0,E:0,V:0,big:0,hn:{},hc:{},rr:0});o.lines++;o.R.add(l.t+'|'+l.r);o.b+=l.b;o.w+=l.w;o.n+=l.nt;if(l.w>0)o.hit++;if(l.w>o.big)o.big=l.w;
+const n=PM[l.pos].n;if(n&&l.b>0){const c=n.length;o.wa+=l.w;o.E+=l.b*36/37;o.V+=l.b*l.b*(1296/(37*c)-1296/1369)}}
+for(const q of RD){if(q.wn<0||!rdOk(q))continue;const o=D[q.dl];if(!o)continue;o.rr++;o.hn[q.wn]=(o.hn[q.wn]||0)+q.rw;o.hc[q.wn]=(o.hc[q.wn]||0)+1}
+const ds=Object.values(D);ds.forEach(o=>{o.rounds=o.R.size;o.z=o.V>0?(o.wa-o.E)/Math.sqrt(o.V):0;o.mg=o.b?(o.b-o.w)/o.b:0;let bn=-1,bc=0;for(const x in o.hc)if(o.hc[x]>bc||(o.hc[x]===bc&&o.hn[x]>(o.hn[bn]||0))){bc=o.hc[x];bn=+x}o.top=bn;o.topc=bc});return ds}
+function scatter(ds){const P=ds.filter(o=>o.V>0&&o.b>0);if(!P.length)return '<p class="mut">Not enough data.</p>';const W=640,H=300,pl=44,pr=16,pt=14,pb=34;
+let x0=Math.log10(Math.min(...P.map(o=>o.b))),x1=Math.log10(Math.max(...P.map(o=>o.b)));if(x1-x0<.3){x0-=.15;x1+=.15}
+const zm=Math.max(4,Math.ceil(Math.max(...P.map(o=>Math.abs(o.z)))+.5)),X=v=>pl+(Math.log10(v)-x0)/(x1-x0)*(W-pl-pr),Y=z=>pt+(H-pt-pb)*(1-(z+zm)/(2*zm));let o=`<svg viewBox="0 0 ${W} ${H}">`;
+for(const [z,c,d] of [[0,'var(--mute)','0'],[2,'#f59e0b','4 3'],[-2,'#f59e0b','4 3'],[3,'var(--up)','4 3'],[-3,'var(--dn)','4 3']])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(z)}" y2="${Y(z)}" stroke="${c}" stroke-dasharray="${d}" opacity=".7"/><text x="${pl-6}" y="${Y(z)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${z}</text>`;
+for(let e=Math.ceil(x0);e<=Math.floor(x1);e++)o+=`<text x="${X(Math.pow(10,e))}" y="${H-14}" text-anchor="middle" font-size="10" fill="var(--mute)">€${short(Math.pow(10,e))}</text>`;
+o+=`<text x="${W/2}" y="${H-1}" text-anchor="middle" font-size="10" fill="var(--mute)">Bet volume (log scale)</text><text x="12" y="${H/2}" font-size="10" fill="var(--mute)" transform="rotate(-90 12 ${H/2})" text-anchor="middle">Luck score z</text>`;
+const mb=Math.max(...P.map(o=>o.b));P.forEach(q=>{const r=3+5*Math.sqrt(q.b/mb),x=X(q.b),y=Y(q.z);o+=`<circle data-dl="${q.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${zc(q.z)}" fill-opacity=".75" stroke="${S.dl===q.id?'var(--ink)':'none'}" stroke-width="2" style="cursor:pointer"><title>Dealer ${q.id} · z ${zf(q.z)} · bet ${eur(q.b)} · net ${sg(q.n)}</title></circle>`;if(Math.abs(q.z)>=2)o+=`<text x="${x+r+2}" y="${y+3}" font-size="10" fill="var(--ink)" pointer-events="none">${q.id}</text>`});return o+'</svg>'}
+function renderDealers(){const sec=$('dsec');if(!HASD){sec.style.display='none';return}sec.style.display='';
+const ds=dealerData();V.ds=ds;let rw=0,rs=0;for(const q of RD){if(rdOk(q)&&q.aw){rw++;if(q.wn>=0)rs++}}
+const al=ds.filter(o=>o.V>0&&Math.abs(o.z)>=3).length,wt=ds.filter(o=>o.V>0&&Math.abs(o.z)>=2&&Math.abs(o.z)<3).length;
+$('dsum').innerHTML=`<b>${ds.length}</b> dealers · <b class="up">${al}</b> alert (|z| ≥ 3) · <b>${wt}</b> watch (2 ≤ |z| &lt; 3) · winning number resolved in <b>${rs.toLocaleString()}</b> of ${rw.toLocaleString()} rounds with a win.<br><span class="mut">Luck score z = (actual win − expected win at the standard 97.3% return) ÷ statistical spread of those bets. With ${ds.length} dealers about ${(ds.length*0.0455).toFixed(1)} would exceed |2| by chance alone, so this is an indicator for review, not proof.</span>`;
+const by=[...ds].sort((a,b)=>b.n-a.n),mx=Math.max(0.01,...ds.map(o=>Math.abs(o.n)));
+$('dvl').innerHTML=by.map(o=>`<div class="dv ${S.dl===o.id?'on':''}" data-dl="${o.id}"><b>D${o.id}</b><div class="dvb"><i style="${o.n>=0?'left':'right'}:50%;width:${Math.abs(o.n)/mx*50}%;background:var(--${o.n>=0?'up':'dn'})"></i></div><small>${sg(o.n)}<br>margin ${(o.mg*100).toFixed(1)}% · ${eur(o.b)}</small></div>`).join('')||'<p class="mut">No data.</p>';
+$('dsc').innerHTML=scatter(ds);$('dscn').textContent='Each dot is a dealer: size = volume, red = player unusually lucky, blue = unusually unlucky, amber = watch. Click a dot to filter.';
+let rows=[...ds].sort(S.hmo==='n'?(a,b)=>b.n-a.n:S.hmo==='b'?(a,b)=>b.b-a.b:(a,b)=>Math.abs(b.z)-Math.abs(a.z)).slice(0,14);
+const key=S.hmm==='c'?'hc':'hn';let mv=0;rows.forEach(o=>ORDER.forEach(x=>mv=Math.max(mv,o[key][x]||0)));
+const lw=108,cw=28,ch=24,W=lw+37*cw+10,H=40+rows.length*ch;let h=`<svg viewBox="0 0 ${W} ${H}">`;
+ORDER.forEach((x,i)=>{h+=`<rect x="${lw+i*cw}" y="6" width="${cw-2}" height="22" rx="4" fill="${ncol(x)}"/><text x="${lw+i*cw+cw/2-1}" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${x}</text>`});
+rows.forEach((o,r)=>{const y=34+r*ch;h+=`<text data-dl="${o.id}" x="${lw-8}" y="${y+16}" text-anchor="end" font-size="12" font-weight="600" fill="${Math.abs(o.z)>=3?'var(--up)':Math.abs(o.z)>=2?'#b97a00':'var(--ink)'}" style="cursor:pointer">D${o.id} <tspan fill="var(--mute)" font-size="10" font-weight="400">${zf(o.z)}</tspan></text>`;
+ORDER.forEach((x,i)=>{const v=o[key][x]||0,c=v>0?ct(Math.min(1,Math.sqrt(v/mv)),false,'B'):null;h+=`<rect x="${lw+i*cw}" y="${y}" width="${cw-2}" height="${ch-2}" rx="4" fill="${rgb(c)}"><title>Dealer ${o.id} · number ${x} · hit ${o.hc[x]||0} round(s) · player won ${eur(o.hn[x]||0)} in those rounds</title></rect>`;if(v>0&&S.hmm==='c')h+=`<text x="${lw+i*cw+cw/2-1}" y="${y+16}" text-anchor="middle" font-size="11" font-weight="700" fill="${dark(c)?'#fff':'#111'}" pointer-events="none">${v}</text>`})});
+$('dhm').innerHTML=rows.length?h+'</svg>':'<p class="mut">No data.</p>';
+let T={l:0,b:0,w:0,n:0};ds.forEach(o=>{T.l+=o.lines;T.b+=o.b;T.w+=o.w;T.n+=o.n});
+$('dtab').innerHTML='<table><tr><th>Dealer</th><th>Lines</th><th>Rounds</th><th>Bet</th><th>Win</th><th>Net (player)</th><th>House margin</th><th>RTP</th><th>Hit rate</th><th>Luck z</th><th>Flag</th><th>Most-hit number</th></tr>'+by.map(o=>`<tr class="click ${S.dl===o.id?'on':''}" data-dl="${o.id}"><td>Dealer ${o.id}</td><td>${o.lines.toLocaleString()}</td><td>${o.rounds.toLocaleString()}</td><td>${eur(o.b)}</td><td>${eur(o.w)}</td><td class="${cls(o.n)}">${sg(o.n)}</td><td>${(o.mg*100).toFixed(1)}%</td><td>${pct(o.w,o.b)}</td><td>${pct(o.hit,o.lines)}</td><td>${o.V>0?zf(o.z):'—'}</td><td>${o.V>0?flag(o.z):'—'}</td><td>${o.top>=0?o.top+' ×'+o.topc:'—'}</td></tr>`).join('')+`<tr class="tot"><td><b>Total</b></td><td>${T.l.toLocaleString()}</td><td></td><td><b>${eur(T.b)}</b></td><td><b>${eur(T.w)}</b></td><td class="${cls(T.n)}"><b>${sg(T.n)}</b></td><td>${T.b?((T.b-T.w)/T.b*100).toFixed(1)+'%':'—'}</td><td>${pct(T.w,T.b)}</td><td></td><td></td><td></td><td></td></tr></table>`;
+const pr=[];ds.forEach(o=>{for(const x in o.hc)pr.push({id:o.id,x:+x,c:o.hc[x],w:o.hn[x],s:o.hc[x]/o.rr})});pr.sort((a,b)=>b.w-a.w);
+$('dpair').innerHTML='<table><tr><th>Dealer</th><th>Number</th><th>Rounds hit</th><th>Player win</th><th>Share of dealer rounds</th></tr>'+pr.slice(0,15).map(p=>`<tr class="click" data-dl="${p.id}"><td>Dealer ${p.id}</td><td><span class="pill" style="background:${ncol(p.x)}">${p.x}</span></td><td>${p.c}</td><td class="up">${eur(p.w)}</td><td>${(p.s*100).toFixed(1)}%</td></tr>`).join('')+'</table>'}
+/* ---------- export (PDF / Excel) ---------- */
+const PDFLIBS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'],EXJS='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',LIBP={};
+function loadLib(u){return LIBP[u]||(LIBP[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete LIBP[u];rej(new Error('Could not load a required library. Check your connection.'))};document.head.appendChild(s)}))}
+async function saveFile(name,blob){let dl=null;try{if(typeof claude!=='undefined'&&claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
+if(dl){await dl.save({filename:name,data:blob});return}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const today=()=>new Date().toISOString().slice(0,10),tnm=k=>TYPES.find(x=>x[0]===k)[1];
+function filtText(){return [['Table',S.t==='ALL'?'All tables':'Table '+S.t],['Dealer',!HASD?'Not in file':S.dl==='ALL'?'All dealers':'Dealer '+S.dl],['Date range',S.d0===DB.min&&S.d1===DB.max?`All data (${DB.min} to ${DB.max})`:`${S.d0} to ${S.d1}`],['Player',S.pl==='ALL'?'All players':'Player '+S.pl],['Bet type',S.f==='ALL'?'All bet types':tnm(S.f)],['Wheel metric',MN[S.m]]]}
+const expMsg=e=>e&&e.code==='declined'?'Save cancelled.':(e&&e.message)||String(e);
+/* ---- PDF ---- */
+const LIGHT={bg:'#f4f5f8',card:'#ffffff',ink:'#14181f',mute:'#667085',line:'#e3e6ec',zero:'#e9ecf2',acc:'#1f6feb',red:'#d6352b',blk:'#1b1f27',grn:'#0f7a3d',up:'#d6352b',dn:'#1f6feb',cb:'#3b82f6',cw:'#f59e0b'};
+function svgPng(svg,scale){return new Promise((res,rej)=>{let s=svg.replace(/var\(--([a-z]+)\)/g,(m,k)=>LIGHT[k]||'#888');const vb=s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!vb)return rej(new Error('Chart not available.'));const w=+vb[1],h=+vb[2];
+s=s.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" font-family="Helvetica,Arial,sans-serif" `);
+const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);res({url:c.toDataURL('image/png'),w,h})};img.onerror=()=>rej(new Error('Chart rendering failed.'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const pu=s=>String(s==null?'':s).replace(/[−–—]/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\u00a0/g,' ').replace(/[^\x00-\xFF€]/g,'');
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function domTbl(id,idx){const el=$(id),tb=el&&el.querySelectorAll('table')[idx||0];if(!tb)return null;const trs=[...tb.querySelectorAll('tr')],hc=[...trs[0].children],keep=hc.map(th=>th.dataset.ns===undefined);
+const txt=c=>{const k=c.cloneNode(true);k.querySelectorAll('.sb,i.dot').forEach(x=>x.remove());return pu(k.textContent.replace(/\s+/g,' ').trim())};
+const head=hc.filter((_,i)=>keep[i]).map(txt),body=[],tot=[];trs.slice(1).forEach(r=>{const row=[...r.children].filter((_,i)=>keep[i]).map(txt);(r.classList.contains('tot')?tot:body).push(row)});return{head,body,tot}}
+function ptxt(p){const c=p.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));c.querySelectorAll('.pill').forEach(s=>s.textContent=s.textContent+' ');return pu(c.textContent.replace(/[ \t]+/g,' ').trim())}
+async function exportPDF(){if(!L.length||!V.A)return;
+try{$('ld').classList.add('on');await prog(2,'Preparing PDF report…','Loading PDF libraries');await loadLib(PDFLIBS[0]);window.jsPDF=window.jspdf.jsPDF;await loadLib(PDFLIBS[1]);
+const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),PW=297,PH=210,M=12,TOP=22,BOT=PH-16,W=PW-2*M;let y=TOP;
+const INK=[20,24,31],MUT=[102,112,125],ACC=[31,111,235],LN=[227,230,236],A=V.A,AB=V.AB,TY=V.TY,ft=filtText(),gen=new Date().toLocaleString('en-GB');
+const E=v=>pu(eur(v)),SG=v=>pu(sg(v)),np=()=>{doc.addPage();y=TOP},ens=h=>{if(y+h>BOT)np()};
+const sec=(t,sub)=>{ens(18);doc.setFillColor(...ACC);doc.rect(M,y,1.6,6.5,'F');doc.setFont('helvetica','bold').setFontSize(13).setTextColor(...INK);doc.text(pu(t),M+4,y+5);const w=doc.getTextWidth(pu(t));if(sub){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(...MUT);doc.text(pu(sub),M+8+w,y+5)}y+=11};
+const sub2=(t,x)=>{doc.setFont('helvetica','bold').setFontSize(9).setTextColor(...INK);doc.text(pu(t),x,y+3)};
+const para=(t,fs,col,w)=>{doc.setFont('helvetica','normal').setFontSize(fs||8.5).setTextColor(...(col||MUT));const ls=doc.splitTextToSize(pu(t),w||W);ens(ls.length*(fs?fs*.5:4.2)+3);doc.text(ls,M,y+3);y+=ls.length*(fs?fs*.5:4.2)+3};
+const card=(x,yy,w,h,lab,val,sub,col)=>{doc.setDrawColor(...LN).setFillColor(255,255,255);doc.roundedRect(x,yy,w,h,2.5,2.5,'FD');doc.setFont('helvetica','bold').setFontSize(7).setTextColor(...MUT);doc.text(pu(lab).toUpperCase(),x+4,yy+6);doc.setFontSize(16).setTextColor(...(col||INK));doc.text(pu(val),x+4,yy+15);doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text(pu(sub||''),x+4,yy+21)};
+const tbl=(id,idx,o={})=>{const t=domTbl(id,idx);if(!t||!t.body.length)return false;ens(24);doc.autoTable({head:[t.head],body:t.body,foot:t.tot.length?t.tot:undefined,showFoot:'lastPage',startY:y,margin:{left:o.left||M,right:M,top:TOP,bottom:16},tableWidth:o.width||'auto',theme:'grid',
+styles:{font:'helvetica',fontSize:o.fs||7.5,cellPadding:o.pad||1.4,lineColor:LN,lineWidth:.15,textColor:INK,overflow:'linebreak'},headStyles:{fillColor:INK,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[233,236,242],textColor:INK,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,249,252]},columnStyles:{0:{fontStyle:'bold'}},
+didParseCell:d=>{const c=d.cell,tx=(c.text||[]).join('');c.styles.halign=d.column.index?'right':'left';if(d.section==='head')return;if(/^\+[€\d]/.test(tx))c.styles.textColor=[214,53,43];else if(/^-[€\d]/.test(tx))c.styles.textColor=[31,111,235];else if(tx==='Alert'){c.styles.textColor=[214,53,43];c.styles.fontStyle='bold'}else if(tx==='Watch'){c.styles.textColor=[185,122,0];c.styles.fontStyle='bold'}}});
+y=doc.lastAutoTable.finalY+6;return true};
+const svgOf=id=>{const e=$(id)&&$(id).querySelector('svg');return e?e.outerHTML:null};
+const img=async(id,x,w,sc)=>{const s=svgOf(id);if(!s)return 0;const p=await svgPng(s,sc||2.4),h=w*p.h/p.w;doc.addImage(p.url,'PNG',x,y,w,h);return h};
+/* page 1 */
+doc.setFillColor(...INK);doc.rect(0,0,PW,40,'F');doc.setFillColor(...ACC);doc.rect(0,40,PW,1.6,'F');
+doc.setTextColor(255,255,255).setFont('helvetica','bold').setFontSize(24);doc.text('Roulette Exposure & Results Report',M,19);
+doc.setFont('helvetica','normal').setFontSize(10).setTextColor(190,200,215);doc.text(pu(`Generated ${gen}  |  Source file: ${FILEI.name||'uploaded file'}`),M,28);doc.text(pu(`${L.length.toLocaleString()} lines imported  |  ${DB.min} to ${DB.max}`),M,34);
+y=47;sec('Applied filters','the report reflects exactly this selection');
+const bw=(W-8)/3;ft.forEach(([k,v],i)=>{const x=M+(i%3)*(bw+4),yy=y+Math.floor(i/3)*16;doc.setDrawColor(...LN).setFillColor(248,249,252);doc.roundedRect(x,yy,bw,14,2,2,'FD');doc.setFont('helvetica','bold').setFontSize(7).setTextColor(...MUT);doc.text(pu(k).toUpperCase(),x+4,yy+5);doc.setFontSize(10).setTextColor(...INK);doc.text(doc.splitTextToSize(pu(v),bw-8)[0],x+4,yy+11)});y+=35;
+sec('Key figures');const cw4=(W-12)/4,cw3=(W-8)/3,UP=[214,53,43],DN=[31,111,235],cov=AB.B.filter(v=>v>1e-9).length;
+[['Total bet',E(A.b),`${A.lines.toLocaleString()} lines | ${A.rounds.toLocaleString()} rounds`],['Total win',E(A.w),`Largest win ${A.mx?E(A.mx.w):'-'}`],['Player net',SG(A.n),'player view (win - bet)',A.n>0.004?UP:A.n<-0.004?DN:INK],['House result',SG(-A.n),'positive = house ahead',-A.n>0.004?DN:-A.n<-0.004?UP:INK]].forEach((c,i)=>card(M+i*(cw4+4),y,cw4,24,c[0],c[1],c[2],c[3]));y+=28;
+[['RTP (return to player)',pct(A.w,A.b),'win / bet'],['Hit rate',pct(A.hit,A.lines),`${A.hit.toLocaleString()} winning lines of ${A.lines.toLocaleString()}`],['Number coverage',`${cov} / 37`,'numbers with at least one bet']].forEach((c,i)=>card(M+i*(cw3+4),y,cw3,24,c[0],c[1],c[2]));y+=29;
+const pk=A[S.m].indexOf(Math.max(...A[S.m])),hl=[];
+if(A.ub||A.uw)hl.push(`${E(A.ub)} bet and ${E(A.uw)} won sit on Other Game records or unrecognised positions: included in totals, not on the wheel.`);
+if(Math.max(...A[S.m])>0)hl.push(`Highest ${MN[S.m].toLowerCase()} on number ${pk} (${S.m==='N'?SG(A[S.m][pk]):E(A[S.m][pk])}).`);
+if(V.ds){const al=V.ds.filter(o=>o.V>0&&Math.abs(o.z)>=3).length;hl.push(`${V.ds.length} dealers in selection, ${al} with a luck score beyond |3| (indicator for review, not proof).`)}
+if(hl.length){sub2('Highlights',M);y+=5;hl.forEach(t=>para('- '+t,8.5,INK))}
+/* page 2: wheel */
+await prog(20,'Building PDF…','Roulette wheel');np();sec('Roulette wheel exposure',`${MN[S.m]} | ${S.f==='ALL'?'all bet types':tnm(S.f)}`);
+const wp=await svgPng(svgOf('wheel'),3);doc.addImage(wp.url,'PNG',M,y,146,146);
+const rx=M+154,rw=W-154;doc.setFont('helvetica','bold').setFontSize(9).setTextColor(...INK);doc.text('Colour scale',rx,y+3);
+const sc=mkSc(A[S.m],S.m);if(sc.mx){for(let i=0;i<80;i++){const u=i/79;const c=S.m==='N'?ct(Math.abs(u*2-1),u<.5,'N'):ct(u,false,S.m);doc.setFillColor(...c);doc.rect(rx+i*rw/80,y+6,rw/80+.15,5,'F')}
+doc.setFont('helvetica','normal').setFontSize(7).setTextColor(...MUT);const tk=S.m==='N'?[[-1,0],[-.25,.25],[0,.5],[.25,.75],[1,1]]:[[0,0],[.05,Math.sqrt(.05)],[.25,.5],[.5,Math.sqrt(.5)],[1,1]];tk.forEach(([v,p],i)=>doc.text(pu(S.m==='N'?sg(sc.mx*v):eur(sc.mx*v)),rx+p*rw,y+15,{align:i===0?'left':i===tk.length-1?'right':'center'}))}
+doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);const lg=doc.splitTextToSize(pu(S.m==='N'?'Blue favours the house, red costs the house (player ahead). Square-root scale. White outline marks the densest 5-number neighbourhood; inner bars show size.':'Blue = low, green/yellow = medium, red = high exposure, grey = none. Square-root scale. White outline marks the densest 5-number neighbourhood; inner bars show size.'),rw);doc.text(lg,rx,y+20);
+const M0=A[S.m],ord=[...Array(37).keys()].sort((a,b)=>M0[b]-M0[a]||a-b).slice(0,10);const tt=sum(M0);
+doc.autoTable({head:[['Rank','Number','Colour',MN[S.m],'Share']],body:ord.map((n,i)=>[i+1,n,cname(n),S.m==='N'?SG(M0[n]):E(M0[n]),S.m==='N'?'-':pct(M0[n],tt)]),startY:y+34,margin:{left:rx,right:M,top:TOP,bottom:16},tableWidth:rw,theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:1.5,lineColor:LN,lineWidth:.15,textColor:INK},headStyles:{fillColor:INK,textColor:255},alternateRowStyles:{fillColor:[248,249,252]},didParseCell:d=>{if(d.section==='body'&&d.column.index===1){const n=+d.cell.text[0];d.cell.styles.fontStyle='bold';d.cell.styles.textColor=n===0?[15,122,61]:RED.has(n)?[214,53,43]:INK}}});
+y+=150;
+/* page 3: charts */
+await prog(35,'Building PDF…','Charts');np();sec('Bet vs win and cumulative net result');
+const hw=(W-5)/2;sub2('Bet vs win by period',M);sub2('Cumulative net result (player view)',M+hw+5);y+=5;const h1=await img('ch1',M,hw),h2=await img('ch2',M+hw+5,hw);y+=Math.max(h1,h2)+6;
+ens(70);sub2('Activity by hour of day',M);sub2('Largest winning lines',M+hw+5);y+=5;const yy0=y,h3=await img('ch3',M,hw);const ys=y;y=yy0;tbl('big',0,{left:M+hw+5,width:hw,fs:7});y=Math.max(y,ys+h3+6);
+/* page 4: bet types */
+await prog(48,'Building PDF…','Bet types');np();sec('Bet type breakdown',"includes Even Chances and Other Game");
+let sx=M;const ttl=AB.b||1;doc.setLineWidth(.1);for(const k of Object.keys(TY)){const w=TY[k].b/ttl*W;if(w<=0)continue;doc.setFillColor(...hx(TC[k]));doc.rect(sx,y,w,6,'F');sx+=w}y+=10;
+let lx=M;Object.keys(TY).forEach(k=>{doc.setFillColor(...hx(TC[k]));doc.circle(lx+1.5,y+1.5,1.4,'F');doc.setFont('helvetica','normal').setFontSize(8).setTextColor(...INK);const t=`${tnm(k)} ${pct(TY[k].b,ttl)}`;doc.text(pu(t),lx+4.5,y+2.8);lx+=doc.getTextWidth(pu(t))+10});y+=8;
+tbl('tmix',0,{fs:8.5,pad:2});
+const minis=[...$('multi').querySelectorAll('.mini')];if(minis.length){ens(70);sec('Bet types vs combined exposure',`${MN[S.m]} | shared colour scale`);const mw=(W-4*5)/5;let col=0;for(const m of minis){if(col===5){col=0;y+=mw+12;ens(mw+12)}const s=m.querySelector('svg').outerHTML,p=await svgPng(s,2.2),x=M+col*(mw+5);doc.setFont('helvetica','bold').setFontSize(8.5).setTextColor(...INK);doc.text(pu(m.querySelector('b').textContent),x+mw/2,y+3,{align:'center'});doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text(pu(m.querySelector('span').textContent),x+mw/2,y+7,{align:'center'});doc.addImage(p.url,'PNG',x,y+8,mw,mw);col++}y+=mw+14}
+/* tables & exposure */
+await prog(60,'Building PDF…','Tables and exposure');np();sec('Table analysis',S.t==='ALL'?'all tables in the selection':'filtered to Table '+S.t);tbl('tcmp',0,{fs:8});
+np();sec('Exposure, concentration and sectors');
+[...$('conc').querySelectorAll('p')].forEach(p=>para(ptxt(p),8.5,INK));tbl('conc',0,{fs:8});
+ens(30);[...$('low').querySelectorAll('p')].forEach(p=>para(ptxt(p),8.5,INK));
+/* number breakdown */
+np();sec('Number-by-number breakdown','Bet, win and net result per number (allocated by coverage)');tbl('brk',0,{fs:6.5,pad:.5});
+/* dealers */
+if(HASD&&V.ds&&V.ds.length){await prog(72,'Building PDF…','Dealer analysis');np();sec('Dealer analysis','indicators for possible dealer-player collusion');para(ptxt($('dsum')),8.5,INK);
+sub2('Luck score vs bet volume',M);sub2('Largest dealer results (player net, top 14 by size)',M+hw+5);y+=5;const ys0=y;const hs=await img('dsc',M,hw,2.2);
+const dl=[...V.ds].sort((a,b)=>Math.abs(b.n)-Math.abs(a.n)).slice(0,14),mx=Math.max(.01,...dl.map(o=>Math.abs(o.n))),bx=M+hw+5,cx=bx+16+34;
+dl.forEach((o,i)=>{const yy=ys0+i*4.9;doc.setFont('helvetica','bold').setFontSize(7.5).setTextColor(...INK);doc.text('D'+o.id,bx,yy+3.2);const L2=Math.abs(o.n)/mx*34;doc.setFillColor(...(o.n>=0?[214,53,43]:[31,111,235]));doc.rect(o.n>=0?cx:cx-L2,yy+.6,L2,3.2,'F');doc.setFont('helvetica','normal').setFontSize(7).setTextColor(...MUT);doc.text(pu(`${sg(o.n)}  (${(o.mg*100).toFixed(1)}%)`),bx+hw,yy+3.2,{align:'right'})});
+doc.setDrawColor(...MUT).setLineWidth(.2).line(cx,ys0,cx,ys0+14*4.9);y=Math.max(ys0+14*4.9,ys0+hs)+6;
+await prog(80,'Building PDF…','Dealer heatmap');ens(95);sub2('Winning numbers by dealer (wheel order; player win in rounds where the number hit)',M);y+=5;const hh=await img('dhm',M,W,2);y+=hh+3;para('Winning numbers are inferred per round: covered by every winning line and by no losing line; unresolved rounds are left out.',7.5);
+np();sec('Dealer table');tbl('dtab',0,{fs:7,pad:1});ens(40);sec('Largest dealer-number wins');tbl('dpair',0,{fs:8})}
+/* validation */
+await prog(90,'Building PDF…','Validation');np();sec('Data validation and reconciliation','whole file, independent of filters');
+para(`File: ${FILEI.name||'-'} | rows read ${(FILEI.rows||0).toLocaleString()} | lines imported ${L.length.toLocaleString()} | rows skipped ${(FILEI.skip||0).toLocaleString()}`,8.5,INK);
+sub2('Per table: file totals vs amounts allocated to numbers',M);y+=5;tbl('val',0,{fs:7});ens(60);sub2('By bet type',M);y+=5;tbl('val',1,{fs:8,width:150});ens(40);sub2('By game type',M);y+=5;tbl('val',2,{fs:8,width:150});
+para('Method: each line is spread equally across the numbers it covers (Straight 100%, Split /2, Street /3, Corner /4, Six Line /6, Column and Dozen /12, Red, Black, Odd, Even, Low and High /18 with 0 excluded). Win and net use the same split, so per-number win and net are attributed results, not spin outcomes. Other Game records and unrecognised positions are never placed on the wheel but remain in all totals. Net uses the NET EUR column when present.',8);
+const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);if(i>1){doc.setFillColor(...INK);doc.rect(0,0,PW,12,'F');doc.setFillColor(...ACC);doc.rect(0,12,PW,.8,'F');doc.setTextColor(255,255,255).setFont('helvetica','bold').setFontSize(9);doc.text('Roulette Exposure & Results Report',M,7.8);doc.setFont('helvetica','normal').setFontSize(7).setTextColor(190,200,215);doc.text(pu(ft.slice(0,5).map(([k,v])=>k+': '+v.replace(/All data \(.*\)/,'All data')).join('  |  ')),PW-M,7.8,{align:'right'})}
+doc.setDrawColor(...LN).setLineWidth(.2).line(M,PH-11,PW-M,PH-11);doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(...MUT);doc.text('Generated '+gen,M,PH-6.5);doc.text(`Page ${i} of ${n}`,PW-M,PH-6.5,{align:'right'})}
+await prog(97,'Saving PDF…','');await saveFile(`Roulette_Report_${today()}.pdf`,doc.output('blob'));await prog(100,'Done');await new Promise(r=>setTimeout(r,300));$('ld').classList.remove('on')}
+catch(e){$('ld').classList.remove('on');$('imp').textContent='PDF export: '+expMsg(e);console.error(e)}}
+/* ---- Excel ---- */
+const colL=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+async function exportXLSX(){if(!L.length||!V.A)return;
+try{$('ld').classList.add('on');await prog(2,'Preparing Excel export…','Loading Excel library');await loadLib(EXJS);
+const wb=new ExcelJS.Workbook();wb.creator='Roulette Exposure & Results Dashboard';wb.created=new Date();
+const FE='"€"#,##0.00;-"€"#,##0.00',FP='0.0%',FI='#,##0',FZ='+0.00;-0.00;0.00';
+const bd={style:'thin',color:{argb:'FFE3E6EC'}},BD={top:bd,left:bd,right:bd,bottom:bd},HF={type:'pattern',pattern:'solid',fgColor:{argb:'FF14181F'}},TF={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9ECF2'}},AF={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8F9FC'}};
+const ft=filtText(),fline=ft.map(([k,v])=>k+': '+v).join('  |  '),A=V.A,AB=V.AB,TY=V.TY,tys=Object.keys(TY);
+const cfr=()=>[{type:'cellIs',operator:'greaterThan',formulae:[0],priority:1,style:{font:{color:{argb:'FFD6352B'},bold:true}}},{type:'cellIs',operator:'lessThan',formulae:[0],priority:2,style:{font:{color:{argb:'FF1F6FEB'},bold:true}}}];
+const sheet=(name,title,widths,note)=>{const ws=wb.addWorksheet(name,{views:[{showGridLines:false}]});ws.getCell('A1').value=title;ws.getCell('A1').font={bold:true,size:15,color:{argb:'FF14181F'}};ws.getCell('A2').value=note||('Filters: '+fline);ws.getCell('A2').font={italic:true,color:{argb:'FF667085'}};widths.forEach((w,i)=>ws.getColumn(i+1).width=w);return ws};
+const put=(ws,r0,heads,rows,fmts,o={})=>{const hr=ws.getRow(r0);heads.forEach((t,i)=>{const c=hr.getCell(i+1);c.value=t;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=HF;c.border=BD;c.alignment={vertical:'middle',horizontal:i?'right':'left',wrapText:true}});hr.height=30;
+rows.forEach((rw,k)=>{const r=ws.getRow(r0+1+k);rw.forEach((v,i)=>{const c=r.getCell(i+1);if(v!==null&&v!==undefined&&v!==''){c.value=typeof v==='number'?Math.round(v*1e8)/1e8:v}if(fmts[i])c.numFmt=fmts[i];c.border=BD;if(i)c.alignment={horizontal:'right'};if(k%2)c.fill=AF})});
+const f=r0+1,l=r0+rows.length;let t=null;
+if(o.tot&&rows.length){t=l+1;const r=ws.getRow(t),sums=heads.map((_,i)=>rows.reduce((s,x)=>s+(typeof x[i]==='number'?x[i]:0),0));heads.forEach((_,i)=>{const c=r.getCell(i+1),sp=o.tot[i];if(i===0)c.value='Total';else if(sp==='sum'){const L2=colL(i+1);c.value={formula:`SUM(${L2}${f}:${L2}${l})`,result:sums[i]}}else if(Array.isArray(sp)){c.value={formula:`IFERROR(${colL(sp[0]+1)}${t}/${colL(sp[1]+1)}${t},0)`,result:sums[sp[1]]?sums[sp[0]]/sums[sp[1]]:0}}else if(sp!==undefined&&sp!==null)c.value=sp;
+c.font={bold:true};c.fill=TF;c.border=BD;if(fmts[i])c.numFmt=fmts[i];if(i)c.alignment={horizontal:'right'}})}
+(o.cf||[]).forEach(i=>ws.addConditionalFormatting({ref:`${colL(i+1)}${f}:${colL(i+1)}${t||l}`,rules:cfr()}));
+if(o.filter&&rows.length)ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:heads.length}};
+if(o.freeze)ws.views=[{state:'frozen',ySplit:r0,showGridLines:false}];return{h:r0,f,l,t}};
+const sectOf=n=>Object.keys(SECT).find(k=>SECT[k].includes(n))||'';
+const hid=(a,b)=>b?a/b:0;
+/* Summary */
+await prog(8,'Building Excel…','Summary');
+{const ws=sheet('Summary','Roulette Exposure & Results Dashboard: Export',[34,38,22,22]);ws.getCell('A2').value='Generated '+new Date().toLocaleString('en-GB')+'  |  Source file: '+(FILEI.name||'-');
+ws.getCell('A4').value='Applied filters';ws.getCell('A4').font={bold:true,size:12};put(ws,5,['Filter','Selection'],ft,[null,null]);
+const cov=AB.B.filter(v=>v>1e-9).length;let r0=5+ft.length+3;ws.getCell('A'+(r0-1)).value='Key figures (current selection)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const kp=[['Total bet (EUR)',A.b,FE],['Total win (EUR)',A.w,FE],['Player net (EUR)',A.n,FE],['House result (EUR)',-A.n,FE],['RTP (win / bet)',hid(A.w,A.b),FP],['Hit rate (winning lines / lines)',hid(A.hit,A.lines),FP],['Lines',A.lines,FI],['Rounds',A.rounds,FI],['Numbers covered (of 37)',cov,FI],['Bet on Other Game / unrecognised lines (EUR)',A.ub,FE],['Win on Other Game / unrecognised lines (EUR)',A.uw,FE],['Largest single win (EUR)',A.mx?A.mx.w:0,FE]];
+const pr=put(ws,r0,['Metric','Value'],kp.map(k=>[k[0],k[1]]),[null,null]);kp.forEach((k,i)=>{const c=ws.getCell(pr.f+i,2);c.numFmt=k[2];if(i===2||i===3)c.font={bold:true,color:{argb:(i===2?k[1]:-k[1])>0.004?'FFD6352B':(i===2?k[1]:-k[1])<-0.004?'FF1F6FEB':'FF14181F'}}});
+r0=pr.l+3;ws.getCell('A'+(r0-1)).value='Whole file (independent of filters)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const fb=L.reduce((s,l)=>s+l.b,0),fw=L.reduce((s,l)=>s+l.w,0),fn=L.reduce((s,l)=>s+l.nt,0);
+const wf=[['Rows read from file',FILEI.rows||0,FI],['Lines imported',L.length,FI],['Rows skipped (invalid date)',FILEI.skip||0,FI],['Date range',DB.min+' to '+DB.max,null],['Tables',new Set(L.map(l=>l.t)).size,FI],['Dealers',HASD?new Set(L.map(l=>l.dl)).size:'n/a',FI],['Players',new Set(L.map(l=>l.pl)).size,FI],['Total bet (EUR)',fb,FE],['Total win (EUR)',fw,FE],['Player net (EUR)',fn,FE]];
+const p2=put(ws,r0,['Metric','Value'],wf.map(k=>[k[0],k[1]]),[null,null]);wf.forEach((k,i)=>{if(k[2])ws.getCell(p2.f+i,2).numFmt=k[2]});
+const nr=p2.l+3;ws.getCell('A'+nr).value='Colour convention: red = player ahead (costs the house), blue = player behind (favours the house). Net result uses the NET EUR column when present, otherwise Win - Bet. Amounts in EUR.';ws.getCell('A'+nr).font={italic:true,color:{argb:'FF667085'}}}
+/* Raw data */
+await prog(14,'Building Excel…','Raw data');
+{const ws=wb.addWorksheet('Raw Data',{views:[{state:'frozen',ySplit:1}]});const hdr=[...RAW.hdr],nc=hdr.length,dI=hdr.findIndex(h=>nk(h)==='date'),tI=hdr.findIndex(h=>nk(h)==='time');
+const hr=ws.addRow([...hdr,'Dashboard Bet Type']);hr.eachCell((c,i)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=i>nc?{type:'pattern',pattern:'solid',fgColor:{argb:'FF1F6FEB'}}:HF;c.alignment={vertical:'middle'}});hr.height=22;
+const tyBy=new Array(RAW.rows.length).fill('(not imported)');L.forEach(l=>{tyBy[l.ri]=tnm(l.ty)});
+for(let i=0;i<RAW.rows.length;i++){const src=RAW.rows[i],row=[];for(let j=0;j<nc;j++)row.push(src&&src[j]!==undefined?src[j]:null);row.push(tyBy[i]);const r=ws.addRow(row);if(dI>=0&&typeof row[dI]==='number')r.getCell(dI+1).numFmt='yyyy-mm-dd';if(tI>=0&&typeof row[tI]==='number')r.getCell(tI+1).numFmt='hh:mm:ss';
+if(i%4000===3999)await prog(14+i/RAW.rows.length*30,'Building Excel…',`Raw data: ${(i+1).toLocaleString()} of ${RAW.rows.length.toLocaleString()} rows`)}
+hdr.forEach((h,i)=>{const k=nk(h);ws.getColumn(i+1).width=k==='betposition'?24:k==='date'||k==='time'?12:k.endsWith('eur')?13:k==='gametype'?16:14});ws.getColumn(nc+1).width=18;ws.autoFilter={from:{row:1,column:1},to:{row:1,column:nc+1}}}
+/* Bet types */
+await prog(46,'Building Excel…','Bet type analysis');
+{const ws=sheet('Bet Type Analysis','Bet Type Analysis',[24,10,10,14,14,16,16,10,10,12,14,14]);const ttl=AB.b||1;
+const rows=tys.map(k=>{const g=TY[k];return [tnm(k),g.lines,g.rounds,g.b,g.w,g.n,-g.n,hid(g.w,g.b),hid(g.hit,g.lines),g.b/ttl,hid(g.b,g.lines),(k==='Game'||k==='Other')?null:g.B.filter(v=>v>1e-9).length]});
+const r=put(ws,4,['Bet type','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','RTP','Hit rate','Share of bet','Avg bet per line','Numbers covered'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FI],{tot:[0,'sum',AB.rounds,'sum','sum','sum','sum',[4,3],hid(AB.hit,AB.lines),'sum',[3,1],AB.B.filter(v=>v>1e-9).length],cf:[5,6],filter:true,freeze:true});
+ws.getCell('A'+(r.t+2)).value='Even Chances = Red, Black, Odd, Even, Low (1-18) and High (19-36); each covers 18 numbers and never includes 0. Other Game = records whose Game Type is not roulette (not placed on the wheel). Unrecognised = roulette positions the dashboard could not classify.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}
+/* Tables */
+await prog(52,'Building Excel…','Table analysis');
+{const ws=sheet('Table Analysis','Table Analysis',[12,10,10,14,14,16,16,10,10,12,16,12,12,16,16]);const all=flt('t'),G={};all.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const tot=agg(all),ttl=tot.b||1;
+const ks=Object.keys(G).sort((a,b)=>G[b].reduce((s,l)=>s+l.b,0)-G[a].reduce((s,l)=>s+l.b,0));
+const rows=ks.map(k=>{const g=agg(G[k]),pk=g.B.indexOf(Math.max(...g.B));return ['Table '+k,g.lines,g.rounds,g.b,g.w,g.n,-g.n,hid(g.w,g.b),hid(g.hit,g.lines),g.b/ttl,g.ub,g.B.filter(v=>v>1e-9).length,Math.max(...g.B)>0?pk:null,Math.max(...g.B),sum(g.B)?best(g.B,5).sum/sum(g.B):0]});
+put(ws,4,['Table','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','RTP','Hit rate','Share of bet','Bet not on numbers (EUR)','Numbers covered','Peak number','Peak number bet (EUR)','Densest 5 neighbours (share of bet)'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FI,'0',FE,FP],{tot:[0,'sum',tot.rounds,'sum','sum','sum','sum',[4,3],hid(tot.hit,tot.lines),'sum','sum',tot.B.filter(v=>v>1e-9).length,null,null,null],cf:[5,6],filter:true,freeze:true})}
+/* Dealers */
+await prog(58,'Building Excel…','Dealer analysis');
+{const ws=sheet('Dealer Analysis','Dealer Analysis',[12,10,10,14,14,16,16,12,10,10,14,16,10,10,14,12,10]);
+if(!HASD||!V.ds){ws.getCell('A4').value='The imported file has no Dealer ID column.'}else{const ds=[...V.ds].sort((a,b)=>b.n-a.n),ttl=sum(ds.map(o=>o.b))||1;
+const rows=ds.map(o=>[ 'Dealer '+o.id,o.lines,o.rounds,o.b,o.w,o.n,-o.n,o.mg,hid(o.w,o.b),hid(o.hit,o.lines),o.big,o.E,o.V>0?o.z:null,o.V>0?(Math.abs(o.z)>=3?'Alert':Math.abs(o.z)>=2?'Watch':'-'):'-',o.rr,o.top>=0?o.top:null,o.top>=0?o.topc:null,o.b/ttl]);
+const r=put(ws,4,['Dealer','Lines','Rounds','Bet (EUR)','Win (EUR)','Player net (EUR)','House result (EUR)','House margin','RTP','Hit rate','Largest win (EUR)','Expected win at 97.3% RTP (EUR)','Luck score z','Flag','Rounds with resolved winning number','Most-hit number','Times hit','Share of bet'],rows,[null,FI,FI,FE,FE,FE,FE,FP,FP,FP,FE,FE,FZ,null,FI,'0',FI,FP],{tot:[0,'sum','',  'sum','sum','sum','sum',[6,3],[4,3],hid(ds.reduce((s,o)=>s+o.hit,0),ds.reduce((s,o)=>s+o.lines,0)),null,'sum',null,null,'sum',null,null,'sum'],cf:[5,6,12],filter:true,freeze:true});
+ws.getCell('A'+(r.t+2)).value='Luck score z = (actual win - expected win at 97.3% return) / statistical spread of the bets. |z| >= 3 = Alert, 2 to 3 = Watch. An indicator for review, not proof of collusion; with many dealers some will exceed |2| by chance.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}}
+/* Numbers */
+await prog(66,'Building Excel…','Number breakdown');
+{const tk=tys.filter(k=>k!=='Game'&&k!=='Other');const ws=sheet('Number Breakdown','Number Breakdown',[10,10,13,12,14,14,16,10,12,...tk.map(()=>16)]);const tt=sum(A.B)||1;
+const rows=ORDER.map(n=>n).sort((a,b)=>a-b).map(n=>[n,cname(n),sectOf(n),ORDER.indexOf(n)+1,A.B[n],A.W[n],A.N[n],hid(A.W[n],A.B[n]),A.B[n]/tt,...tk.map(k=>TY[k].B[n])]);
+const r=put(ws,4,['Number','Colour','Sector','Wheel position','Bet (EUR)','Win (EUR)','Net result (EUR)','RTP','Share of bet',...tk.map(k=>'Bet: '+tnm(k))],rows,[ '0',null,null,'0',FE,FE,FE,FP,FP,...tk.map(()=>FE)],{tot:[0,null,null,null,'sum','sum','sum',[5,4],'sum',...tk.map(()=> 'sum')],cf:[6],filter:true,freeze:true});
+rows.forEach((rw,i)=>{const c=ws.getCell(r.f+i,2),k=rw[1];c.fill={type:'pattern',pattern:'solid',fgColor:{argb:k==='Red'?'FFD6352B':k==='Green'?'FF0F7A3D':'FF1B1F27'}};c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center'}});
+ws.getCell('A'+(r.t+2)).value='Bet, win and net per number are attributed by coverage (each line is split equally across the numbers it covers). Other Game and unrecognised lines are not included.';ws.getCell('A'+(r.t+2)).font={italic:true,color:{argb:'FF667085'}}}
+/* Exposure */
+await prog(74,'Building Excel…','Exposure analysis');
+{const ws=sheet('Exposure Analysis','Exposure Analysis',[26,16,16,16,16,14,14,18]);ws.getCell('A4').value='Sectors';ws.getCell('A4').font={bold:true,size:12};const tb=sum(A.B)||1;
+const sr=Object.entries(SECT).map(([k,ns])=>{const b=sum(ns.map(n=>A.B[n])),w=sum(ns.map(n=>A.W[n])),nn=sum(ns.map(n=>A.N[n]));return [k,ns.length,b,w,nn,b/tb,ns.length/37,b/tb-ns.length/37]});
+const p1=put(ws,5,['Sector','Numbers','Bet (EUR)','Win (EUR)','Net result (EUR)','Share of bet','Fair share','Over / under weight'],sr,[null,FI,FE,FE,FE,FP,FP,'+0.0%;-0.0%;0.0%'],{tot:[0,'sum','sum','sum','sum','sum','sum',null],cf:[4,7]});
+let r0=p1.t+3;ws.getCell('A'+(r0-1)).value='Concentration on neighbouring numbers (wheel order)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const nb=[];['B','W','N'].forEach(m=>[5,9].forEach(k=>{const b=best(A[m],k);nb.push([MN[m],k+' neighbours',b.nums.join(', '),b.sum,m==='N'?null:hid(b.sum,sum(A[m])),k/37])}));
+const p2=put(ws,r0,['Metric','Window','Numbers','Amount (EUR)','Share of total','Share of wheel'],nb,[null,null,null,FE,FP,FP]);
+r0=p2.l+3;ws.getCell('A'+(r0-1)).value='Coverage';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const z=ORDER.filter(n=>A.B[n]<1e-9).sort((a,b)=>a-b);let run=0,rb=0,rs=0;for(let i=0;i<74;i++){if(A.B[ORDER[i%37]]<1e-9){run++;if(run>rb&&run<=37){rb=run;rs=i-run+1}}else run=0}
+const cv2=[['Numbers covered (any bet type)',AB.B.filter(v=>v>1e-9).length],['Numbers covered (current selection)',A.B.filter(v=>v>1e-9).length],['Numbers with no bet',z.length?z.join(', '):'none'],['Longest uncovered run on the wheel',rb>1?rb+' numbers: '+Array.from({length:rb},(_,j)=>ORDER[(rs+j)%37]).join(', '):'none']];
+const p3=put(ws,r0,['Item','Value'],cv2,[null,null]);r0=p3.l+3;ws.getCell('A'+(r0-1)).value='Coverage by bet type';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+put(ws,r0,['Bet type','Numbers covered','Bet on numbers (EUR)'],tys.filter(k=>k!=='Game'&&k!=='Other').map(k=>[tnm(k),TY[k].B.filter(v=>v>1e-9).length,sum(TY[k].B)]),[null,FI,FE])}
+/* Validation */
+await prog(82,'Building Excel…','Validation');
+{const ws=sheet('Validation','Validation and Reconciliation',[26,10,14,14,14,14,14,14,14,14,14,14,14,26],'Whole file, independent of the filters.');const G={};L.forEach(l=>(G[l.t]=G[l.t]||[]).push(l));const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),hasNet=L.some(l=>l.nc!==null);
+const rows=ks.map(k=>{const ls=G[k],g=agg(ls),ab=sum(g.B),aw=sum(g.W),nc=ls.reduce((s,l)=>s+(l.nc||0),0),ok=Math.abs(g.b-ab-g.ub)<.005&&Math.abs(g.w-aw-g.uw)<.005;return ['Table '+k,ls.length,g.b,ab,g.ub,g.b-ab-g.ub,g.w,aw,g.uw,g.w-aw-g.uw,hasNet?nc:null,g.w-g.b,hasNet?nc-(g.w-g.b):null,ok?(g.ub?'Reconciled (some lines not on numbers)':'Reconciled'):'Check']});
+const r=put(ws,4,['Table','Lines','Bet in file (EUR)','Bet allocated to numbers','Bet not on numbers','Bet difference','Win in file (EUR)','Win allocated to numbers','Win not on numbers','Win difference','Net: NET EUR column','Net: Win - Bet','Net difference (rounding)','Status'],rows,[null,FI,FE,FE,FE,FE,FE,FE,FE,FE,FE,FE,FE,null],{tot:[0,'sum','sum','sum','sum','sum','sum','sum','sum','sum','sum','sum','sum',null],cf:[10,11],filter:true,freeze:true});
+let r0=r.t+3;ws.getCell('A'+(r0-1)).value='By bet type (whole file)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const TG={},GG={};L.forEach(l=>{const a=TG[l.ty]||(TG[l.ty]={n:0,b:0,w:0,nt:0}),k=l.g||'(blank)',g=GG[k]||(GG[k]={n:0,b:0,w:0,nt:0});a.n++;a.b+=l.b;a.w+=l.w;a.nt+=l.nt;g.n++;g.b+=l.b;g.w+=l.w;g.nt+=l.nt});
+const p2=put(ws,r0,['Bet type','Lines','Bet (EUR)','Win (EUR)','Net (EUR)'],TYPES.filter(x=>TG[x[0]]).map(([k,nm])=>[nm,TG[k].n,TG[k].b,TG[k].w,TG[k].nt]),[null,FI,FE,FE,FE],{tot:[0,'sum','sum','sum','sum'],cf:[4]});
+r0=p2.t+3;ws.getCell('A'+(r0-1)).value='By game type (whole file)';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+const p3=put(ws,r0,['Game type','Lines','Bet (EUR)','Win (EUR)','Net (EUR)'],Object.keys(GG).map(k=>[k,GG[k].n,GG[k].b,GG[k].w,GG[k].nt]),[null,FI,FE,FE,FE],{tot:[0,'sum','sum','sum','sum'],cf:[4]});
+r0=p3.t+3;ws.getCell('A'+(r0-1)).value='File checks';ws.getCell('A'+(r0-1)).font={bold:true,size:12};
+put(ws,r0,['Check','Value'],[['Rows read from file',FILEI.rows||0],['Lines imported',L.length],['Rows skipped (invalid date)',FILEI.skip||0],['Raw Data sheet rows',RAW.rows.length]],[null,FI])}
+await prog(92,'Writing workbook…','');const buf=await wb.xlsx.writeBuffer();
+await saveFile(`Roulette_Dashboard_Export_${today()}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+await prog(100,'Done');await new Promise(r=>setTimeout(r,300));$('ld').classList.remove('on')}
+catch(e){$('ld').classList.remove('on');$('imp').textContent='Excel export: '+expMsg(e);console.error(e)}}
+
+/* ---------- import & events ---------- */
+function loadLines(out,name,info,rd,hasD){L=out;RD=rd;HASD=hasD;SORT={};DB.min=out.reduce((m,l)=>l.d<m?l.d:m,'9999');DB.max=out.reduce((m,l)=>l.d>m?l.d:m,'0');S={...S,t:'ALL',f:'ALL',d0:DB.min,d1:DB.max,pl:'ALL',dl:'ALL',sel:null};
+S.t='ALL';buildVal();render();$('imp').textContent=`${name}: ${L.length.toLocaleString()} lines · ${DB.min} to ${DB.max}. ${info}`}
+const tick=()=>new Promise(r=>setTimeout(r,25));
+async function prog(p,txt,sub){p=Math.max(0,Math.min(100,p));$('lpc').textContent=Math.round(p)+'%';$('lrg').style.strokeDashoffset=339.29*(1-p/100);$('lbi').style.width=p+'%';if(txt)$('lst').textContent=txt;if(sub!==undefined)$('lsub').textContent=sub;await tick()}
+function readFile(f,cb){return new Promise((res,rej)=>{const r=new FileReader();r.onprogress=e=>{if(e.lengthComputable)cb(e.loaded/e.total)};r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsArrayBuffer(f)})}
+async function importFile(f){try{if(!/\.(xlsx|xls|csv)$/i.test(f.name))throw new Error('Only Excel (.xlsx, .xls) or CSV files are accepted.');
+if(typeof XLSX==='undefined')throw new Error('The spreadsheet reader could not be loaded (check your connection).');
+$('ld').classList.add('on');await prog(1,'Reading file…',f.name+' · '+Math.round(f.size/1024).toLocaleString()+' KB');
+const buf=await readFile(f,x=>prog(1+x*19));await prog(22,'Opening workbook…');
+const wb=XLSX.read(buf,{type:'array',raw:/\.csv$/i.test(f.name)});await prog(36,'Extracting rows…');
+const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true});await prog(42,'Validating columns…');
+RAW={hdr:rows[0],rows:rows.slice(1)};PM={};const r=await parseRows(rows,(p,t)=>prog(42+p*40,'Parsing bet lines…',t));
+await prog(83,'Resolving winning numbers…','');const rd=await resolveRounds(r.G,(p,t)=>prog(83+p*12,'Resolving winning numbers…',t));
+await prog(96,'Building dashboard…','');
+FILEI={rows:rows.length-1,skip:r.skip,name:f.name};loadLines(r.out,f.name,(r.bad.length?`Unrecognised bet types kept as unallocated: ${r.bad.slice(0,5).join(', ')}. `:'All bet positions recognised. ')+(r.hasD?'':'No Dealer ID column, dealer analysis is hidden. ')+(r.skip?`${r.skip} row(s) skipped (invalid date).`:''),rd,r.hasD);
+await prog(100,'Done');await new Promise(x=>setTimeout(x,350));$('ld').classList.remove('on')}
+catch(e){$('ld').classList.remove('on');$('imp').textContent='Import failed: '+e.message}}
+function resetAll(){RAW=null;FILEI={};L=[];PM={};RD=[];HASD=false;SORT={};S={t:'ALL',f:'ALL',m:'B',d0:'',d1:'',pl:'ALL',dl:'ALL',sel:null,hmo:'z',hmm:'w'};DB={min:'',max:''};V={};VALH='';$('val').innerHTML='';$('ld').classList.remove('on');$('tip').style.display='none';$('imp').textContent=IMP0;render();scrollTo({top:0,behavior:'smooth'})}
+function preset(p){if(p==='all'){S.d0=DB.min;S.d1=DB.max}else{S.d1=DB.max;const d=new Date(Date.parse(DB.max)-(+p-1)*864e5).toISOString().slice(0,10);S.d0=d<DB.min?DB.min:d}render()}
+$('impbtn').onclick=()=>$('fi').click();$('fi').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
+$('tsel').onchange=e=>{S.t=e.target.value;S.sel=null;render()};$('psel').onchange=e=>{S.pl=e.target.value;render()};$('dsel').onchange=e=>{S.dl=e.target.value;render()};$('hmo').onchange=e=>{S.hmo=e.target.value;render()};$('hmm').onchange=e=>{S.hmm=e.target.value;render()};$('rstbtn').onclick=resetAll;$('expPdf').onclick=exportPDF;$('expXls').onclick=exportXLSX;
+$('d0').onchange=e=>{S.d0=e.target.value||DB.min;render()};$('d1').onchange=e=>{S.d1=e.target.value||DB.max;render()};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)(window.RAT_DROP||importFile)(f)});
+document.addEventListener('click',e=>{let c;const q=s=>c=e.target.closest(s);
+if(q('.sb')){sortClick(c);return}if(q('[data-pre]')){preset(c.dataset.pre);return}if(q('[data-dl]')){S.dl=S.dl===c.dataset.dl?'ALL':c.dataset.dl;render();return}if(q('[data-m]')){S.m=c.dataset.m;render();return}if(q('[data-f]')){S.f=c.dataset.f;render();return}
+if(q('[data-t]')){S.t=c.dataset.t;S.sel=null;render();if(c.tagName==='TR')scrollTo({top:0,behavior:'smooth'});return}if(q('[data-n]')){S.sel=+c.dataset.n;render()}});
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.closest('.seg');if(!g||!V.A){tip.style.display='none';return}
+const n=+g.dataset.n,mi=g.closest('.mini'),k=mi?mi.dataset.f:null,src=mi?(k==='ALL'?V.AB:V.TY[k]):V.A,tn=x=>TYPES.find(y=>y[0]===x)[1];
+tip.innerHTML=`<b>${n}</b> · ${cname(n)}<br>Bet ${eur(src.B[n])}<br>Win ${eur(src.W[n])}<br>Net ${sg(src.N[n])} · RTP ${pct(src.W[n],src.B[n])}`+(mi?'':'<hr style="border:0;border-top:1px solid #333">'+Object.keys(V.TY).map(x=>`${tn(x)}: ${S.m==='N'?sg(V.TY[x].N[n]):eur(V.TY[x][S.m][n])}`).join('<br>'));
+tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+/* ---------- Risk Analysis Tool: Navigation & Module Router ---------- */
+(function(){
+  const SVG_CHEV = '<svg class="rat-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  const LOGO_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2z"/><path d="M7.5 13h2.3l1.4-3.2 2.1 5.2 1.5-2h1.7"/></svg>';
+  const CONSTR_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+
+  const ICONS = {
+    players: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    tables: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>',
+    checkbox: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    roulette: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="21"/><line x1="3" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="21" y2="12"/></svg>',
+    blackjack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="11" height="15" rx="2"/><path d="M9 2h10a2 2 0 0 1 2 2v13"/></svg>',
+    baccarat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 3 20 12 12 21 4 12 12 3"/></svg>',
+    wheel: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="3" x2="12" y2="10"/><line x1="19.8" y1="7.5" x2="13.7" y2="11"/><line x1="19.8" y1="16.5" x2="13.7" y2="13"/><line x1="12" y1="21" x2="12" y2="14"/><line x1="4.2" y1="16.5" x2="10.3" y2="13"/><line x1="4.2" y1="7.5" x2="10.3" y2="11"/></svg>',
+    sicbo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>',
+    bacbo: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="8" height="8" rx="1.5"/><rect x="13" y="11" width="8" height="8" rx="1.5"/></svg>',
+    dragontiger: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    football: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="12 8 15.5 10.5 14 14.5 10 14.5 8.5 10.5"/></svg>'
+  };
+
+  const NAV_TREE = [
+    {
+      id: 'pa', label: 'Player Analyses', icon: 'players',
+      children: [
+        {
+          id: 'pa-roulette', label: 'Roulette', icon: 'roulette',
+          children: [
+            { id: 'pa-roulette-eu', label: 'European Roulette', live: true },
+            { id: 'pa-roulette-us', label: 'American Roulette' },
+            { id: 'pa-roulette-mp', label: 'Multiplayer Roulette' }
+          ]
+        },
+        {
+          id: 'pa-blackjack', label: 'Blackjack', icon: 'blackjack',
+          children: [
+            { id: 'pa-bj-common', label: 'Common Blackjack', live: true },
+            { id: 'pa-bj-ultimate', label: 'Ultimate Blackjack' }
+          ]
+        },
+        { id: 'pa-baccarat', label: 'Baccarat', icon: 'baccarat' },
+        {
+          id: 'pa-wheel', label: 'Wheel', icon: 'wheel',
+          children: [
+            { id: 'pa-wheel-golden', label: 'Golden Wheel' },
+            { id: 'pa-wheel-ra', label: 'Land of Ra' }
+          ]
+        },
+        { id: 'pa-sicbo', label: 'Sic Bo', icon: 'sicbo' },
+        { id: 'pa-bacbo', label: 'Bac Bo', icon: 'bacbo' },
+        { id: 'pa-dragontiger', label: 'Dragon Tiger', icon: 'dragontiger' },
+        { id: 'pa-football', label: 'Football Duel', icon: 'football' }
+      ]
+    },
+    {
+      id: 'ta', label: 'Table Analysis', icon: 'tables',
+      children: [
+        {
+          id: 'ta-roulette', label: 'Roulette', icon: 'roulette',
+          children: [
+            { id: 'ta-roulette-eu', label: 'European Roulette' },
+            { id: 'ta-roulette-us', label: 'American Roulette' },
+            { id: 'ta-roulette-mp', label: 'Multiplayer Roulette' }
+          ]
+        },
+        {
+          id: 'ta-wheel', label: 'Wheel', icon: 'wheel',
+          children: [
+            { id: 'ta-wheel-golden', label: 'Golden Wheel' },
+            { id: 'ta-wheel-ra', label: 'Land of Ra' }
+          ]
+        }
+      ]
+    },
+    { id: 'checkbox', label: 'Checkbox', icon: 'checkbox', standalone: true }
+  ];
+
+  const OPEN_GROUPS = new Set(['pa', 'pa-roulette']);
+  let ACTIVE_ID = 'pa-roulette-eu';
+
+  const META = {};
+  function indexTree(nodes, trail = []) {
+    for (const n of nodes) {
+      const path = [...trail, n.label];
+      META[n.id] = { ...n, path };
+      if (n.children) indexTree(n.children, path);
+    }
+  }
+  indexTree(NAV_TREE);
+
+  function renderNav() {
+    const nav = $('ratNav');
+    if (!nav) return;
+    let html = '';
+    for (const sec of NAV_TREE) {
+      if (sec.standalone) {
+        const isAct = ACTIVE_ID === sec.id;
+        html += `<div class="rat-sec">
+          <button type="button" class="rat-sec-btn ${isAct ? 'has-act' : ''}" style="${isAct ? 'background:var(--sb-act);color:var(--acc)' : ''}" data-nav-leaf="${sec.id}" title="${sec.label}">
+            <span class="rat-ico">${ICONS[sec.icon]}</span>
+            <span class="rat-lbl">${sec.label}</span>
+          </button>
+        </div>`;
+        continue;
+      }
+      const secOpen = OPEN_GROUPS.has(sec.id);
+      const secHasAct = META[ACTIVE_ID] && META[ACTIVE_ID].path[0] === sec.label;
+      html += `<div class="rat-sec ${secOpen ? 'open' : ''}">
+        <button type="button" class="rat-sec-btn ${secHasAct ? 'has-act' : ''}" data-nav-tog="${sec.id}" title="${sec.label}">
+          <span class="rat-ico">${ICONS[sec.icon]}</span>
+          <span class="rat-lbl">${sec.label}</span>
+          ${SVG_CHEV}
+        </button>
+        <div class="rat-sublist"><div class="rat-sublist-in rat-l2">`;
+      for (const cat of sec.children) {
+        if (cat.children) {
+          const catOpen = OPEN_GROUPS.has(cat.id);
+          const catHasAct = META[ACTIVE_ID] && META[ACTIVE_ID].path[0] === sec.label && META[ACTIVE_ID].path[1] === cat.label;
+          html += `<div class="${catOpen ? 'open' : ''}">
+            <button type="button" class="rat-item ${catHasAct ? 'has-act' : ''}" data-nav-tog="${cat.id}">
+              <span class="rat-ico">${ICONS[cat.icon]}</span>
+              <span class="rat-lbl">${cat.label}</span>
+              ${SVG_CHEV}
+            </button>
+            <div class="rat-sublist"><div class="rat-sublist-in rat-l3">`;
+          for (const leaf of cat.children) {
+            const on = ACTIVE_ID === leaf.id;
+            html += `<button type="button" class="rat-item ${on ? 'on' : ''}" data-nav-leaf="${leaf.id}">
+              <span class="rat-lbl">${leaf.label}</span>
+              ${leaf.live ? '<span class="rat-badge">Live</span>' : ''}
+            </button>`;
+          }
+          html += `</div></div></div>`;
+        } else {
+          const on = ACTIVE_ID === cat.id;
+          html += `<button type="button" class="rat-item ${on ? 'on' : ''}" data-nav-leaf="${cat.id}">
+            <span class="rat-ico">${ICONS[cat.icon]}</span>
+            <span class="rat-lbl">${cat.label}</span>
+          </button>`;
+        }
+      }
+      html += `</div></div></div>`;
+    }
+    nav.innerHTML = html;
+  }
+
+  function selectModule(id) {
+    const item = META[id];
+    if (!item) return;
+    ACTIVE_ID = id;
+    const euroView = $('ratViewEuro');
+    const ucView = $('ratViewUc');
+    const bjView = $('ratViewBj'); window.RAT_DROP = null;
+    if (id === 'pa-bj-common') {
+      euroView.style.display = 'none'; ucView.style.display = 'none'; bjView.style.display = ''; window.RAT_DROP = window.bjImport;
+    } else if (item.live) {
+      euroView.style.display = ''; ucView.style.display = 'none'; bjView.style.display = 'none';
+    } else {
+      bjView.style.display = 'none';
+      euroView.style.display = 'none';
+      ucView.style.display = '';
+      $('ratUcCard').innerHTML = `
+        <div class="rat-uc-crumb">${item.path.join(' → ')}</div>
+        <div class="rat-uc-icons">
+          <div class="rat-uc-box">${LOGO_SVG}</div>
+          <div class="rat-uc-box warn-ico">${CONSTR_SVG}</div>
+        </div>
+        <h2>${item.label}</h2>
+        <div class="rat-uc-tag">Under Construction</div>
+        <p>This analytical module is currently under development and will be available in a future update.</p>
+        <div class="rat-uc-foot">${LOGO_SVG}<span><strong>Risk Analysis Tool</strong> · Casino Risk Intelligence Platform</span></div>
+      `;
+    }
+    $('ratShell').classList.remove('sb-open');
+    renderNav();
+  }
+
+  document.addEventListener('click', e => {
+    const tog = e.target.closest('[data-nav-tog]');
+    if (tog) {
+      const id = tog.dataset.navTog;
+      if ($('ratShell').classList.contains('sb-col') && innerWidth > 860) {
+        $('ratShell').classList.remove('sb-col');
+        OPEN_GROUPS.add(id);
+      } else {
+        OPEN_GROUPS.has(id) ? OPEN_GROUPS.delete(id) : OPEN_GROUPS.add(id);
+      }
+      renderNav();
+      return;
+    }
+    const leaf = e.target.closest('[data-nav-leaf]');
+    if (leaf) {
+      selectModule(leaf.dataset.navLeaf);
+    }
+  });
+
+  $('ratTog').onclick = () => {
+    const sh = $('ratShell');
+    if (innerWidth <= 860) {
+      sh.classList.remove('sb-open');
+    } else {
+      sh.classList.toggle('sb-col');
+      const svg = $('ratTog').querySelector('svg');
+      if (svg) svg.style.transform = sh.classList.contains('sb-col') ? 'rotate(180deg)' : '';
+    }
+  };
+  $('ratMbtn').onclick = () => $('ratShell').classList.add('sb-open');
+  $('ratBack').onclick = () => $('ratShell').classList.remove('sb-open');
+
+  renderNav();
+})();
+</script>
+<script>
+(function(){
+const CATS=['Main','Double','Split','Pair','21+3','Insurance'],CC={Main:'#3b82f6',Double:'#14b8a6',Split:'#a855f7',Pair:'#f59e0b','21+3':'#ec4899',Insurance:'#22c55e',Other:'#94a3b8'};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cp=v=>{const a=Math.abs(v);return(v<0?'-':'')+(a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(a>=1e4?0:1)+'K':a.toFixed(0))};
+const sg=v=>(v>0?'+':v<0?'−':'')+eur(Math.abs(v)),pc=(v,d)=>(isFinite(v)?v:0).toFixed(d==null?1:d)+'%',cls=v=>v>0?'up':v<0?'dn':'',fi=v=>v.toLocaleString('en-US'),sd=(a,b)=>b?a/b:0;
+const B={L:[],inv:null,F:{},cat:'Main',pg:0,q:'',sk:'ts',sd:1,open:new Set(),dk:'net',A:null,name:'',has:{}};
+const F0=()=>({d0:'',d1:'',pl:'ALL',tb:'ALL',dl:'ALL',gt:'ALL',cat:'ALL',pos:'ALL',cu:'ALL'});
+const hm=v=>typeof v==='number'?new Date(Math.round(v*864e5)).toISOString().slice(11,19):String(v==null?'':v).trim();
+function pdt(v){let s;if(v instanceof Date)s=v.toISOString().slice(0,19).replace('T',' ');else if(typeof v==='number')s=new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,19).replace('T',' ');else{s=String(v==null?'':v).trim();const m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})[ T]*(.*)$/);if(m)s=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+m[4]}return/^\d{4}-\d{2}-\d{2}/.test(s)?s:null}
+const idv=v=>v==null||v===''?'n/a':String(v).trim().replace(/\.0+$/,'');
+const catOf=p=>{const q=p.toLowerCase();return q.startsWith('main')?'Main':q.startsWith('double')?'Double':q.startsWith('split')?'Split':q.startsWith('pair')?'Pair':/^21\s*\+\s*3/.test(q)?'21+3':q.startsWith('insurance')?'Insurance':'Other'};
+function parse(rows){
+ const H=(rows[0]||[]).map(nk),ix=(...a)=>{for(const n of a){const i=H.indexOf(n);if(i>=0)return i}return -1};
+ const c={d:ix('datetime','date'),tm:ix('time'),pl:ix('playerid','player'),ip:ix('ipaddress','ip'),dl:ix('dealerid','dealer'),r:ix('roundid'),gt:ix('gametype','game'),tb:ix('tableid','table'),p:ix('betposition','position'),cu:ix('currency'),b:ix('beteur'),w:ix('wineur'),n:ix('neteur')};
+ const miss=[['d','Date (or Date / Time)'],['tb','Table (or Table ID)'],['p','Bet Position'],['b','Bet EUR']].filter(x=>c[x[0]]<0).map(x=>x[1]);
+ if(c.w<0&&c.n<0)miss.push('Win EUR or NET EUR');
+ if(miss.length)throw new Error('Missing required column(s): '+miss.join(', '));
+ const inv={rows:Math.max(0,rows.length-1),ok:0,sum:0,bad:0,dup:0,calcWin:c.w<0,calcNet:c.n<0,noRound:c.r<0,ex:[]},L=[],seen=new Set();
+ for(let i=1;i<rows.length;i++){const r=rows[i];if(!r||r.every(v=>v==null||v===''))continue;
+  if(/^(grand\s*)?totals?\b/i.test(String(r[0]==null?'':r[0]).trim())){inv.sum++;continue}
+  let ts=pdt(r[c.d]);const pos=r[c.p]==null?'':String(r[c.p]).trim(),tb=idv(r[c.tb]);
+  if(!ts||!pos||tb==='n/a'||r[c.b]==null||r[c.b]===''){inv.bad++;if(inv.ex.length<5)inv.ex.push(i+1);continue}
+  const bet=num(r[c.b]);if(c.tm>=0&&ts.length===10&&r[c.tm]!=null)ts+=' '+hm(r[c.tm]);
+  const nv=c.n>=0&&r[c.n]!=null&&r[c.n]!==''?num(r[c.n]):null,win=c.w>=0?num(r[c.w]):Math.round((bet+(nv||0))*100)/100,net=nv!==null?nv:Math.round((win-bet)*100)/100;
+  const l={ts,day:ts.slice(0,10),hr:+ts.slice(11,13)||0,pl:c.pl>=0?idv(r[c.pl]):'n/a',ip:c.ip>=0?idv(r[c.ip]):'',dl:c.dl>=0?idv(r[c.dl]):'n/a',rid:c.r>=0&&r[c.r]!=null?idv(r[c.r]):ts+'|'+tb,gt:c.gt>=0?idv(r[c.gt]):'n/a',tb,pos,cat:catOf(pos),cu:c.cu>=0?idv(r[c.cu]):'n/a',bet,win,net};
+  const k=[l.ts,l.rid,l.pl,l.tb,l.pos,bet,net].join('|');if(seen.has(k)){inv.dup++;continue}seen.add(k);L.push(l)}
+ if(!L.length)throw new Error('No valid betting records were found in the file.');inv.ok=L.length;
+ if(c.gt>=0&&!L.some(l=>/blackjack/i.test(l.gt)))throw new Error('This does not look like blackjack data (Game Type: '+[...new Set(L.map(l=>l.gt))].slice(0,3).join(', ')+').');
+ return{L,inv,has:{pl:c.pl>=0,dl:c.dl>=0,gt:c.gt>=0,cu:c.cu>=0}}}
+function agg(L,kf){const m=new Map();for(const l of L){const k=kf(l);let o=m.get(k);if(!o)m.set(k,o={k,n:0,bet:0,win:0,net:0,mx:0,R:new Set(),D:new Set(),T:new Set()});o.n++;o.bet+=l.bet;o.win+=l.win;o.net+=l.net;if(l.bet>o.mx)o.mx=l.bet;o.R.add(l.rid);o.D.add(l.dl);o.T.add(l.tb)}return[...m.values()]}
+function mat(L,kf){const m=new Map();for(const l of L){const k=kf(l);let o=m.get(k);if(!o)m.set(k,o={});o[l.cat]=(o[l.cat]||0)+l.bet}return m}
+function compute(L){
+ const A={L},M=new Map();for(const l of L){let o=M.get(l.rid);if(!o)M.set(l.rid,o={rid:l.rid,ts:l.ts,pl:l.pl,tb:l.tb,dl:l.dl,Main:0,Double:0,Split:0,Pair:0,'21+3':0,Insurance:0,Other:0,bet:0,win:0,net:0,ls:[]});o[l.cat]+=l.bet;o.bet+=l.bet;o.win+=l.win;o.net+=l.net;o.ls.push(l)}
+ A.R=[...M.values()];A.t=agg(L,()=>1)[0]||{n:0,bet:0,win:0,net:0,mx:0,R:new Set(),D:new Set(),T:new Set()};
+ A.days=agg(L,l=>l.day).sort((a,b)=>a.k<b.k?-1:1).map(o=>({k:o.k,bet:o.bet,win:o.win,net:o.net,rounds:o.R.size,avg:sd(o.bet,o.n)}));let cu=0;A.days.forEach(d=>d.cum=cu+=d.net);
+ A.cats=CATS.concat(L.some(l=>l.cat==='Other')?['Other']:[]).map(c=>{const o=agg(L.filter(l=>l.cat===c),()=>1)[0]||{n:0,bet:0,win:0,net:0,mx:0,R:new Set()};return{k:c,n:o.n,bet:o.bet,win:o.win,net:o.net,mx:o.mx,rounds:o.R.size}});
+ const rt=A.R.filter(r=>r.bet>0).map(r=>r.net/r.bet),mu=sd(rt.reduce((a,b)=>a+b,0),rt.length),s=Math.sqrt(sd(rt.reduce((a,b)=>a+(b-mu)**2,0),Math.max(1,rt.length-1)));
+ const grp=kf=>{const g=new Map();for(const r of A.R){let o=g.get(kf(r));if(!o)g.set(kf(r),o={k:kf(r),rounds:0,bet:0,win:0,net:0,mx:0,n:0,Main:0,Double:0,Split:0,side:0,rs:[],D:new Set()});o.rounds++;o.bet+=r.bet;o.win+=r.win;o.net+=r.net;o.Main+=r.Main;o.Double+=r.Double;o.Split+=r.Split;o.side+=r.Pair+r['21+3']+r.Insurance;if(r.bet>0)o.rs.push(r.net/r.bet);o.D.add(r.dl);for(const l of r.ls){o.n++;if(l.bet>o.mx)o.mx=l.bet}}
+  return[...g.values()].map(o=>{const m=sd(o.rs.reduce((a,b)=>a+b,0),o.rs.length);o.z=s&&o.rs.length>2?(m-mu)/(s/Math.sqrt(o.rs.length)):0;o.rtp=sd(o.win,o.bet)*100;o.hm=sd(o.bet-o.win,o.bet)*100;o.avg=sd(o.bet,o.n);o.dn=o.D.size;return o})};
+ A.dl=grp(r=>r.dl);A.tb=grp(r=>r.tb);A.mt=mat(L,l=>l.tb);A.md=mat(L,l=>l.dl);A.pos=agg(L,l=>l.pos).sort((a,b)=>b.bet-a.bet);return A}
+function view(){const F=B.F;return B.L.filter(l=>(!F.d0||l.day>=F.d0)&&(!F.d1||l.day<=F.d1)&&(F.pl==='ALL'||l.pl===F.pl)&&(F.tb==='ALL'||l.tb===F.tb)&&(F.dl==='ALL'||l.dl===F.dl)&&(F.gt==='ALL'||l.gt===F.gt)&&(F.cat==='ALL'||l.cat===F.cat)&&(F.pos==='ALL'||l.pos===F.pos)&&(F.cu==='ALL'||l.cu===F.cu))}
+/* ---- charts ---- */
+function gbars(D,ks,cs,f){const W=720,H=230,L=50,Bm=24,T=10,iw=W-L-8,ih=H-Bm-T,mx=Math.max(1,...D.flatMap(d=>ks.map(k=>d[k])));let s='<svg viewBox="0 0 '+W+' '+H+'">';
+ for(let i=0;i<=3;i++){const y=T+ih-ih*i/3;s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="var(--mute)">'+cp(mx*i/3)+'</text>'}
+ const bw=iw/Math.max(1,D.length);D.forEach((d,i)=>{ks.forEach((k,j)=>{const h=d[k]/mx*ih,w=bw*.8/ks.length;s+='<rect x="'+(L+i*bw+bw*.1+j*w)+'" y="'+(T+ih-h)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+cs[j]+'"><title>'+d.k+' · '+k+': '+(f?f(d[k]):eur(d[k]))+'</title></rect>'});if(D.length<=14||i%Math.ceil(D.length/12)===0)s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--mute)">'+d.k.slice(5)+'</text>'});return s+'</svg>'}
+function lchart(D,k,col){const W=720,H=230,L=54,Bm=24,T=10,iw=W-L-12,ih=H-Bm-T,v=D.map(d=>d[k]),mn=Math.min(0,...v),mx=Math.max(0,...v),sp=(mx-mn)||1,X=i=>L+(D.length>1?i*iw/(D.length-1):iw/2),Y=x=>T+ih-(x-mn)/sp*ih;let s='<svg viewBox="0 0 '+W+' '+H+'">';
+ for(let i=0;i<=3;i++){const val=mn+sp*i/3,y=Y(val);s+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="var(--mute)">'+cp(val)+'</text>'}
+ s+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mute)" stroke-dasharray="3 3"/><path d="'+D.map((d,i)=>(i?'L':'M')+X(i)+' '+Y(d[k])).join('')+'" fill="none" stroke="'+col+'" stroke-width="2.2"/>';
+ D.forEach((d,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(d[k])+'" r="3" fill="'+col+'"><title>'+d.k+': '+sg(d[k])+'</title></circle>';if(D.length<=14||i%Math.ceil(D.length/12)===0)s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--mute)">'+d.k.slice(5)+'</text>'});return s+'</svg>'}
+function donut(rs){const tot=rs.reduce((a,r)=>a+r.bet,0)||1,C=2*Math.PI*70;let off=0,s='<svg viewBox="0 0 200 200" style="max-width:260px;margin:0 auto"><g transform="rotate(-90 100 100)">';rs.forEach(r=>{const len=r.bet/tot*C;s+='<circle cx="100" cy="100" r="70" fill="none" stroke="'+CC[r.k]+'" stroke-width="28" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'"><title>'+r.k+': '+pc(r.bet/tot*100)+'</title></circle>';off+=len});return s+'</g><text x="100" y="97" text-anchor="middle" font-size="11" fill="var(--mute)">Total bet</text><text x="100" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">€'+cp(tot)+'</text></svg>'}
+function hb(it,f){const mx=Math.max(1,...it.map(i=>Math.abs(i.v))),dv=it.some(i=>i.v<0);return it.map(i=>'<div style="display:grid;grid-template-columns:78px 1fr 118px;gap:8px;align-items:center;margin:4px 0"><span style="overflow:hidden;text-overflow:ellipsis">'+esc(i.k)+'</span><div style="position:relative;height:10px;background:var(--zero);border-radius:5px"><i style="position:absolute;top:0;height:10px;border-radius:5px;background:'+(i.v<0?'var(--dn)':dv?'var(--up)':'var(--acc)')+';'+(dv?(i.v<0?'right:50%':'left:50%')+';width:'+Math.abs(i.v)/mx*50:'left:0;width:'+i.v/mx*100)+'%"></i></div><b style="text-align:right;font-variant-numeric:tabular-nums">'+f(i.v)+'</b></div>').join('')||'<p class="mut">No data.</p>'}
+function heat(M,keys){const ov={};let T=0;for(const k of keys)for(const c of CATS){const v=(M.get(k)||{})[c]||0;ov[c]=(ov[c]||0)+v;T+=v}
+ return'<div class="scroll"><table><tr><th></th>'+CATS.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+keys.map(k=>{const o=M.get(k)||{},t=CATS.reduce((a,c)=>a+(o[c]||0),0);return'<tr><td>'+esc(k)+'</td>'+CATS.map(c=>{const v=o[c]||0,sh=sd(v,t),r=sd(ov[c]||0,T)?sh/(ov[c]/T):0,a=Math.max(0,Math.min(.85,(r-.6)/2.4));return'<td title="'+c+': '+eur(v)+' · '+pc(sh*100)+' of row · '+r.toFixed(2)+'× overall mix" style="background:rgba(31,111,235,'+a.toFixed(2)+');color:'+(a>.45?'#fff':'var(--ink)')+'">'+pc(sh*100,0)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="mut" style="font-size:12px;margin:6px 0 0">Cell = share of that row’s bet volume. Darker = category is over-represented compared with the overall mix.</p>'}
+const tbl=(h,rows,id)=>'<div class="scroll"'+(id?' id="'+id+'"':'')+'><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+const kp=(l,v,s,c)=>'<div class="card kpi"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b>'+(s?'<i>'+s+'</i>':'')+'</div>';
+const nc=v=>'<span class="'+cls(v)+'">'+sg(v)+'</span>';
+/* ---- render ---- */
+function render(){
+ const L=view(),A=B.A=compute(L),t=A.t,rd=A.R.length,cn=c=>A.cats.find(x=>x.k===c)||{n:0,bet:0};
+ B.K=[['Total Bet EUR',eur(t.bet)],['Total Win EUR',eur(t.win)],['Total NET EUR (player)',sg(t.net)],['RTP',pc(sd(t.win,t.bet)*100,2)],['House Margin',pc(sd(t.bet-t.win,t.bet)*100,2)],['Total Rounds',fi(rd)],['Betting Records',fi(t.n)],['Average Bet EUR',eur(sd(t.bet,t.n))],['Maximum Bet EUR',eur(t.mx)],['Average Bet per Round',eur(sd(t.bet,rd))],['Active Dealers',fi(A.dl.filter(d=>d.k!=='n/a').length)],['Active Tables',fi(A.tb.length)]].concat(CATS.map(c=>['Total '+c+' Bets',eur(cn(c).bet)+' ('+fi(cn(c).n)+' records)']));
+ const k=B.K,kc=[2];
+ const inv=B.inv,notes=['<b>'+fi(inv.ok)+'</b> records imported','<b>'+inv.sum+'</b> summary row(s) excluded','<b>'+inv.bad+'</b> malformed'+(inv.ex.length?' (rows '+inv.ex.join(', ')+')':''),'<b>'+inv.dup+'</b> duplicate(s) removed'];
+ let h='<div class="note" id="bjVal">'+notes.join(' · ')+(inv.calcWin?' · Win EUR calculated as Bet + NET (no Win column in file).':'')+(inv.calcNet?' · NET EUR calculated as Win − Bet (no NET column in file).':'')+(inv.noRound?' · No Round ID column: rounds are approximated by time + table.':'')+' · <span class="mut">Showing '+fi(t.n)+' of '+fi(B.L.length)+' records. NET is the player’s result (positive = player won).</span></div>';
+ h+='<div class="kpis">'+k.slice(0,12).map((x,i)=>kp(x[0],i===2?nc(t.net):x[1],'',i===2?'':'')).join('')+'</div><div class="kpis">'+k.slice(12).map(x=>kp(x[0],x[1].split(' (')[0],x[1].split(' (')[1]?'('+x[1].split(' (')[1]:'')).join('')+'</div>';
+ h+='<div class="g3"><div class="card"><h2>Total bet vs total win by day</h2><div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div><div id="bjC1">'+gbars(A.days,['bet','win'],['#3b82f6','#f59e0b'])+'</div></div><div class="card"><h2>Cumulative NET progression (player view)</h2><div id="bjC2">'+lchart(A.days,'cum','#1f6feb')+'</div></div></div>';
+ h+='<div class="g3"><div class="card"><h2>Rounds per day</h2><div id="bjC3">'+gbars(A.days,['rounds'],['#14b8a6'],fi)+'</div></div><div class="card"><h2>Average bet progression</h2><div id="bjC4">'+lchart(A.days,'avg','#a855f7')+'</div></div></div>';
+ const rb=A.R.map(r=>r.bet),mn=Math.min(...rb),mx=Math.max(...rb),nb=6,w=(mx-mn)/nb||1,bk=Array.from({length:nb},(_,i)=>({k:'€'+cp(mn+i*w)+'+',v:0}));rb.forEach(v=>bk[Math.min(nb-1,Math.floor((v-mn)/w))].v++);
+ const tot=t.bet||1;
+ h+='<div class="g3"><div class="card"><h2>Bet category distribution</h2><div id="bjC5">'+donut(A.cats)+'</div><div class="lg" style="flex-wrap:wrap;justify-content:center;margin-top:8px">'+A.cats.map(c=>'<span><i class="dot" style="background:'+CC[c.k]+'"></i>'+c.k+'</span>').join('')+'</div></div><div class="card"><h2>Category breakdown</h2>'+tbl(['Category','Bet EUR','Records','% volume','Avg bet','Max bet','Win EUR','NET EUR'],A.cats.map(c=>[c.k,eur(c.bet),fi(c.n),pc(c.bet/tot*100),eur(sd(c.bet,c.n)),eur(c.mx),eur(c.win),nc(c.net)]),'bjT1')+'</div></div>';
+ /* category detail */
+ const Lc=L.filter(l=>l.cat===B.cat),ac=agg(Lc,()=>1)[0]||{n:0,bet:0,win:0,net:0,mx:0,R:new Set()},cd=agg(Lc,l=>l.day).sort((a,b)=>a.k<b.k?-1:1).map(o=>({k:o.k,bet:o.bet}));
+ const byT=agg(Lc,l=>l.tb).sort((a,b)=>b.bet-a.bet),byD=agg(Lc,l=>l.dl).sort((a,b)=>b.bet-a.bet);
+ let extra='';if(B.cat==='Double'||B.cat==='Split'){const rs=A.R.filter(r=>r[B.cat]>0),m=rs.reduce((a,r)=>a+r.Main,0),d=rs.reduce((a,r)=>a+r[B.cat],0);extra='<div class="note" style="margin-top:12px"><b>Main vs '+B.cat+' (same rounds only)</b>: '+fi(rs.length)+' round(s) contain a '+B.cat+' record. In those rounds Main = '+eur(m)+', '+B.cat+' = '+eur(d)+(m?' ('+(d/m).toFixed(2)+'× Main)':'')+'. The suffix of a bet position is kept as in the file and is not assumed to identify a specific hand or seat.</div>'}
+ h+='<div class="card" style="margin-bottom:14px"><h2>Bet category analysis <span class="mut">(Main · Double · Split · Pair · 21+3 · Insurance)</span></h2><div class="chips" style="margin-bottom:12px">'+CATS.map(c=>'<button class="chip'+(B.cat===c?' on':'')+'" data-a="cat" data-v="'+c+'">'+c+'<small>'+fi(cn(c).n)+'</small></button>').join('')+'</div>'+
+  '<div class="kpis">'+kp('Total '+B.cat+' EUR',eur(ac.bet))+kp('Records',fi(ac.n))+kp('Average',eur(sd(ac.bet,ac.n)))+kp('Maximum',eur(ac.mx))+kp('Frequency',pc(sd(ac.R.size,rd)*100),'of rounds contain it')+kp('Win EUR',eur(ac.win))+kp('NET EUR',nc(ac.net))+'</div>'+
+  '<div class="g3" style="margin-bottom:0"><div><h3 style="font-size:14px;margin:0 0 6px">'+B.cat+' bet volume by day</h3><div id="bjC6">'+gbars(cd,['bet'],[CC[B.cat]])+'</div></div><div><h3 style="font-size:14px;margin:0 0 6px">By table</h3>'+tbl(['Table','Records','Bet EUR','Avg','Max','NET'],byT.map(o=>[esc(o.k),fi(o.n),eur(o.bet),eur(sd(o.bet,o.n)),eur(o.mx),nc(o.net)]))+'<h3 style="font-size:14px;margin:12px 0 6px">By dealer <span class="mut">(top 8)</span></h3>'+tbl(['Dealer','Records','Bet EUR','Avg','Max','NET'],byD.slice(0,8).map(o=>[esc(o.k),fi(o.n),eur(o.bet),eur(sd(o.bet,o.n)),eur(o.mx),nc(o.net)]))+'</div></div>'+extra+'</div>';
+ /* main vs double + round distribution + position */
+ const dd=agg(L.filter(l=>l.cat==='Main'||l.cat==='Double'),l=>l.day).sort((a,b)=>a.k<b.k?-1:1);const dm=new Map(agg(L.filter(l=>l.cat==='Double'),l=>l.day).map(o=>[o.k,o.bet]));const md=agg(L.filter(l=>l.cat==='Main'),l=>l.day).sort((a,b)=>a.k<b.k?-1:1).map(o=>({k:o.k,Main:o.bet,Double:dm.get(o.k)||0}));
+ h+='<div class="g3"><div class="card"><h2>Main vs Double (bet volume by day)</h2><div class="lg"><span><i class="dot" style="background:'+CC.Main+'"></i>Main</span><span><i class="dot" style="background:'+CC.Double+'"></i>Double</span></div><div id="bjC7">'+gbars(md,['Main','Double'],[CC.Main,CC.Double])+'</div></div><div class="card"><h2>Round-level betting distribution <span class="mut">(total bet per round)</span></h2>'+hb(bk,fi)+'<h2 style="margin-top:14px">Bet position distribution <span class="mut">(original positions, top 15)</span></h2>'+hb(A.pos.slice(0,15).map(o=>({k:o.k,v:o.bet})),eur)+'</div></div>';
+ /* rounds */
+ const q=B.q.toLowerCase(),RR=A.R.filter(r=>!q||[r.rid,r.pl,r.tb,r.dl,r.ts].join(' ').toLowerCase().includes(q)).sort((a,b)=>{const x=a[B.sk],y=b[B.sk];return(x<y?-1:x>y?1:0)*B.sd}),PS=15,np=Math.max(1,Math.ceil(RR.length/PS));B.pg=Math.min(B.pg,np-1);
+ const sh=(k,l)=>'<th data-a="sort" data-v="'+k+'" style="cursor:pointer">'+l+(B.sk===k?(B.sd>0?' ▲':' ▼'):'')+'</th>';
+ let rr='<table><tr>'+sh('ts','Date / Time')+sh('pl','Player')+sh('rid','Round ID')+sh('tb','Table')+sh('dl','Dealer')+sh('Main','Main')+sh('Double','Double')+sh('Split','Split')+sh('Pair','Pair')+sh('21+3','21+3')+sh('Insurance','Insur.')+sh('bet','Total bet')+sh('win','Total win')+sh('net','NET')+'</tr>';
+ for(const r of RR.slice(B.pg*PS,B.pg*PS+PS)){const o=B.open.has(r.rid);rr+='<tr class="click" data-a="open" data-v="'+esc(r.rid)+'"><td>'+(o?'▾ ':'▸ ')+esc(r.ts)+'</td><td>'+esc(r.pl)+'</td><td>'+esc(r.rid)+'</td><td>'+esc(r.tb)+'</td><td>'+esc(r.dl)+'</td>'+CATS.map(c=>'<td>'+(r[c]?eur(r[c]):'–')+'</td>').join('')+'<td>'+eur(r.bet)+'</td><td>'+eur(r.win)+'</td><td>'+nc(r.net)+'</td></tr>';
+  if(o)rr+='<tr><td colspan="14" style="background:var(--zero);text-align:left;white-space:normal">'+r.ls.map(l=>'<span class="pill" style="background:'+CC[l.cat]+'" title="'+l.cat+'">'+esc(l.pos)+'</span> '+eur(l.bet)+' → '+eur(l.win)+' ('+sg(l.net)+')').join(' &nbsp; ')+'</td></tr>'}
+ h+='<div class="card" style="margin-bottom:14px"><h2>Round-by-round analysis <span class="mut">· '+fi(RR.length)+' rounds · click a row to expand · click a header to sort</span></h2><div class="row" style="margin-bottom:10px"><input id="bjQ" placeholder="Search round, player, table, dealer, date…" value="'+esc(B.q)+'" style="font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:260px"><button class="chip" data-a="pg" data-v="-1">‹ Prev</button><span class="mut">Page '+(B.pg+1)+' / '+np+'</span><button class="chip" data-a="pg" data-v="1">Next ›</button></div><div class="scroll" id="bjT4">'+rr+'</table></div></div>';
+ /* dealers */
+ const DK={net:'Highest player NET',bet:'Highest bet volume',rounds:'Most rounds',rtp:'Highest RTP',z:'Largest deviation (σ)'},dr=A.dl.slice().sort((a,b)=>DK_V(b)-DK_V(a));function DK_V(o){return B.dk==='z'?Math.abs(o.z):o[B.dk]}
+ const zl=z=>Math.abs(z)>=3?'<b class="warn">'+z.toFixed(1)+'σ</b>':z.toFixed(1)+'σ';
+ h+='<div class="card" style="margin-bottom:14px"><h2>Dealer analysis <span class="mut">· indicators for further investigation, not proof of suspicious behaviour</span></h2><div class="row" style="margin-bottom:10px"><label class="sel">Rank by <select id="bjDK">'+Object.entries(DK).map(([k,v])=>'<option value="'+k+'"'+(k===B.dk?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div class="g3" style="margin-bottom:12px"><div><h3 style="font-size:14px;margin:0 0 6px">Player NET by dealer</h3>'+hb(dr.slice(0,12).map(o=>({k:o.k,v:o.net})),sg)+'</div><div><h3 style="font-size:14px;margin:0 0 6px">Bet volume by dealer</h3>'+hb(A.dl.slice().sort((a,b)=>b.bet-a.bet).slice(0,12).map(o=>({k:o.k,v:o.bet})),eur)+'</div></div>'+
+  tbl(['#','Dealer','Rounds','Bet EUR','Win EUR','NET EUR','RTP','House margin','Avg bet','Max bet','Main','Double','Split','Side bets','Deviation σ'],dr.slice(0,25).map((o,i)=>[i+1,esc(o.k),fi(o.rounds),eur(o.bet),eur(o.win),nc(o.net),pc(o.rtp,2),pc(o.hm,2),eur(o.avg),eur(o.mx),eur(o.Main),eur(o.Double),eur(o.Split),eur(o.side),zl(o.z)]),'bjT2')+
+  '<p class="mut" style="font-size:12px;margin:8px 0">Deviation σ compares the dealer’s average per-round result (NET ÷ bet) with the average of all rounds in the filtered data, scaled by that data’s own round-to-round spread. It uses no fixed RTP assumption. Top 25 shown; all dealers are in the exports.</p><h3 style="font-size:14px;margin:6px 0">Dealer × bet category heatmap <span class="mut">(top 15 by volume)</span></h3>'+heat(A.md,A.dl.slice().sort((a,b)=>b.bet-a.bet).slice(0,15).map(o=>o.k))+'</div>';
+ /* tables */
+ const tr=A.tb.slice().sort((a,b)=>b.bet-a.bet);
+ h+='<div class="card" style="margin-bottom:14px"><h2>Table analysis</h2><div class="g3" style="margin-bottom:12px"><div>'+tbl(['Table','Rounds','Bet EUR','Win EUR','NET EUR','RTP','Avg bet','Max bet','Dealers'],tr.map(o=>[esc(o.k),fi(o.rounds),eur(o.bet),eur(o.win),nc(o.net),pc(o.rtp,2),eur(o.avg),eur(o.mx),o.dn]),'bjT3')+'</div><div><h3 style="font-size:14px;margin:0 0 6px">Table comparison: bet volume</h3>'+hb(tr.map(o=>({k:'Table '+o.k,v:o.bet})),eur)+'<h3 style="font-size:14px;margin:12px 0 6px">Table comparison: player NET</h3>'+hb(tr.map(o=>({k:'Table '+o.k,v:o.net})),sg)+'</div></div><h3 style="font-size:14px;margin:6px 0">Table × bet category heatmap</h3>'+heat(A.mt,tr.map(o=>o.k))+'</div>';
+ h+='<div class="card"><h2>Basic strategy &amp; advantage play <span class="mut">· not available for this file</span></h2><p class="mut" style="margin:0">Strategy adherence (hit / stand / double / split decisions, hard and soft hands, pair splitting), true count and betting-spread analysis need card-level data: the cards dealt to the player and dealer, the player’s decisions and, for counting, the shoe or running count. The current export contains bet positions and financial results only, so no such metric is shown. This section is ready to be connected when those fields are provided.</p></div>';
+ $('bjBody').innerHTML=h;fchips()}
+/* ---- filters ---- */
+const opts=(a,all)=>'<option value="ALL">'+all+'</option>'+a.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+const srt=a=>[...new Set(a)].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
+function buildFlt(){const L=B.L,days=srt(L.map(l=>l.day)),sl=(id,lab,vals,all,show)=>show===false?'':'<label class="sel">'+lab+' <select id="bjf_'+id+'">'+opts(vals,all)+'</select></label>';
+ $('bjFlt').innerHTML='<div class="row"><label class="sel">From <input type="date" id="bjf_d0" min="'+days[0]+'" max="'+days[days.length-1]+'" value="'+days[0]+'"></label><label class="sel">To <input type="date" id="bjf_d1" min="'+days[0]+'" max="'+days[days.length-1]+'" value="'+days[days.length-1]+'"></label>'+sl('pl','Player',srt(L.map(l=>l.pl)),'All players',B.has.pl)+sl('tb','Table',srt(L.map(l=>l.tb)),'All tables')+sl('dl','Dealer',srt(L.map(l=>l.dl)),'All dealers',B.has.dl)+sl('gt','Game type',srt(L.map(l=>l.gt)),'All game types',B.has.gt)+sl('cat','Category',CATS.concat(L.some(l=>l.cat==='Other')?['Other']:[]),'All categories')+sl('pos','Position',srt(L.map(l=>l.pos)),'All positions')+sl('cu','Currency',srt(L.map(l=>l.cu)),'All currencies',B.has.cu)+'</div><div class="row"><div class="chips" id="bjChips"></div></div><div class="row act-row"><button class="chip" data-a="clr">Clear filters</button><button class="chip prim" data-a="pdf">⬇ Export PDF</button><select id="bjCsv" class="chip prim" style="padding:7px 13px"><option value="">⬇ Export CSV…</option><option value="rec">Filtered betting records</option><option value="rnd">Round-level summaries</option><option value="dlr">Dealer analysis</option><option value="tbl">Table comparison</option><option value="cat">Bet category breakdown</option><option value="kpi">KPI summary</option></select></div>';B.F=F0();B.F.d0=days[0];B.F.d1=days[days.length-1];B.days=[days[0],days[days.length-1]]}
+function fchips(){const F=B.F,a=[];if(F.d0!==B.days[0]||F.d1!==B.days[1])a.push('Dates '+F.d0+' → '+F.d1);[['pl','Player'],['tb','Table'],['dl','Dealer'],['gt','Game'],['cat','Category'],['pos','Position'],['cu','Currency']].forEach(([k,n])=>{if(F[k]!=='ALL')a.push(n+': '+F[k])});$('bjChips').innerHTML=a.length?a.map(x=>'<span class="chip on">'+esc(x)+'</span>').join(''):'<span class="mut">No filters applied: all imported records.</span>'}
+const ftxt=()=>{const F=B.F;return[['Period',F.d0+' to '+F.d1],['Player',F.pl==='ALL'?'All':F.pl],['Table',F.tb==='ALL'?'All':F.tb],['Dealer',F.dl==='ALL'?'All':F.dl],['Game type',F.gt==='ALL'?'All':F.gt],['Category',F.cat==='ALL'?'All':F.cat],['Position',F.pos==='ALL'?'All':F.pos],['Currency',F.cu==='ALL'?'All':F.cu]]};
+/* ---- import ---- */
+async function imp(f){try{if(!/\.(xlsx|xls|csv)$/i.test(f.name))throw new Error('Only Excel (.xlsx, .xls) or CSV files are accepted.');if(typeof XLSX==='undefined')throw new Error('The spreadsheet reader could not be loaded (check your connection).');
+ $('ld').classList.add('on');await prog(1,'Reading file…',f.name);const buf=await readFile(f,x=>prog(1+x*28));await prog(30,'Opening workbook…');const wb=XLSX.read(buf,{type:'array',raw:/\.csv$/i.test(f.name)});
+ await prog(55,'Validating and parsing bet lines…');const r=parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true}));
+ B.L=r.L;B.inv=r.inv;B.has=r.has;B.name=f.name;B.cat='Main';B.pg=0;B.q='';B.open=new Set();buildFlt();await prog(85,'Building dashboard…');$('bjEmpty').style.display='none';$('bjApp').style.display='';render();
+ $('bjMsg').textContent=f.name+' · '+fi(r.inv.ok)+' records imported';await prog(100,'Done');await new Promise(x=>setTimeout(x,300));$('ld').classList.remove('on')}
+ catch(e){$('ld').classList.remove('on');$('bjMsg').textContent='Import failed: '+e.message}}
+window.bjImport=imp;
+function reset(){B.L=[];B.A=null;$('bjApp').style.display='none';$('bjEmpty').style.display='';$('bjMsg').textContent='Nothing is preloaded: every figure is calculated from the file you upload.'}
+/* ---- exports ---- */
+const csvq=v=>{v=String(v==null?'':v);return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+async function csv(name,head,rows){await saveFile('Common_Blackjack_'+name+'_'+today()+'.csv',new Blob(['\ufeff'+[head].concat(rows).map(r=>r.map(csvq).join(',')).join('\r\n')],{type:'text/csv'}))}
+const R2=v=>Math.round(v*100)/100,dRows=A=>A.dl.slice().sort((a,b)=>b.bet-a.bet).map(o=>[o.k,o.rounds,R2(o.bet),R2(o.win),R2(o.net),R2(o.rtp),R2(o.hm),R2(o.avg),R2(o.mx),R2(o.Main),R2(o.Double),R2(o.Split),R2(o.side),R2(o.z)]);
+const DH=['Dealer ID','Rounds','Bet EUR','Win EUR','NET EUR','RTP %','House margin %','Avg bet','Max bet','Main','Double','Split','Side bets','Deviation sigma'];
+async function expCsv(k){const A=B.A;if(!A||!k)return;try{
+ if(k==='rec')await csv('Records',['Date/Time','Player ID','IP address','Dealer ID','Round ID','Game type','Table','Bet position','Category','Currency','Bet EUR','Win EUR','NET EUR'],A.L.map(l=>[l.ts,l.pl,l.ip,l.dl,l.rid,l.gt,l.tb,l.pos,l.cat,l.cu,l.bet,l.win,l.net]));
+ if(k==='rnd')await csv('Rounds',['Date/Time','Player ID','Round ID','Table','Dealer ID','Main','Double','Split','Pair','21+3','Insurance','Total bet','Total win','NET EUR','Positions'],A.R.map(r=>[r.ts,r.pl,r.rid,r.tb,r.dl,...CATS.map(c=>R2(r[c])),R2(r.bet),R2(r.win),R2(r.net),r.ls.map(l=>l.pos).join(' ')]));
+ if(k==='dlr')await csv('Dealers',DH,dRows(A));
+ if(k==='tbl')await csv('Tables',['Table','Rounds','Bet EUR','Win EUR','NET EUR','RTP %','House margin %','Avg bet','Max bet','Dealers'],A.tb.map(o=>[o.k,o.rounds,R2(o.bet),R2(o.win),R2(o.net),R2(o.rtp),R2(o.hm),R2(o.avg),R2(o.mx),o.dn]));
+ if(k==='cat')await csv('Categories',['Category','Bet EUR','Records','% of volume','Avg bet','Max bet','Win EUR','NET EUR'],A.cats.map(c=>[c.k,R2(c.bet),c.n,R2(c.bet/(A.t.bet||1)*100),R2(sd(c.bet,c.n)),R2(c.mx),R2(c.win),R2(c.net)]).concat([[''],['Original position','Bet EUR','Records']],A.pos.map(o=>[o.k,R2(o.bet),o.n])));
+ if(k==='kpi')await csv('KPIs',['KPI','Value'],ftxt().map(x=>['Filter: '+x[0],x[1]]).concat(B.K.map(x=>[x[0],x[1]])))}catch(e){$('bjMsg').textContent='Export failed: '+((e&&e.message)||e)}}
+async function expPdf(){
+  const A = B.A;
+  if(!A) return;
+  try {
+    $('ld').classList.add('on');
+    await prog(3, 'Preparing Investigation PDF…', 'Loading PDF libraries');
+    await loadLib(PDFLIBS[0]);
+    window.jsPDF = window.jspdf.jsPDF;
+    await loadLib(PDFLIBS[1]);
+
+    const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const INK = [20, 24, 31], SUBINK = [43, 51, 66], MUT = [102, 112, 125], ACC = [31, 111, 235];
+    const AMB = [245, 158, 11], GRN = [15, 122, 61];
+    const UP = [214, 53, 43], DN = [31, 111, 235], LN = [227, 230, 236], BG_SOFT = [248, 249, 252], ZERO = [233, 236, 242];
+    const CAT_RGB = { Main: [59,130,246], Double: [20,184,166], Split: [168,85,247], Pair: [245,158,11], '21+3': [236,72,153], Insurance: [34,197,94], Other: [148,163,184] };
+
+    const E = v => pu(eur(v));
+    const SG = v => pu(sg(v));
+    const PC = (v, d=1) => pu(pc(v, d));
+    const FI = v => pu(fi(v));
+    const genStr = new Date().toLocaleString('en-GB');
+    const F = B.F;
+
+    const PW = 210, PH = 297, M = 13, TOP = 21, BOT = PH - 16, W = PW - 2 * M;
+    let y = TOP;
+
+    const newPage = () => {
+      doc.addPage('a4', 'portrait');
+      y = TOP;
+    };
+    const ensure = (h) => {
+      if (y + h > BOT) newPage();
+    };
+
+    const secHdr = (numLabel, title, sub) => {
+      ensure(20);
+      doc.setFillColor(...ACC);
+      doc.rect(M, y, 2, 7.5, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(...ACC);
+      doc.text(pu(numLabel).toUpperCase(), M + 4.5, y + 3);
+      doc.setFont('helvetica', 'bold').setFontSize(12.5).setTextColor(...INK);
+      doc.text(pu(title), M + 4.5, y + 7.8);
+      if (sub) {
+        doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+        doc.text(pu(sub), M + 4.5, y + 11.8);
+        doc.setDrawColor(...LN).setLineWidth(0.25).line(M, y + 14, PW - M, y + 14);
+        y += 17.5;
+      } else {
+        doc.setDrawColor(...LN).setLineWidth(0.25).line(M, y + 10.5, PW - M, y + 10.5);
+        y += 14;
+      }
+    };
+
+    const subHdr = (title, xPos = M, yPos = y) => {
+      doc.setFont('helvetica', 'bold').setFontSize(8.8).setTextColor(...SUBINK);
+      doc.text(pu(title), xPos, yPos + 3.5);
+    };
+
+    const renderSvgToPng = (svgStr, scale = 2.6) => new Promise((res, rej) => {
+      let s = svgStr.replace(/var\(--([a-z]+)\)/g, (m, k) => LIGHT[k] || '#888');
+      const vb = s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+      if (!vb) return rej(new Error('Invalid chart viewBox.'));
+      const w = +vb[1], h = +vb[2];
+      s = s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w*scale)}" height="${Math.round(h*scale)}" font-family="Helvetica,Arial,sans-serif" `);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = Math.round(w * scale);
+        c.height = Math.round(h * scale);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+        res({ url: c.toDataURL('image/png'), w, h });
+      };
+      img.onerror = () => rej(new Error('Chart rasterization failed.'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    });
+
+    const addSvg = async (svgStr, x, yPos, w, scale = 2.6) => {
+      const p = await renderSvgToPng(svgStr, scale);
+      const h = w * p.h / p.w;
+      doc.addImage(p.url, 'PNG', x, yPos, w, h);
+      return h;
+    };
+
+    /* High-res bespoke SVG builders tuned for A4 Portrait */
+    const buildGroupedBarSvg = (labels, series, fmtFn, Wv = 720, Hv = 235) => {
+      if (!labels.length) return null;
+      const L = 58, R = 14, T = 16, Bm = 32, iw = Wv - L - R, ih = Hv - T - Bm;
+      const mx = Math.max(1, ...series.flatMap(s => s.vals));
+      let s = `<svg viewBox="0 0 ${Wv} ${Hv}">`;
+      for (let i = 0; i <= 4; i++) {
+        const yy = T + ih - (ih * i / 4);
+        s += `<line x1="${L}" x2="${Wv - R}" y1="${yy}" y2="${yy}" stroke="#e3e6ec" stroke-width="1"/>`;
+        s += `<text x="${L - 7}" y="${yy + 3.5}" text-anchor="end" font-size="10.5" fill="#667085">${pu(fmtFn(mx * i / 4))}</text>`;
+      }
+      const bw = iw / labels.length;
+      const step = labels.length <= 12 ? 1 : Math.ceil(labels.length / 9);
+      labels.forEach((lbl, i) => {
+        series.forEach((sr, j) => {
+          const val = sr.vals[i] || 0;
+          const h = Math.max(0, (val / mx) * ih);
+          const w = (bw * 0.78) / series.length;
+          const x = L + i * bw + bw * 0.11 + j * w;
+          s += `<rect x="${x.toFixed(1)}" y="${(T + ih - h).toFixed(1)}" width="${Math.max(1.5, w - 0.8).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${sr.color}"/>`;
+        });
+        if (i % step === 0) {
+          s += `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${Hv - 10}" text-anchor="middle" font-size="10" fill="#667085">${pu(lbl)}</text>`;
+        }
+      });
+      return s + '</svg>';
+    };
+
+    const buildLineSvg = (labels, vals, color, zeroLine, fmtFn, areaFill, Wv = 720, Hv = 235) => {
+      if (!labels.length) return null;
+      const L = 62, R = 16, T = 16, Bm = 32, iw = Wv - L - R, ih = Hv - T - Bm;
+      let mn = zeroLine ? Math.min(0, ...vals) : Math.min(...vals);
+      let mx = zeroLine ? Math.max(0, ...vals) : Math.max(...vals);
+      if (mx === mn) { mx += 1; mn = zeroLine ? Math.min(0, mn) : mn - 1; }
+      const pad = (mx - mn) * 0.08;
+      mn -= pad; mx += pad;
+      const sp = mx - mn;
+      const X = i => L + (labels.length > 1 ? (i * iw) / (labels.length - 1) : iw / 2);
+      const Y = v => T + ih - ((v - mn) / sp) * ih;
+      let s = `<svg viewBox="0 0 ${Wv} ${Hv}">`;
+      for (let i = 0; i <= 4; i++) {
+        const val = mn + (sp * i) / 4;
+        const yy = Y(val);
+        s += `<line x1="${L}" x2="${Wv - R}" y1="${yy}" y2="${yy}" stroke="#e3e6ec" stroke-width="1"/>`;
+        s += `<text x="${L - 7}" y="${yy + 3.5}" text-anchor="end" font-size="10.5" fill="#667085">${pu(fmtFn(val))}</text>`;
+      }
+      if (zeroLine && mn <= 0 && mx >= 0) {
+        s += `<line x1="${L}" x2="${Wv - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#667085" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      }
+      const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+      if (areaFill && labels.length > 1) {
+        const base = zeroLine ? Y(0) : (T + ih);
+        s += `<polygon points="${X(0).toFixed(1)},${base.toFixed(1)} ${pts} ${X(labels.length - 1).toFixed(1)},${base.toFixed(1)}" fill="${color}" opacity="0.11"/>`;
+      }
+      if (labels.length > 1) {
+        s += `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      const step = labels.length <= 12 ? 1 : Math.ceil(labels.length / 9);
+      vals.forEach((v, i) => {
+        const ptCol = zeroLine ? (v >= 0 ? '#d6352b' : '#1f6feb') : color;
+        s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${labels.length > 45 ? 2.2 : 3.4}" fill="${ptCol}"/>`;
+        if (i % step === 0) {
+          s += `<text x="${X(i).toFixed(1)}" y="${Hv - 10}" text-anchor="middle" font-size="10" fill="#667085">${pu(labels[i])}</text>`;
+        }
+      });
+      return s + '</svg>';
+    };
+
+    const buildDonutSvg = (cats, totBet) => {
+      const Wv = 400, Hv = 250, cx = 135, cy = 125, r = 82, C = 2 * Math.PI * r;
+      const tot = totBet || 1;
+      let off = 0;
+      let s = `<svg viewBox="0 0 ${Wv} ${Hv}"><g transform="rotate(-90 ${cx} ${cy})">`;
+      cats.forEach(c => {
+        if (c.bet <= 0) return;
+        const len = (c.bet / tot) * C;
+        s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CC[c.k] || '#94a3b8'}" stroke-width="34" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;
+        off += len;
+      });
+      s += `</g><text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="11.5" fill="#667085">TOTAL VOLUME</text>`;
+      s += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="18" font-weight="700" fill="#14181f">${pu('€' + cp(totBet))}</text>`;
+      let ly = 32;
+      cats.forEach(c => {
+        const share = totBet ? (c.bet / totBet * 100).toFixed(1) + '%' : '0.0%';
+        s += `<rect x="248" y="${ly - 9}" width="11" height="11" rx="2.5" fill="${CC[c.k] || '#94a3b8'}"/>`;
+        s += `<text x="265" y="${ly}" font-size="11.5" font-weight="700" fill="#14181f">${pu(c.k)}</text>`;
+        s += `<text x="265" y="${ly + 13}" font-size="10" fill="#667085">${pu(share)}</text>`;
+        ly += 33;
+      });
+      return s + '</svg>';
+    };
+
+    const buildHorizBarSvg = (items, fmtFn, diverging = false, Wv = 680, Hv = null) => {
+      if (!items.length) return null;
+      const rowH = 26, T = 10, Bm = 12, L = 96, R = 95;
+      const H = Hv || (T + Bm + items.length * rowH);
+      const iw = Wv - L - R;
+      const mx = Math.max(0.01, ...items.map(i => Math.abs(i.v)));
+      let s = `<svg viewBox="0 0 ${Wv} ${H}">`;
+      if (diverging) {
+        const midX = L + iw / 2;
+        s += `<line x1="${midX}" x2="${midX}" y1="${T - 3}" y2="${H - Bm + 3}" stroke="#667085" stroke-width="1.2"/>`;
+        items.forEach((it, idx) => {
+          const yy = T + idx * rowH;
+          const barW = (Math.abs(it.v) / mx) * (iw / 2);
+          const bx = it.v >= 0 ? midX : midX - barW;
+          const col = it.v >= 0 ? '#d6352b' : '#1f6feb';
+          s += `<text x="${L - 8}" y="${yy + 15}" text-anchor="end" font-size="11" font-weight="700" fill="#14181f">${pu(it.k).slice(0, 14)}</text>`;
+          s += `<rect x="${L}" y="${yy + 4}" width="${iw}" height="14" rx="3" fill="#f1f3f7"/>`;
+          if (barW > 0.5) s += `<rect x="${bx.toFixed(1)}" y="${yy + 4}" width="${barW.toFixed(1)}" height="14" rx="3" fill="${col}"/>`;
+          s += `<text x="${Wv - 6}" y="${yy + 15}" text-anchor="end" font-size="10.5" font-weight="700" fill="${col}">${pu(fmtFn(it.v))}</text>`;
+        });
+      } else {
+        items.forEach((it, idx) => {
+          const yy = T + idx * rowH;
+          const barW = (Math.max(0, it.v) / mx) * iw;
+          s += `<text x="${L - 8}" y="${yy + 15}" text-anchor="end" font-size="11" font-weight="700" fill="#14181f">${pu(it.k).slice(0, 14)}</text>`;
+          s += `<rect x="${L}" y="${yy + 4}" width="${iw}" height="14" rx="3" fill="#f1f3f7"/>`;
+          if (barW > 0.5) s += `<rect x="${L}" y="${yy + 4}" width="${barW.toFixed(1)}" height="14" rx="3" fill="${it.color || '#1f6feb'}"/>`;
+          s += `<text x="${Wv - 6}" y="${yy + 15}" text-anchor="end" font-size="10.5" font-weight="700" fill="#14181f">${pu(fmtFn(it.v))}</text>`;
+        });
+      }
+      return s + '</svg>';
+    };
+
+    const buildHeatmapSvg = (M, keys, Wv = 780) => {
+      if (!keys.length) return null;
+      const ov = {};
+      let Tbet = 0;
+      for (const k of keys) {
+        for (const c of CATS) {
+          const v = (M.get(k) || {})[c] || 0;
+          ov[c] = (ov[c] || 0) + v;
+          Tbet += v;
+        }
+      }
+      const L = 105, R = 14, T = 28, Bm = 10, rowH = 24;
+      const cw = (Wv - L - R) / CATS.length;
+      const H = T + keys.length * rowH + Bm;
+      let s = `<svg viewBox="0 0 ${Wv} ${H}">`;
+      CATS.forEach((c, j) => {
+        s += `<text x="${L + j * cw + cw / 2}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#14181f">${pu(c)}</text>`;
+      });
+      keys.forEach((k, i) => {
+        const yy = T + i * rowH;
+        const o = M.get(k) || {};
+        const rowTot = CATS.reduce((a, c) => a + (o[c] || 0), 0);
+        s += `<text x="${L - 8}" y="${yy + 16}" text-anchor="end" font-size="11" font-weight="700" fill="#14181f">${pu(k).slice(0, 15)}</text>`;
+        CATS.forEach((c, j) => {
+          const v = o[c] || 0;
+          const sh = sd(v, rowTot);
+          const ratio = sd(ov[c] || 0, Tbet) ? sh / (ov[c] / Tbet) : 0;
+          const alpha = v > 0 ? Math.max(0.08, Math.min(0.88, (ratio - 0.4) / 2.2)) : 0;
+          const fill = alpha > 0 ? `rgba(31,111,235,${alpha.toFixed(2)})` : '#f4f5f8';
+          const tc = alpha > 0.48 ? '#ffffff' : '#14181f';
+          s += `<rect x="${(L + j * cw + 2).toFixed(1)}" y="${yy + 2}" width="${(cw - 4).toFixed(1)}" height="${rowH - 4}" rx="4" fill="${fill}" stroke="#e3e6ec" stroke-width="0.6"/>`;
+          s += `<text x="${(L + j * cw + cw / 2).toFixed(1)}" y="${yy + 16}" text-anchor="middle" font-size="10.5" font-weight="${v > 0 ? '700' : '400'}" fill="${tc}">${(sh * 100).toFixed(0)}%</text>`;
+        });
+      });
+      return s + '</svg>';
+    };
+
+    /* =========================================================================
+       SECTION 1 – COVER AND EXECUTIVE OVERVIEW (PORTRAIT)
+       ========================================================================= */
+    doc.setFillColor(...INK);
+    doc.rect(0, 0, PW, 45, 'F');
+    doc.setFillColor(...ACC);
+    doc.rect(0, 45, PW, 2, 'F');
+
+    doc.setFont('helvetica', 'bold').setFontSize(8.8).setTextColor(120, 175, 255);
+    doc.text('CASINO RISK MANAGEMENT  |  CONFIDENTIAL INVESTIGATION REPORT', M, 13.5);
+    doc.setFont('helvetica', 'bold').setFontSize(22).setTextColor(255, 255, 255);
+    doc.text('Common Blackjack Analysis', M, 24.5);
+    doc.setFont('helvetica', 'normal').setFontSize(9.2).setTextColor(195, 205, 220);
+    doc.text(pu(`Risk Analysis Tool  ·  Source Dataset: ${B.name || 'Uploaded File'}`), M, 32.5);
+    doc.text(pu(`Report Generated: ${genStr}  ·  Filtered Records: ${fi(A.t.n)} of ${fi(B.L.length)} (${fi(A.R.length)} rounds)`), M, 38.8);
+
+    y = 53;
+    secHdr('Section 1 · Case Parameters', 'Reporting Scope & Applied Dashboard Filters');
+
+    const uniqPlayers = [...new Set(A.L.map(l => l.pl).filter(x => x && x !== 'n/a'))];
+    const playerDisp = F.pl !== 'ALL' ? F.pl : (uniqPlayers.length === 1 ? uniqPlayers[0] : (uniqPlayers.length > 1 ? `All (${uniqPlayers.length} players)` : 'Not specified in file'));
+    const tablesDisp = F.tb !== 'ALL' ? `Table ${F.tb}` : `All (${A.tb.length} active table${A.tb.length === 1 ? '' : 's'})`;
+    const activeDlrs = A.dl.filter(d => d.k !== 'n/a');
+    const dealersDisp = F.dl !== 'ALL' ? `Dealer ${F.dl}` : (activeDlrs.length ? `All (${activeDlrs.length} active dealer${activeDlrs.length === 1 ? '' : 's'})` : 'Not specified in file');
+    const extraFilters = [];
+    if (F.gt !== 'ALL') extraFilters.push(`Game: ${F.gt}`);
+    if (F.cat !== 'ALL') extraFilters.push(`Category: ${F.cat}`);
+    if (F.pos !== 'ALL') extraFilters.push(`Position: ${F.pos}`);
+    if (F.cu !== 'ALL') extraFilters.push(`Currency: ${F.cu}`);
+    const appliedDisp = extraFilters.length ? extraFilters.join(' | ') : 'None (all categories & positions)';
+
+    const metaGrid = [
+      ['Reporting Period', `${F.d0} to ${F.d1}`],
+      ['Player ID', playerDisp],
+      ['Selected Tables', tablesDisp],
+      ['Selected Dealers', dealersDisp],
+      ['Applied Filters', appliedDisp],
+      ['Report Generation Date', genStr]
+    ];
+    const mbW = (W - 6) / 2;
+    metaGrid.forEach(([k, v], i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const bx = M + col * (mbW + 6), by = y + row * 14;
+      doc.setDrawColor(...LN).setFillColor(...BG_SOFT);
+      doc.roundedRect(bx, by, mbW, 12, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold').setFontSize(6.8).setTextColor(...MUT);
+      doc.text(pu(k).toUpperCase(), bx + 3.5, by + 4.3);
+      doc.setFont('helvetica', 'bold').setFontSize(9.2).setTextColor(...INK);
+      doc.text(doc.splitTextToSize(pu(v), mbW - 7)[0], bx + 3.5, by + 9.6);
+    });
+    y += 46;
+
+    secHdr('Executive KPIs', 'Core Financial & Operational Metrics (Filtered Selection)');
+    const t = A.t, rd = A.R.length;
+    const rtpVal = sd(t.win, t.bet) * 100;
+    const hmVal = sd(t.bet - t.win, t.bet) * 100;
+    const avgBet = sd(t.bet, t.n);
+    const avgRndBet = sd(t.bet, rd);
+
+    const kpiCards = [
+      { lab: 'Total Bet EUR', val: E(t.bet), sub: `${FI(t.n)} betting records`, col: INK },
+      { lab: 'Total Win EUR', val: E(t.win), sub: `Payout ratio ${PC(rtpVal, 2)}`, col: INK },
+      { lab: 'Total NET EUR', val: SG(t.net), sub: t.net >= 0 ? 'Player ahead (House loss)' : 'House ahead (Player loss)', col: t.net > 0.004 ? UP : (t.net < -0.004 ? DN : INK) },
+      { lab: 'RTP (Return to Player)', val: PC(rtpVal, 2), sub: 'Win EUR / Bet EUR', col: rtpVal > 100 ? UP : INK },
+      { lab: 'House Margin', val: PC(hmVal, 2), sub: '(Bet - Win) / Bet', col: hmVal < 0 ? UP : GRN },
+      { lab: 'Total Rounds', val: FI(rd), sub: `Avg ${E(avgRndBet)} / round`, col: INK },
+      { lab: 'Average Bet', val: E(avgBet), sub: 'Per individual bet record', col: INK },
+      { lab: 'Maximum Bet', val: E(t.mx), sub: 'Highest single bet line', col: INK }
+    ];
+    const kw = (W - 6) / 2;
+    kpiCards.forEach((c, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const kx = M + col * (kw + 6), ky = y + row * 19;
+      doc.setDrawColor(...LN).setFillColor(255, 255, 255);
+      doc.roundedRect(kx, ky, kw, 17, 2.2, 2.2, 'FD');
+      doc.setFillColor(...c.col);
+      doc.rect(kx, ky + 2.5, 1.5, 12, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7).setTextColor(...MUT);
+      doc.text(pu(c.lab).toUpperCase(), kx + 5, ky + 5.3);
+      doc.setFont('helvetica', 'bold').setFontSize(13.5).setTextColor(...c.col);
+      doc.text(pu(c.val), kx + 5, ky + 12);
+      doc.setFont('helvetica', 'normal').setFontSize(7.2).setTextColor(...MUT);
+      doc.text(pu(c.sub), kx + kw - 4, ky + 12, { align: 'right' });
+    });
+    y += 80;
+
+    secHdr('Financial Overview', 'Turnover, Payout Balance & Betting Mix Indicators');
+    doc.setDrawColor(...LN).setFillColor(...BG_SOFT);
+    doc.roundedRect(M, y, W, 44, 2.5, 2.5, 'FD');
+
+    const barX = M + 5, barW = W - 10;
+    let by = y + 6.5;
+    doc.setFont('helvetica', 'bold').setFontSize(7.8).setTextColor(...INK);
+    doc.text('Bet Turnover vs. Total Player Win Comparison', barX, by);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+    doc.text(pu(`Net Position: ${SG(t.net)}  |  House Hold: ${PC(hmVal, 2)}`), barX + barW, by, { align: 'right' });
+    by += 3.5;
+
+    const maxBW = Math.max(1, t.bet, t.win);
+    const betBarW = (t.bet / maxBW) * (barW - 44);
+    const winBarW = (t.win / maxBW) * (barW - 44);
+
+    doc.setFillColor(59, 130, 246);
+    doc.roundedRect(barX, by, Math.max(2, betBarW), 4.8, 1.2, 1.2, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(7.4).setTextColor(...INK);
+    doc.text(pu(`Bet: ${E(t.bet)}`), barX + Math.max(2, betBarW) + 3, by + 3.6);
+    by += 6.5;
+
+    doc.setFillColor(...(t.win > t.bet ? UP : AMB));
+    doc.roundedRect(barX, by, Math.max(2, winBarW), 4.8, 1.2, 1.2, 'F');
+    doc.text(pu(`Win: ${E(t.win)}`), barX + Math.max(2, winBarW) + 3, by + 3.6);
+    by += 9.5;
+
+    doc.setFont('helvetica', 'bold').setFontSize(7.8).setTextColor(...INK);
+    doc.text('Betting Volume Composition by Category', barX, by);
+    by += 3;
+    let sx = barX;
+    const totVol = t.bet || 1;
+    A.cats.forEach(c => {
+      const segW = (c.bet / totVol) * barW;
+      if (segW > 0.3) {
+        doc.setFillColor(...(CAT_RGB[c.k] || [148, 163, 184]));
+        doc.rect(sx, by, segW, 5.2, 'F');
+        sx += segW;
+      }
+    });
+    by += 9;
+    let lx = barX;
+    A.cats.forEach(c => {
+      const share = t.bet ? (c.bet / t.bet * 100).toFixed(1) + '%' : '0.0%';
+      const lbl = `${c.k} ${share}`;
+      doc.setFillColor(...(CAT_RGB[c.k] || [148, 163, 184]));
+      doc.circle(lx + 1.5, by - 1.2, 1.3, 'F');
+      doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(...SUBINK);
+      doc.text(pu(lbl), lx + 3.8, by);
+      lx += doc.getTextWidth(pu(lbl)) + 7.5;
+    });
+    y += 48;
+
+    const inv = B.inv;
+    doc.setFont('helvetica', 'normal').setFontSize(7.2).setTextColor(...MUT);
+    const invLine = `Data Integrity Check: ${fi(inv.rows)} source rows read · ${fi(inv.ok)} valid records imported · ${fi(inv.sum)} summary rows excluded · ${fi(inv.bad)} malformed skipped · ${fi(inv.dup)} duplicates removed.` + (inv.calcWin ? ' Win EUR derived from Bet + NET.' : '') + (inv.calcNet ? ' NET EUR derived from Win - Bet.' : '');
+    doc.text(doc.splitTextToSize(pu(invLine), W), M, y + 2);
+
+    /* =========================================================================
+       SECTION 2 – BETTING ACTIVITY OVERVIEW (PORTRAIT)
+       ========================================================================= */
+    await prog(20, 'Building Investigation PDF…', 'Section 2: Betting Activity Overview');
+    newPage();
+    secHdr('Section 2', 'Betting Activity Overview', 'Time-Series Progression, Daily Volume & Round Activity');
+
+    const dayLabels = A.days.map(d => d.k.slice(5));
+    const hw = (W - 6) / 2;
+
+    subHdr('1. Total Bet vs Total Win Over Time (Daily EUR)', M, y);
+    subHdr('2. Daily Betting Volume (EUR)', M + hw + 6, y);
+    y += 4.5;
+    const s2_1 = buildGroupedBarSvg(dayLabels, [{ vals: A.days.map(d => d.bet), color: '#3b82f6' }, { vals: A.days.map(d => d.win), color: '#f59e0b' }], v => '€' + cp(v), 660, 250);
+    const s2_2 = buildGroupedBarSvg(dayLabels, [{ vals: A.days.map(d => d.bet), color: '#1f6feb' }], v => '€' + cp(v), 660, 250);
+    let hRow1 = 0;
+    if (s2_1) hRow1 = Math.max(hRow1, await addSvg(s2_1, M, y, hw, 2.4));
+    if (s2_2) hRow1 = Math.max(hRow1, await addSvg(s2_2, M + hw + 6, y, hw, 2.4));
+    y += hRow1 + 6;
+
+    subHdr('3. Daily NET Progression (Cumulative Player NET EUR)', M, y);
+    subHdr('4. Average Bet Progression (Daily Avg Bet EUR)', M + hw + 6, y);
+    y += 4.5;
+    const s2_3 = buildLineSvg(dayLabels, A.days.map(d => d.cum), '#1f6feb', true, v => '€' + cp(v), true, 660, 250);
+    const s2_4 = buildLineSvg(dayLabels, A.days.map(d => d.avg), '#a855f7', false, v => '€' + cp(v), true, 660, 250);
+    let hRow2 = 0;
+    if (s2_3) hRow2 = Math.max(hRow2, await addSvg(s2_3, M, y, hw, 2.4));
+    if (s2_4) hRow2 = Math.max(hRow2, await addSvg(s2_4, M + hw + 6, y, hw, 2.4));
+    y += hRow2 + 7;
+
+    /* Chart 5: Betting Activity by Round (Chronological Wager & Cumulative NET) */
+    const chronoRounds = A.R.slice().sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : String(a.rid).localeCompare(String(b.rid), undefined, { numeric: true })));
+    let runCum = 0;
+    chronoRounds.forEach((r, idx) => { runCum += r.net; r._cum = runCum; r.idx = `R${idx + 1}`; });
+    const maxPts = 110;
+    let rSample = chronoRounds;
+    let sampleNote = `Showing all ${fi(chronoRounds.length)} rounds in chronological order.`;
+    if (chronoRounds.length > maxPts) {
+      const step = Math.ceil(chronoRounds.length / maxPts);
+      rSample = [];
+      for (let i = 0; i < chronoRounds.length; i += step) {
+        const chunk = chronoRounds.slice(i, i + step);
+        rSample.push({
+          idx: `R${i + 1}`,
+          bet: chunk.reduce((s, r) => s + r.bet, 0) / chunk.length,
+          _cum: chunk[chunk.length - 1]._cum
+        });
+      }
+      sampleNote = `Aggregated across ${fi(chronoRounds.length)} chronological rounds (${step}-round bins) for visual clarity.`;
+    }
+
+    subHdr('5A. Total Bet per Round (Chronological)', M, y);
+    subHdr('5B. Cumulative Round NET Progression (EUR)', M + hw + 6, y);
+    y += 4.5;
+    const s2_5a = buildGroupedBarSvg(rSample.map(r => r.idx), [{ vals: rSample.map(r => r.bet), color: '#14b8a6' }], v => '€' + cp(v), 660, 250);
+    const s2_5b = buildLineSvg(rSample.map(r => r.idx), rSample.map(r => r._cum), '#d6352b', true, v => '€' + cp(v), true, 660, 250);
+    let hRow3 = 0;
+    if (s2_5a) hRow3 = Math.max(hRow3, await addSvg(s2_5a, M, y, hw, 2.4));
+    if (s2_5b) hRow3 = Math.max(hRow3, await addSvg(s2_5b, M + hw + 6, y, hw, 2.4));
+    y += hRow3 + 4;
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+    doc.text(pu(sampleNote), M, y + 3);
+    y += 8;
+
+    ensure(54);
+    subHdr('5C. Daily Round Count & Session Intensity', M, y);
+    y += 4.5;
+    const s2_5c = buildGroupedBarSvg(dayLabels, [{ vals: A.days.map(d => d.rounds), color: '#3b82f6' }], v => fi(Math.round(v)), 1340, 220);
+    if (s2_5c) {
+      const h5c = await addSvg(s2_5c, M, y, W, 2.2);
+      y += h5c + 4;
+    }
+
+    /* =========================================================================
+       SECTION 3 – BET CATEGORY ANALYSIS (PORTRAIT)
+       ========================================================================= */
+    await prog(38, 'Building Investigation PDF…', 'Section 3: Bet Category Analysis');
+    newPage();
+    secHdr('Section 3', 'Bet Category Analysis', 'Main, Double, Split, Pair, 21+3 & Insurance Breakdown');
+
+    subHdr('Betting-Volume Composition & Share', M, y);
+    y += 4.5;
+    const s3_donut = buildDonutSvg(A.cats, t.bet);
+    if (s3_donut) {
+      const hd = await addSvg(s3_donut, M + (W - 115) / 2, y, 115, 2.6);
+      y += hd + 5;
+    }
+
+    subHdr('Total Amount by Category (EUR)', M, y);
+    subHdr('Bet Frequency (Records Count)', M + hw + 6, y);
+    y += 4.5;
+    const s3_amt = buildGroupedBarSvg(A.cats.map(c => c.k), [{ vals: A.cats.map(c => c.bet), color: '#1f6feb' }], v => '€' + cp(v), 660, 240);
+    const s3_freq = buildGroupedBarSvg(A.cats.map(c => c.k), [{ vals: A.cats.map(c => c.n), color: '#14b8a6' }], v => fi(Math.round(v)), 660, 240);
+    let hCatRow = 0;
+    if (s3_amt) hCatRow = Math.max(hCatRow, await addSvg(s3_amt, M, y, hw, 2.4));
+    if (s3_freq) hCatRow = Math.max(hCatRow, await addSvg(s3_freq, M + hw + 6, y, hw, 2.4));
+    y += hCatRow + 6;
+
+    ensure(58);
+    subHdr('Detailed Category Numerical Summary Table', M, y);
+    y += 4.5;
+    const catBody = A.cats.map(c => [
+      c.k,
+      FI(c.n),
+      FI(c.rounds),
+      PC(sd(c.rounds, rd) * 100, 1),
+      E(c.bet),
+      PC(sd(c.bet, t.bet) * 100, 1),
+      E(sd(c.bet, c.n)),
+      E(c.mx),
+      E(c.win),
+      SG(c.net),
+      PC(sd(c.win, c.bet) * 100, 1)
+    ]);
+    const catFoot = [[
+      'TOTAL',
+      FI(t.n),
+      FI(rd),
+      '100%',
+      E(t.bet),
+      '100%',
+      E(avgBet),
+      E(t.mx),
+      E(t.win),
+      SG(t.net),
+      PC(rtpVal, 1)
+    ]];
+    doc.autoTable({
+      head: [['Category', 'Recs', 'Rounds', 'Freq.', 'Total Bet', '% Vol', 'Avg Bet', 'Max Bet', 'Total Win', 'NET EUR', 'RTP']],
+      body: catBody,
+      foot: catFoot,
+      startY: y,
+      margin: { left: M, right: M, top: TOP, bottom: 16 },
+      theme: 'grid',
+      styles: { font: 'helvetica', fontSize: 6.7, cellPadding: 1.3, lineColor: LN, lineWidth: 0.15, textColor: INK },
+      headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold', fontSize: 6.8 },
+      footStyles: { fillColor: ZERO, textColor: INK, fontStyle: 'bold', fontSize: 6.8 },
+      alternateRowStyles: { fillColor: BG_SOFT },
+      columnStyles: { 0: { fontStyle: 'bold' } },
+      didParseCell: d => {
+        d.cell.styles.halign = d.column.index ? 'right' : 'left';
+        if (d.section !== 'head' && d.column.index === 9) {
+          const tx = (d.cell.text || []).join('');
+          if (tx.startsWith('+')) d.cell.styles.textColor = UP;
+          else if (tx.startsWith('-')) d.cell.styles.textColor = DN;
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 6;
+
+    /* =========================================================================
+       SECTION 4 – TABLE COMPARISON (PORTRAIT)
+       ========================================================================= */
+    await prog(56, 'Building Investigation PDF…', 'Section 4: Table Comparison');
+    newPage();
+    secHdr('Section 4', 'Table Comparison', 'Volume, Win, NET, RTP, Average Bet & Category Distribution by Table');
+
+    const tblSorted = A.tb.slice().sort((a, b) => b.bet - a.bet);
+    const tblTop = tblSorted.slice(0, 12);
+    const tblLabels = tblTop.map(o => o.k);
+
+    subHdr('Total Bet vs Total Win by Table (EUR)', M, y);
+    subHdr('Player NET Result by Table (EUR)', M + hw + 6, y);
+    y += 4.5;
+    const s4_bw = buildGroupedBarSvg(tblLabels, [{ vals: tblTop.map(o => o.bet), color: '#3b82f6' }, { vals: tblTop.map(o => o.win), color: '#f59e0b' }], v => '€' + cp(v), 660, 240);
+    const s4_net = buildHorizBarSvg(tblTop.slice(0, 8).map(o => ({ k: o.k, v: o.net })), v => SG(v), true, 660);
+    let hT1 = 0;
+    if (s4_bw) hT1 = Math.max(hT1, await addSvg(s4_bw, M, y, hw, 2.3));
+    if (s4_net) hT1 = Math.max(hT1, await addSvg(s4_net, M + hw + 6, y, hw, 2.3));
+    y += hT1 + 6;
+
+    subHdr('RTP (%) by Table', M, y);
+    subHdr('Category Distribution by Table (% Mix)', M + hw + 6, y);
+    y += 4.5;
+    const s4_rtp = buildGroupedBarSvg(tblLabels, [{ vals: tblTop.map(o => o.rtp), color: '#14b8a6' }], v => v.toFixed(0) + '%', 660, 230);
+    const s4_hm = buildHeatmapSvg(A.mt, tblTop.slice(0, 8).map(o => o.k), 680);
+    let hT2 = 0;
+    if (s4_rtp) hT2 = Math.max(hT2, await addSvg(s4_rtp, M, y, hw, 2.3));
+    if (s4_hm) hT2 = Math.max(hT2, await addSvg(s4_hm, M + hw + 6, y, hw, 2.3));
+    y += hT2 + 6;
+
+    ensure(34);
+    subHdr('Detailed Table Performance Summary', M, y);
+    y += 4.5;
+    doc.autoTable({
+      head: [['Table', 'Rounds', 'Recs', 'Dlrs', 'Total Bet', 'Total Win', 'NET EUR', 'RTP', 'Margin', 'Avg Bet', 'Max Bet']],
+      body: tblSorted.map(o => [
+        o.k,
+        FI(o.rounds),
+        FI(o.n),
+        FI(o.dn),
+        E(o.bet),
+        E(o.win),
+        SG(o.net),
+        PC(o.rtp, 1),
+        PC(o.hm, 1),
+        E(o.avg),
+        E(o.mx)
+      ]),
+      startY: y,
+      margin: { left: M, right: M, top: TOP, bottom: 16 },
+      theme: 'grid',
+      styles: { font: 'helvetica', fontSize: 6.7, cellPadding: 1.3, lineColor: LN, lineWidth: 0.15, textColor: INK },
+      headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold', fontSize: 6.8 },
+      alternateRowStyles: { fillColor: BG_SOFT },
+      columnStyles: { 0: { fontStyle: 'bold' } },
+      didParseCell: d => {
+        d.cell.styles.halign = d.column.index ? 'right' : 'left';
+        if (d.section !== 'head' && d.column.index === 6) {
+          const tx = (d.cell.text || []).join('');
+          if (tx.startsWith('+')) d.cell.styles.textColor = UP;
+          else if (tx.startsWith('-')) d.cell.styles.textColor = DN;
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 6;
+
+    /* =========================================================================
+       SECTION 5 – DEALER ANALYSIS (PORTRAIT)
+       ========================================================================= */
+    await prog(72, 'Building Investigation PDF…', 'Section 5: Dealer Analysis');
+    newPage();
+    secHdr('Section 5', 'Dealer Analysis', 'Statistical Investigation Signals Only — Not Definitive Evidence of Suspicious Activity');
+
+    doc.setDrawColor(245, 158, 11).setFillColor(255, 251, 235);
+    doc.roundedRect(M, y, W, 14, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(146, 64, 14);
+    doc.text('METHODOLOGY & GOVERNANCE NOTICE:', M + 3.5, y + 4.5);
+    doc.setFont('helvetica', 'normal').setFontSize(7.2).setTextColor(120, 53, 15);
+    const govLines = doc.splitTextToSize('Statistical indicators (RTP, NET variance, and deviation sigma) reflect observed sample dispersion and serve strictly as investigation signals for review, not proof of collusion or irregular conduct.', W - 7);
+    doc.text(govLines, M + 3.5, y + 8.8);
+    y += 17.5;
+
+    const dlrByBet = A.dl.slice().sort((a, b) => b.bet - a.bet);
+    const dlrByNet = A.dl.slice().sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+
+    subHdr('Total Betting Volume by Dealer (Top 10, EUR)', M, y);
+    subHdr('Player NET Result by Dealer (Top 10 by Size)', M + hw + 6, y);
+    y += 4.5;
+    const s5_vol = buildHorizBarSvg(dlrByBet.slice(0, 10).map(o => ({ k: o.k, v: o.bet, color: '#1f6feb' })), v => E(v), false, 660);
+    const s5_net = buildHorizBarSvg(dlrByNet.slice(0, 10).map(o => ({ k: o.k, v: o.net })), v => SG(v), true, 660);
+    let hD1 = 0;
+    if (s5_vol) hD1 = Math.max(hD1, await addSvg(s5_vol, M, y, hw, 2.3));
+    if (s5_net) hD1 = Math.max(hD1, await addSvg(s5_net, M + hw + 6, y, hw, 2.3));
+    y += hD1 + 6;
+
+    ensure(62);
+    subHdr('RTP (%) & Average Bet (EUR) by Top Dealers', M, y);
+    subHdr('Category Distribution by Dealer (% Mix, Top 8)', M + hw + 6, y);
+    y += 4.5;
+    const dlrTop8 = dlrByBet.slice(0, 8);
+    const s5_rtp = buildGroupedBarSvg(dlrTop8.map(o => o.k), [{ vals: dlrTop8.map(o => o.rtp), color: '#14b8a6' }, { vals: dlrTop8.map(o => o.avg), color: '#a855f7' }], v => v.toFixed(0), 660, 230);
+    const s5_hm = buildHeatmapSvg(A.md, dlrTop8.map(o => o.k), 680);
+    let hD2 = 0;
+    if (s5_rtp) hD2 = Math.max(hD2, await addSvg(s5_rtp, M, y, hw, 2.3));
+    if (s5_hm) hD2 = Math.max(hD2, await addSvg(s5_hm, M + hw + 6, y, hw, 2.3));
+    y += hD2 + 6;
+
+    ensure(36);
+    subHdr('Structured Dealer Ranking & Activity Comparison Table', M, y);
+    y += 4.5;
+    doc.autoTable({
+      head: [['#', 'Dealer', 'Rnds', 'Total Bet', 'Total Win', 'NET EUR', 'RTP', 'Margin', 'Avg Bet', 'Main', 'Double', 'Split', 'Side', 'Dev. (σ)']],
+      body: dlrByBet.map((o, idx) => [
+        idx + 1,
+        o.k,
+        FI(o.rounds),
+        E(o.bet),
+        E(o.win),
+        SG(o.net),
+        PC(o.rtp, 1),
+        PC(o.hm, 1),
+        E(o.avg),
+        E(o.Main),
+        E(o.Double),
+        E(o.Split),
+        E(o.side),
+        (o.z >= 0 ? '+' : '') + o.z.toFixed(2)
+      ]),
+      startY: y,
+      margin: { left: M, right: M, top: TOP, bottom: 16 },
+      theme: 'grid',
+      styles: { font: 'helvetica', fontSize: 6.1, cellPadding: 1.0, lineColor: LN, lineWidth: 0.15, textColor: INK },
+      headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold', fontSize: 6.2 },
+      alternateRowStyles: { fillColor: BG_SOFT },
+      columnStyles: { 0: { halign: 'center' }, 1: { fontStyle: 'bold' } },
+      didParseCell: d => {
+        if (d.column.index > 1) d.cell.styles.halign = 'right';
+        if (d.section !== 'head') {
+          const tx = (d.cell.text || []).join('');
+          if (d.column.index === 5) {
+            if (tx.startsWith('+')) d.cell.styles.textColor = UP;
+            else if (tx.startsWith('-')) d.cell.styles.textColor = DN;
+          }
+          if (d.column.index === 13 && Math.abs(parseFloat(tx)) >= 3) {
+            d.cell.styles.textColor = [185, 122, 0];
+            d.cell.styles.fontStyle = 'bold';
+          }
+        }
+      }
+    });
+    y = doc.lastAutoTable.finalY + 6;
+
+    /* =========================================================================
+       SECTION 6 – ADVANCED BETTING PATTERNS (PORTRAIT)
+       ========================================================================= */
+    await prog(85, 'Building Investigation PDF…', 'Section 6: Advanced Betting Patterns');
+    newPage();
+    secHdr('Section 6', 'Advanced Betting Patterns', 'Empirical Wager Structure, Volatility & Concentration Signals (No Card-Level Inference)');
+
+    const dblMap = new Map(agg(A.L.filter(l => l.cat === 'Double'), l => l.day).map(o => [o.k, o.bet]));
+    const splMap = new Map(agg(A.L.filter(l => l.cat === 'Split'), l => l.day).map(o => [o.k, o.bet]));
+    const sideMap = new Map(agg(A.L.filter(l => l.cat === 'Pair' || l.cat === '21+3' || l.cat === 'Insurance'), l => l.day).map(o => [o.k, o.bet]));
+    const mainMap = new Map(agg(A.L.filter(l => l.cat === 'Main'), l => l.day).map(o => [o.k, o.bet]));
+
+    subHdr('Main vs. Double & Split Volume by Day (EUR)', M, y);
+    subHdr('Side-Bet Participation by Day (Pair, 21+3, Insur.)', M + hw + 6, y);
+    y += 4.5;
+    const s6_mds = buildGroupedBarSvg(dayLabels, [
+      { vals: A.days.map(d => mainMap.get(d.k) || 0), color: '#3b82f6' },
+      { vals: A.days.map(d => dblMap.get(d.k) || 0), color: '#14b8a6' },
+      { vals: A.days.map(d => splMap.get(d.k) || 0), color: '#a855f7' }
+    ], v => '€' + cp(v), 660, 240);
+    const s6_side = buildGroupedBarSvg(dayLabels, [
+      { vals: A.days.map(d => sideMap.get(d.k) || 0), color: '#f59e0b' }
+    ], v => '€' + cp(v), 660, 240);
+    let hP1 = 0;
+    if (s6_mds) hP1 = Math.max(hP1, await addSvg(s6_mds, M, y, hw, 2.3));
+    if (s6_side) hP1 = Math.max(hP1, await addSvg(s6_side, M + hw + 6, y, hw, 2.3));
+    y += hP1 + 6;
+
+    const rBets = A.R.map(r => r.bet);
+    const rMin = rBets.length ? Math.min(...rBets) : 0;
+    const rMax = rBets.length ? Math.max(...rBets) : 0;
+    const nBins = 7, bStep = (rMax - rMin) / nBins || 1;
+    const bins = Array.from({ length: nBins }, (_, i) => ({ k: `€${cp(rMin + i * bStep)}+`, v: 0 }));
+    rBets.forEach(v => { bins[Math.min(nBins - 1, Math.floor((v - rMin) / bStep))].v++; });
+
+    const topTblShare = tblSorted.slice(0, 4).map(o => ({ k: 'Tbl ' + o.k, v: sd(o.bet, t.bet) * 100, color: '#1f6feb' }));
+    const topDlrShare = dlrByBet.slice(0, 4).map(o => ({ k: 'Dlr ' + o.k, v: sd(o.bet, t.bet) * 100, color: '#14b8a6' }));
+
+    subHdr('Round Wager Size Distribution (Betting Amounts)', M, y);
+    subHdr('Volume Concentration: Top Tables & Dealers (%)', M + hw + 6, y);
+    y += 4.5;
+    const s6_hist = buildGroupedBarSvg(bins.map(b => b.k), [{ vals: bins.map(b => b.v), color: '#6366f1' }], v => fi(Math.round(v)), 660, 230);
+    const s6_conc = buildHorizBarSvg(topTblShare.concat(topDlrShare), v => v.toFixed(1) + '%', false, 660);
+    let hP2 = 0;
+    if (s6_hist) hP2 = Math.max(hP2, await addSvg(s6_hist, M, y, hw, 2.3));
+    if (s6_conc) hP2 = Math.max(hP2, await addSvg(s6_conc, M + hw + 6, y, hw, 2.3));
+    y += hP2 + 6;
+
+    const dblRounds = A.R.filter(r => r.Double > 0);
+    const splRounds = A.R.filter(r => r.Split > 0);
+    const sideRounds = A.R.filter(r => (r.Pair + r['21+3'] + r.Insurance) > 0);
+    const insRounds = A.R.filter(r => r.Insurance > 0);
+    const dblMainSum = dblRounds.reduce((s, r) => s + r.Main, 0);
+    const dblSum = dblRounds.reduce((s, r) => s + r.Double, 0);
+    const splMainSum = splRounds.reduce((s, r) => s + r.Main, 0);
+    const splSum = splRounds.reduce((s, r) => s + r.Split, 0);
+
+    let bigJumpCnt = 0;
+    for (let i = 1; i < chronoRounds.length; i++) {
+      const prev = chronoRounds[i - 1].bet, curr = chronoRounds[i].bet;
+      if (prev > 0 && curr >= prev * 3) bigJumpCnt++;
+    }
+
+    ensure(30);
+    doc.setDrawColor(...LN).setFillColor(...BG_SOFT);
+    doc.roundedRect(M, y, W, 26, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold').setFontSize(7.6).setTextColor(...INK);
+    doc.text('EMPIRICAL BETTING PATTERN SUMMARY (CALCULATED FROM UPLOADED WAGER RECORDS):', M + 4, y + 5.5);
+    doc.setFont('helvetica', 'normal').setFontSize(7.3).setTextColor(...SUBINK);
+    const pLines = doc.splitTextToSize(pu(
+      `• Double & Split Activity: Double placed in ${fi(dblRounds.length)} rounds (${PC(sd(dblRounds.length, rd) * 100, 1)}, ${dblMainSum ? (dblSum / dblMainSum).toFixed(2) + 'x' : 'n/a'} of Main); Split placed in ${fi(splRounds.length)} rounds (${PC(sd(splRounds.length, rd) * 100, 1)}, ${splMainSum ? (splSum / splMainSum).toFixed(2) + 'x' : 'n/a'} of Main).\n` +
+      `• Side-Bet Participation: ${fi(sideRounds.length)} rounds (${PC(sd(sideRounds.length, rd) * 100, 1)}) included Pair, 21+3, or Insurance; Insurance taken in ${fi(insRounds.length)} rounds.\n` +
+      `• Wager Fluctuations: Round bets ranged from ${E(rMin)} to ${E(rMax)} (${rMin > 0 ? (rMax / rMin).toFixed(1) + 'x spread' : 'n/a'}), with ${fi(bigJumpCnt)} step jump(s) >= 3x prior round.`
+    ), W - 8);
+    doc.text(pLines, M + 4, y + 10.5);
+    y += 30;
+
+    /* =========================================================================
+       FINAL SECTION – RISK MANAGEMENT CONCLUSION & INVESTIGATION NOTES (PORTRAIT)
+       ========================================================================= */
+    await prog(94, 'Building Investigation PDF…', 'Final Section: Risk Management Conclusion');
+    newPage();
+    secHdr('Final Section', 'RISK MANAGEMENT CONCLUSION & INVESTIGATION NOTES', 'For Manual Completion & Physical Sign-Off');
+
+    const drawWritingBox = (numTitle, subtitle, boxHeight) => {
+      ensure(boxHeight + 10);
+      doc.setFont('helvetica', 'bold').setFontSize(9.8).setTextColor(...INK);
+      doc.text(pu(numTitle), M, y + 4);
+      if (subtitle) {
+        doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+        doc.text(pu(subtitle), M, y + 8.3);
+        y += 10.2;
+      } else {
+        y += 6;
+      }
+      doc.setDrawColor(195, 203, 214).setFillColor(255, 255, 255).setLineWidth(0.3);
+      doc.roundedRect(M, y, W, boxHeight, 2, 2, 'FD');
+      doc.setDrawColor(232, 236, 242).setLineWidth(0.2);
+      const lineSpacing = 8.2;
+      for (let ly = y + lineSpacing; ly < y + boxHeight - 3; ly += lineSpacing) {
+        doc.line(M + 4, ly, PW - M - 4, ly);
+      }
+      y += boxHeight + 6;
+    };
+
+    drawWritingBox(
+      '1. Investigation Summary',
+      'Document overall investigation scope, player activity overview, and key context:',
+      68
+    );
+    drawWritingBox(
+      '2. Key Findings',
+      'Record primary analytical observations, anomalies, table/dealer patterns, or statistical signals:',
+      68
+    );
+    drawWritingBox(
+      '3. Risk Assessment',
+      'Evaluate potential advantage play indicators, unusual betting behavior, collusion risk, or operational exposure:',
+      68
+    );
+
+    newPage();
+    secHdr('Final Section (Cont.)', 'RISK MANAGEMENT CONCLUSION & INVESTIGATION NOTES', 'Final Disposition & Investigator Sign-Off');
+
+    doc.setFont('helvetica', 'bold').setFontSize(9.8).setTextColor(...INK);
+    doc.text('4. Final Assessment & Recommended Actions', M, y + 4);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+    doc.text('Select disposition manually and document specific operational actions required:', M, y + 8.3);
+    y += 10.8;
+
+    const actionOptions = [
+      'Regular monitoring',
+      'Under observation',
+      'Further investigation',
+      'Escalation',
+      'No suspicious activity identified'
+    ];
+    doc.setDrawColor(195, 203, 214).setFillColor(...BG_SOFT).setLineWidth(0.3);
+    doc.roundedRect(M, y, W, 22, 2, 2, 'FD');
+    actionOptions.forEach((opt, idx) => {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const ox = M + 5 + col * ((W - 10) / 3);
+      const oy = y + 6.5 + row * 8.5;
+      doc.setDrawColor(120, 130, 145).setFillColor(255, 255, 255).setLineWidth(0.35);
+      doc.rect(ox, oy - 3.3, 3.8, 3.8, 'FD');
+      doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...INK);
+      doc.text(opt, ox + 5.6, oy - 0.3);
+    });
+    y += 25;
+
+    doc.setDrawColor(195, 203, 214).setFillColor(255, 255, 255).setLineWidth(0.3);
+    doc.roundedRect(M, y, W, 56, 2, 2, 'FD');
+    doc.setDrawColor(232, 236, 242).setLineWidth(0.2);
+    for (let ly = y + 8.2; ly < y + 53; ly += 8.2) {
+      doc.line(M + 4, ly, PW - M - 4, ly);
+    }
+    y += 63;
+
+    drawWritingBox(
+      '5. Additional Comments',
+      'Space for supplementary case notes, cross-references, or follow-up review remarks:',
+      74
+    );
+
+    doc.setFont('helvetica', 'bold').setFontSize(9.8).setTextColor(...INK);
+    doc.text('6. Investigator / Reviewer', M, y + 4);
+    y += 7;
+    doc.setDrawColor(195, 203, 214).setFillColor(...BG_SOFT).setLineWidth(0.3);
+    doc.roundedRect(M, y, W, 44, 2, 2, 'FD');
+
+    const signFields = [
+      'Prepared by:',
+      'Reviewed by:',
+      'Date:',
+      'Case / Ticket Reference:'
+    ];
+    const sfW = (W - 14) / 2;
+    signFields.forEach((lbl, idx) => {
+      const col = idx % 2, row = Math.floor(idx / 2);
+      const sx0 = M + 5 + col * (sfW + 4);
+      const sy0 = y + 10 + row * 19;
+      doc.setFont('helvetica', 'bold').setFontSize(8.5).setTextColor(...SUBINK);
+      doc.text(lbl, sx0, sy0);
+      doc.setDrawColor(150, 160, 175).setLineWidth(0.3);
+      doc.line(sx0, sy0 + 8.5, sx0 + sfW - 2, sy0 + 8.5);
+    });
+
+    /* =========================================================================
+       GLOBAL HEADERS & FOOTERS ACROSS ALL PAGES (PORTRAIT)
+       ========================================================================= */
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      if (i > 1) {
+        doc.setFillColor(...INK);
+        doc.rect(0, 0, PW, 12.5, 'F');
+        doc.setFillColor(...ACC);
+        doc.rect(0, 12.5, PW, 0.9, 'F');
+        doc.setTextColor(255, 255, 255).setFont('helvetica', 'bold').setFontSize(8.2);
+        doc.text('CASINO RISK MANAGEMENT  |  BLACKJACK INVESTIGATION REPORT', M, 8.2);
+        doc.setFont('helvetica', 'normal').setFontSize(6.8).setTextColor(195, 205, 220);
+        const hdrRight = `Period: ${F.d0} to ${F.d1} | Player: ${F.pl === 'ALL' ? 'All' : F.pl}`;
+        doc.text(pu(hdrRight), PW - M, 8.2, { align: 'right' });
+      }
+
+      doc.setDrawColor(...LN).setLineWidth(0.25).line(M, PH - 11.5, PW - M, PH - 11.5);
+      doc.setFont('helvetica', 'normal').setFontSize(7.2).setTextColor(...MUT);
+      doc.text(pu(`Confidential — Internal Casino Risk Management Documentation  |  Generated ${genStr}`), M, PH - 6.8);
+      doc.setFont('helvetica', 'bold').setFontSize(7.2).setTextColor(...SUBINK);
+      doc.text(`Page ${i} of ${totalPages}`, PW - M, PH - 6.8, { align: 'right' });
+    }
+
+    await prog(99, 'Saving Investigation PDF…', '');
+    await saveFile('Common_Blackjack_Risk_Investigation_' + today() + '.pdf', doc.output('blob'));
+    await prog(100, 'Done');
+  } catch (e) {
+    $('bjMsg').textContent = 'Export failed: ' + ((e && e.message) || e);
+    console.error(e);
+  } finally {
+    $('ld').classList.remove('on');
+  }
+}
+/* ---- events ---- */
+$('bjImp').onclick=()=>$('bjFi').click();$('bjFi').onchange=e=>{if(e.target.files[0])imp(e.target.files[0]);e.target.value=''};$('bjRst').onclick=reset;
+const root=$('bjRoot');
+root.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a==='cat'){B.cat=v;render()}else if(a==='pg'){B.pg=Math.max(0,B.pg+ +v);render()}else if(a==='sort'){B.sd=B.sk===v?-B.sd:(v==='ts'||v==='pl'||v==='rid'||v==='tb'||v==='dl'?1:-1);B.sk=v;B.pg=0;render()}
+ else if(a==='open'){B.open.has(v)?B.open.delete(v):B.open.add(v);render()}else if(a==='clr'){buildFlt();B.pg=0;render()}else if(a==='pdf')expPdf()});
+root.addEventListener('change',e=>{const id=e.target.id||'';if(id==='bjCsv'){expCsv(e.target.value);e.target.value='';return}if(id==='bjDK'){B.dk=e.target.value;render();return}
+ if(id.startsWith('bjf_')){B.F[id.slice(4)]=e.target.value||(id.endsWith('d0')?B.days[0]:id.endsWith('d1')?B.days[1]:'ALL');B.pg=0;render()}});
+root.addEventListener('input',e=>{if(e.target.id==='bjQ'){B.q=e.target.value;B.pg=0;const p=e.target.selectionStart;render();const q=$('bjQ');q.focus();q.setSelectionRange(p,p)}});
+window.BJ={B,parse,compute,render,buildFlt,imp,expCsv};
+})();
+</script>
+</body></html>

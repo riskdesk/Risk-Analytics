@@ -1,0 +1,107 @@
+/* === Global Typography, Base Styles & Scrollbars === */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0;
+  letter-spacing: -.02em;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+  letter-spacing: -.01em;
+}
+
+.sub {
+  color: var(--mute);
+  margin: 4px 0 16px;
+}
+
+.mut {
+  color: var(--mute);
+}
+
+.up {
+  color: var(--up);
+}
+
+.dn {
+  color: var(--dn);
+}
+
+.ok {
+  color: var(--grn);
+  font-weight: 700;
+}
+
+.warn {
+  color: #c47a00;
+  font-weight: 700;
+}
+
+/* Thin, light, subtle scrollbars across all scrollable sections */
+.scroll,
+.hm,
+.filters {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(102,112,133,.28) transparent;
+}
+
+.scroll::-webkit-scrollbar,
+.hm::-webkit-scrollbar,
+.filters::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll::-webkit-scrollbar-track,
+.hm::-webkit-scrollbar-track,
+.filters::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll::-webkit-scrollbar-thumb,
+.hm::-webkit-scrollbar-thumb,
+.filters::-webkit-scrollbar-thumb {
+  background: rgba(102,112,133,.26);
+  border-radius: 999px;
+}
+
+.scroll::-webkit-scrollbar-thumb:hover,
+.hm::-webkit-scrollbar-thumb:hover,
+.filters::-webkit-scrollbar-thumb:hover {
+  background: rgba(102,112,133,.45);
+}
+
+.scroll::-webkit-scrollbar-corner,
+.hm::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .scroll,
+  :root:not([data-theme="light"]) .hm,
+  :root:not([data-theme="light"]) .filters {
+    scrollbar-color: rgba(141,151,170,.25) transparent;
+  }
+}
+
+:root[data-theme="dark"] .scroll,
+:root[data-theme="dark"] .hm,
+:root[data-theme="dark"] .filters {
+  scrollbar-color: rgba(141,151,170,.25) transparent;
+}

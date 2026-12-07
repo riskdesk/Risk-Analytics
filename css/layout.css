@@ -1,0 +1,63 @@
+/* === Application Shell & Grid Layouts === */
+.rat-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.rat-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 14px 20px 44px;
+}
+
+.rat-main .wrap {
+  max-width: 1420px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.g3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 940px) {
+  .g2 {
+    grid-template-columns: 1fr;
+  }
+  .g3 {
+    grid-template-columns: 1fr;
+  }
+}

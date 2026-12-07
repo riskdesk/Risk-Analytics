@@ -1,0 +1,395 @@
+/* === Shared UI Components === */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--sh);
+  padding: 18px;
+  min-width: 0;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+label.sel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mute);
+  font-weight: 600;
+}
+
+select,
+input[type=date] {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-weight: 600;
+  color-scheme: light dark;
+}
+
+.chips,
+.seg2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip small {
+  color: var(--mute);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.chip.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+.chip.on small {
+  color: #e6efff;
+}
+
+.chip.prim {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+.chip.prim:hover {
+  filter: brightness(1.1);
+}
+
+.seg2 {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg2 button {
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg2 button.on {
+  background: var(--acc);
+  color: #fff;
+}
+
+/* Compact sticky filters */
+.filters {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  gap: 7px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 30;
+  box-shadow: 0 0 0 8px var(--bg), 0 10px 26px rgba(0,0,0,.16);
+}
+
+@media (max-height: 760px), (max-width: 700px) {
+  .filters {
+    max-height: 46vh;
+    overflow: auto;
+  }
+}
+
+.filters .row {
+  gap: 6px 10px;
+}
+
+.filters label.sel {
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.filters select,
+.filters input[type=date] {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.filters .chips {
+  gap: 5px;
+}
+
+.filters .chip {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.filters .chip small {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.filters .seg2 {
+  border-radius: 8px;
+}
+
+.filters .seg2 button {
+  padding: 4px 11px;
+  font-size: 12.5px;
+}
+
+.filters .act-row {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+}
+
+.expb {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+/* KPIs */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kpi {
+  padding: 14px 16px;
+}
+
+.kpi b {
+  display: block;
+  font-size: 21px;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi span {
+  color: var(--mute);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.kpi i {
+  display: block;
+  font-style: normal;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* Pills, Notes, Dots & Legends */
+.pill {
+  display: inline-block;
+  min-width: 26px;
+  text-align: center;
+  padding: 2px 6px;
+  margin: 2px;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.note {
+  background: var(--zero);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.lg {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+
+/* Tables & Sorting */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 6px 9px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--mute);
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 460px;
+}
+
+tr.click {
+  cursor: pointer;
+}
+
+tr.click:hover td {
+  background: var(--zero);
+}
+
+tr.click.on td {
+  background: var(--zero);
+}
+
+.sb {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0 0 0 6px;
+  margin: 0;
+  vertical-align: middle;
+  font-family: inherit;
+}
+
+.sb:hover,
+.sb.on {
+  color: var(--acc);
+}
+
+/* Shared Loading Indicator */
+#ld {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  background: rgba(8,12,20,.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+#ld.on {
+  display: grid;
+}
+
+.ldc {
+  width: min(380px, 90vw);
+  text-align: center;
+  padding: 30px 26px;
+}
+
+.ring {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  margin: 0 auto 14px;
+}
+
+.ring svg {
+  width: 170px;
+  height: 170px;
+}
+
+.ring .pc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rot 2.4s linear infinite;
+}
+
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lbar {
+  height: 6px;
+  background: var(--zero);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.lbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #3b82f6, #14b8a6, #f59e0b);
+  transition: width .25s;
+}
+
+/* Shared Tooltip */
+#tip {
+  z-index: 60;
+  position: fixed;
+  pointer-events: none;
+  background: #0d1117;
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  display: none;
+  max-width: 260px;
+}
+
+#tip b {
+  font-size: 14px;
+}

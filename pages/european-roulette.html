@@ -1,0 +1,126 @@
+<div class="wrap">
+  <h1 style="margin-bottom:10px">European Roulette</h1>
+  <div class="bar">
+    <button class="chip" id="impbtn">⬆ Import Excel / CSV</button>
+    <button class="chip" id="rstbtn">↺ Reset all</button>
+    <span class="mut" id="imp">Nothing is preloaded: every figure is calculated from the file you upload.</span>
+    <input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden>
+  </div>
+  <div class="card" id="empty" style="text-align:center;padding:56px 20px">
+    <h2 style="font-size:18px">Upload a table-lines file to begin</h2>
+    <p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date, Table, Bet Position, Bet EUR, Win EUR</b> · also used when present: Time, PlayerID, Round ID, Game Type, NET EUR, Dealer ID.<br>Also accepted: a combined <b>Date / Time</b> column, <b>Table ID</b> instead of Table, and no Win EUR column when NET EUR is present (Win = Bet + NET).<br>One row per bet position, for example <code>Straight.17</code>, <code>Split.17-20</code>, <code>Corner.1-2-4-5</code>, <code>Column.firstColumn</code>.</p>
+  </div>
+  <div id="app" style="display:none">
+    <div class="card filters">
+      <div class="row">
+        <label class="sel">Table <select id="tsel"></select></label>
+        <label class="sel">From <input type="date" id="d0"></label>
+        <label class="sel">To <input type="date" id="d1"></label>
+        <div class="chips" id="pre">
+          <button class="chip" data-pre="all">All data</button>
+          <button class="chip" data-pre="30">Last 30 days</button>
+          <button class="chip" data-pre="7">Last 7 days</button>
+        </div>
+        <label class="sel" id="dlw">Dealer <select id="dsel"></select></label>
+        <label class="sel" id="plw">Player <select id="psel"></select></label>
+      </div>
+      <div class="row"><div class="chips" id="chips"></div></div>
+      <div class="row act-row">
+        <div class="seg2" id="mseg">
+          <button data-m="B">Bet</button>
+          <button data-m="W">Win</button>
+          <button data-m="N">Net result</button>
+        </div>
+        <button class="chip prim" id="expPdf">⬇ Export PDF</button>
+        <button class="chip prim" id="expXls">⬇ Export Excel</button>
+      </div>
+    </div>
+    <div id="warn"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="g2">
+      <div class="card" id="wheel"></div>
+      <div class="card" id="side"></div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <h2>Bet vs win by period</h2>
+        <div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div>
+        <div id="ch1"></div>
+      </div>
+      <div class="card">
+        <h2>Cumulative net result (player view)</h2>
+        <div id="ch2"></div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <h2>Tables compared <span class="mut">(click to open)</span></h2>
+        <div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div>
+        <div id="tcmp" class="scroll" style="max-height:420px"></div>
+      </div>
+      <div class="card">
+        <h2>Bet types: volume and results <span class="mut">(click to filter)</span></h2>
+        <div id="tmix"></div>
+      </div>
+    </div>
+    <div id="dsec" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <h2>Dealer analysis <span class="mut">· indicators for possible dealer–player collusion</span></h2>
+        <div class="note" id="dsum"></div>
+        <div class="g3" style="margin-bottom:0">
+          <div>
+            <h3 style="font-size:14px;margin:0 0 8px">Win / loss distribution by dealer <span class="mut">(click a dealer to filter everything)</span></h3>
+            <div class="lg"><span><i class="dot" style="background:var(--dn)"></i>Player lost (house won)</span><span><i class="dot" style="background:var(--up)"></i>Player won</span></div>
+            <div id="dvl" class="scroll" style="max-height:400px"></div>
+          </div>
+          <div>
+            <h3 style="font-size:14px;margin:0 0 8px">Luck score vs bet volume</h3>
+            <div id="dsc"></div>
+            <p class="mut" id="dscn" style="font-size:12px"></p>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Winning numbers by dealer <select id="hmo" style="margin-left:8px"><option value="z">Most unusual luck first</option><option value="n">Highest player net first</option><option value="b">Highest volume first</option></select> <select id="hmm"><option value="w">Cell: player win (EUR)</option><option value="c">Cell: times number hit</option></select></h2>
+        <div class="hm" id="dhm"></div>
+        <p class="mut" style="font-size:12px;margin-bottom:0">Numbers are in wheel order, so a dealer who favours one wheel sector shows up as a bright block. The winning number of a round is inferred from the lines: it must be covered by every winning line and by no losing line; rounds that cannot be pinned to one number are left out.</p>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Largest dealer–number wins</h2>
+        <div class="scroll" id="dpair"></div>
+      </div>
+      <div class="card dtab-card" style="margin-bottom:14px">
+        <h2>Dealer table</h2>
+        <div class="scroll dtab-scroll" id="dtab"></div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="card" id="conc"></div>
+      <div class="card" id="low"></div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <h2>Activity by hour of day</h2>
+        <div class="lg"><span><i class="dot" style="background:var(--cb)"></i>Bet</span><span><i class="dot" style="background:var(--cw)"></i>Win</span></div>
+        <div id="ch3"></div>
+      </div>
+      <div class="card">
+        <h2>Largest winning lines</h2>
+        <div class="scroll" id="big"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h2>Bet types vs combined <span class="mut" id="mtl"></span></h2>
+      <div class="multi" id="multi"></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2>
+      <div class="scroll" id="brk"></div>
+    </div>
+    <div class="card">
+      <h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2>
+      <div class="scroll" id="val"></div>
+      <p class="mut" style="margin-bottom:0">Each line is spread equally over the numbers it covers: Straight 100% · Split ÷2 · Street ÷3 · Corner ÷4 · Six Line ÷6 · Column and Dozen ÷12. Win and Net use the same split, so per-number win and net show attributed results, not spin outcomes. Net uses the file’s NET EUR column when present (otherwise Win − Bet), from the player’s side; the file’s own cent-level rounding can differ slightly from Win − Bet (see validation): positive (red) costs the house, negative (blue) favours the house. Lines that cover no numbers (for example Blackjack seats) stay in the totals as unallocated.</p>
+    </div>
+  </div>
+</div>

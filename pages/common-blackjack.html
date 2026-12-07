@@ -1,0 +1,17 @@
+<div class="wrap" id="bjRoot">
+  <h1 style="margin-bottom:10px">Common Blackjack</h1>
+  <div class="bar">
+    <button class="chip" id="bjImp">⬆ Import Excel / CSV</button>
+    <button class="chip" id="bjRst">↺ Reset all</button>
+    <span class="mut" id="bjMsg">Nothing is preloaded: every figure is calculated from the file you upload.</span>
+    <input type="file" id="bjFi" accept=".xlsx,.xls,.csv" hidden>
+  </div>
+  <div class="card" id="bjEmpty" style="text-align:center;padding:56px 20px">
+    <h2 style="font-size:18px">Upload a blackjack betting file to begin</h2>
+    <p class="mut">Drag and drop an .xlsx, .xls or .csv file anywhere on this page, or use Import above.<br>Required columns: <b>Date (or Date / Time), Table (or Table ID), Bet Position, Bet EUR</b> and <b>Win EUR or NET EUR</b> · also used when present: Time, PlayerID, IP address, Dealer ID, Round ID, Game Type, Currency.<br>Bet positions such as <code>main_3</code>, <code>double_3</code>, <code>split_4</code>, <code>pair_4</code>, <code>21+3_4</code>, <code>insurance_5</code>. Total / summary rows are excluded automatically.</p>
+  </div>
+  <div id="bjApp" style="display:none">
+    <div class="card filters" id="bjFlt"></div>
+    <div id="bjBody"></div>
+  </div>
+</div>
