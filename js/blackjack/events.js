@@ -4,7 +4,7 @@ import { B } from './state.js';
 import { imp } from './parser.js';
 import { buildFlt, reset } from './filters.js';
 import { render } from './rendering.js';
-import { expCsv } from '../exports/blackjack-csv.js';
+import { expXlsx } from '../exports/blackjack-excel.js';
 import { expPdf } from '../exports/blackjack-pdf.js';
 
 export function bindBlackjackEvents() {
@@ -41,16 +41,13 @@ export function bindBlackjackEvents() {
       render();
     } else if (a === 'pdf') {
       expPdf();
+    } else if (a === 'xls') {
+      expXlsx();
     }
   });
 
   root.addEventListener('change', e => {
     const id = e.target.id || '';
-    if (id === 'bjCsv') {
-      expCsv(e.target.value);
-      e.target.value = '';
-      return;
-    }
     if (id === 'bjDK') {
       B.dk = e.target.value;
       render();

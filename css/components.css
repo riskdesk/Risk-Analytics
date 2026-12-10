@@ -191,7 +191,7 @@ input[type=date] {
   font-variant-numeric: tabular-nums;
 }
 
-.kpi span {
+.kpi > span {
   color: var(--mute);
   font-size: 11px;
   text-transform: uppercase;

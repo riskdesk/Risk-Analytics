@@ -1,5 +1,6 @@
 // === Common Blackjack Filters, Filter Chips & Reset ===
 import { $, esc } from '../shared/dom.js';
+import { sg } from '../shared/formatting.js';
 import { CATS, B, F0 } from './state.js';
 
 export function view() {
@@ -17,21 +18,23 @@ export function view() {
   );
 }
 
-const opts = (a, all) => '<option value="ALL">' + all + '</option>' + a.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+// Player net per option, over all imported records
+const opts = (a, all, key) => {
+  const N = {};
+  if (key) B.L.forEach(l => N[l[key]] = (N[l[key]] || 0) + l.net);
+  return '<option value="ALL">' + all + '</option>' + a.map(v => '<option value="' + esc(v) + '">' + esc(v) + (key ? ' · Net ' + sg(N[v] || 0) : '') + '</option>').join('');
+};
 const srt = a => [...new Set(a)].sort((x, y) => String(x).localeCompare(String(y), undefined, { numeric: true }));
 
 export function buildFlt() {
   const L = B.L, days = srt(L.map(l => l.day));
-  const sl = (id, lab, vals, all, show) => show === false ? '' : '<label class="sel">' + lab + ' <select id="bjf_' + id + '">' + opts(vals, all) + '</select></label>';
+  const sl = (id, lab, vals, all, show) => show === false ? '' : '<label class="sel">' + lab + ' <select id="bjf_' + id + '">' + opts(vals, all, id) + '</select></label>';
   $('bjFlt').innerHTML = '<div class="row"><label class="sel">From <input type="date" id="bjf_d0" min="' + days[0] + '" max="' + days[days.length - 1] + '" value="' + days[0] + '"></label><label class="sel">To <input type="date" id="bjf_d1" min="' + days[0] + '" max="' + days[days.length - 1] + '" value="' + days[days.length - 1] + '"></label>' +
-    sl('pl', 'Player', srt(L.map(l => l.pl)), 'All players', B.has.pl) +
     sl('tb', 'Table', srt(L.map(l => l.tb)), 'All tables') +
     sl('dl', 'Dealer', srt(L.map(l => l.dl)), 'All dealers', B.has.dl) +
-    sl('gt', 'Game type', srt(L.map(l => l.gt)), 'All game types', B.has.gt) +
     sl('cat', 'Category', CATS.concat(L.some(l => l.cat === 'Other') ? ['Other'] : []), 'All categories') +
     sl('pos', 'Position', srt(L.map(l => l.pos)), 'All positions') +
-    sl('cu', 'Currency', srt(L.map(l => l.cu)), 'All currencies', B.has.cu) +
-    '</div><div class="row"><div class="chips" id="bjChips"></div></div><div class="row act-row"><button class="chip" data-a="clr">Clear filters</button><button class="chip prim" data-a="pdf">⬇ Export PDF</button><select id="bjCsv" class="chip prim" style="padding:7px 13px"><option value="">⬇ Export CSV…</option><option value="rec">Filtered betting records</option><option value="rnd">Round-level summaries</option><option value="dlr">Dealer analysis</option><option value="tbl">Table comparison</option><option value="cat">Bet category breakdown</option><option value="kpi">KPI summary</option></select></div>';
+    '</div><div class="row"><div class="chips" id="bjChips"></div></div><div class="row act-row"><button class="chip" data-a="clr">Clear filters</button><button class="chip prim" data-a="pdf">⬇ Export PDF</button><button class="chip prim" data-a="xls">⬇ Export Excel</button></div>';
   B.F = F0();
   B.F.d0 = days[0];
   B.F.d1 = days[days.length - 1];
@@ -51,13 +54,10 @@ export const ftxt = () => {
   const F = B.F;
   return [
     ['Period', F.d0 + ' to ' + F.d1],
-    ['Player', F.pl === 'ALL' ? 'All' : F.pl],
     ['Table', F.tb === 'ALL' ? 'All' : F.tb],
     ['Dealer', F.dl === 'ALL' ? 'All' : F.dl],
-    ['Game type', F.gt === 'ALL' ? 'All' : F.gt],
     ['Category', F.cat === 'ALL' ? 'All' : F.cat],
     ['Position', F.pos === 'ALL' ? 'All' : F.pos],
-    ['Currency', F.cu === 'ALL' ? 'All' : F.cu]
   ];
 };
 

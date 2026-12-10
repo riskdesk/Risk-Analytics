@@ -71,6 +71,14 @@ export function preset(p) {
   render();
 }
 
+// Clears every filter but keeps the imported data
+export function clearFilters() {
+  const { S, DB } = RState;
+  Object.assign(S, { t: 'ALL', f: 'ALL', d0: DB.min, d1: DB.max, pl: 'ALL', dl: 'ALL', sel: null });
+  resetRounds();
+  render();
+}
+
 export function resetAll() {
   RState.RAW = null;
   RState.FILEI = {};

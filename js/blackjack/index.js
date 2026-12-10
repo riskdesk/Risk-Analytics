@@ -5,12 +5,12 @@ import { compute } from './calculations.js';
 import { buildFlt } from './filters.js';
 import { render } from './rendering.js';
 import { bindBlackjackEvents } from './events.js';
-import { expCsv } from '../exports/blackjack-csv.js';
+import { expXlsx } from '../exports/blackjack-excel.js';
 
 export function initBlackjackModule() {
   bindBlackjackEvents();
   window.bjImport = imp;
-  window.BJ = { B, parse, compute, render, buildFlt, imp, expCsv };
+  window.BJ = { B, parse, compute, render, buildFlt, imp, expXlsx };
 }
 
 export { imp as importBlackjackFile };

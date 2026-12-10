@@ -4,7 +4,7 @@ import { eur, sg, pct } from '../shared/formatting.js';
 import { handleSortClick } from '../components.js';
 import { TYPES, cname, RState } from './state.js';
 import { importFile } from './parser.js';
-import { preset, resetAll } from './filters.js';
+import { preset, resetAll, clearFilters } from './filters.js';
 import { render } from './rendering.js';
 import { exportPDF } from '../exports/roulette-pdf.js';
 import { exportXLSX } from '../exports/roulette-excel.js';
@@ -40,6 +40,7 @@ export function bindRouletteEvents() {
     render();
   };
   $('rstbtn').onclick = resetAll;
+  $('clrbtn').onclick = clearFilters;
   $('expPdf').onclick = exportPDF;
   $('expXls').onclick = exportXLSX;
   $('d0').onchange = e => {
