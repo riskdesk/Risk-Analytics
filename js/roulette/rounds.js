@@ -1,7 +1,7 @@
 // === European Roulette Round-by-round analysis ===
 import { $, esc } from '../shared/dom.js';
 import { eur, sg, cls, fi } from '../shared/formatting.js';
-import { ORDER, RED, TYPES, TC, RState } from './state.js';
+import { ORDER, RED, TYPES, RState } from './state.js';
 
 const PS = 15;
 const COLS = [['Straight','Straight'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Even','Even']];
