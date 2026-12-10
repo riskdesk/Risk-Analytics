@@ -5,6 +5,7 @@ import { sum } from '../shared/utilities.js';
 import { enhTable } from '../components.js';
 import { ORDER, TYPES, TC, SECT, MN, MK, ncol, cname, RState } from './state.js';
 import { flt, rdOk, syncControls } from './filters.js';
+import { renderRounds } from './rounds.js';
 import { agg, best, dealerData, zf, flag } from './calculations.js';
 import { ct, rgb, dark, mkSc, wheel, legend, barsSVG, lineSVG, scatter } from './charts.js';
 
@@ -21,6 +22,7 @@ export function render() {
   const tys = TYPES.map(x => x[0]).filter(k => base.some(l => l.ty === k)), TY = {};
   tys.forEach(k => TY[k] = agg(base.filter(l => l.ty === k)));
   RState.V = { A, AB, TY };
+  renderRounds(cur);
   const tn = k => TYPES.find(x => x[0] === k)[1], T = sum(M);
 
   $('chips').innerHTML = [['ALL', 'All bet types', AB]]

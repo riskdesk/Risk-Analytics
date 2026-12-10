@@ -4,6 +4,7 @@ import { eur } from '../shared/formatting.js';
 import { hideLoading } from '../shared/loading.js';
 import { RState, IMP0, MN, tnm } from './state.js';
 import { render } from './rendering.js';
+import { resetRounds } from './rounds.js';
 
 export const flt = (skip = '') => {
   const { L, S } = RState;
@@ -78,6 +79,7 @@ export function resetAll() {
   RState.RD = [];
   RState.HASD = false;
   RState.SORT = {};
+  resetRounds();
   RState.S = { t: 'ALL', f: 'ALL', m: 'B', d0: '', d1: '', pl: 'ALL', dl: 'ALL', sel: null, hmo: 'z', hmm: 'w' };
   RState.DB = { min: '', max: '' };
   RState.V = {};

@@ -117,6 +117,14 @@
       <h2>Number-by-number breakdown <span class="mut">(click ⇅ on any column to sort)</span></h2>
       <div class="scroll" id="brk"></div>
     </div>
+    <div class="card" style="margin-bottom:14px" id="rrCard">
+      <h2>Round-by-round analysis <span class="mut" id="rrN"></span></h2>
+      <div class="row" style="margin-bottom:10px">
+        <input id="rrQ" placeholder="Search round, player, table, dealer, date…" style="font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:260px">
+        <button class="chip" data-a="pg" data-v="-1">‹ Prev</button><span class="mut" id="rrPg"></span><button class="chip" data-a="pg" data-v="1">Next ›</button>
+      </div>
+      <div class="scroll" id="rrT"></div>
+    </div>
     <div class="card">
       <h2>Validation: file totals vs allocated to numbers (whole file, all filters ignored)</h2>
       <div class="scroll" id="val"></div>

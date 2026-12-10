@@ -6,6 +6,7 @@ import { prog, showLoading, hideLoading } from '../shared/loading.js';
 import { EXPN, EC, ECA, RState } from './state.js';
 import { buildVal } from './calculations.js';
 import { render } from './rendering.js';
+import { resetRounds } from './rounds.js';
 
 export function ecGroup(p) {
   for (const s of [p, ...p.split(/[.\/:|]/)]) {
@@ -68,6 +69,16 @@ export function normPos(p) {
   return p;
 }
 
+// HH:MM:SS from an Excel serial number or a text date/time
+function timeOf(v) {
+  if (typeof v === 'number') {
+    const s = Math.round((v % 1) * 86400) % 86400;
+    return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+  }
+  const m = String(v == null ? '' : v).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}:${m[3] || '00'}` : '';
+}
+
 export async function parseRows(rows, onp) {
   if (!rows || rows.length < 2) throw new Error('The file has no data rows.');
   const hd = rows[0].map(nk), ix = k => hd.indexOf(k);
@@ -100,7 +111,9 @@ export async function parseRows(rows, onp) {
       const dd = new Date((Math.floor(r[c.p]) - 25569) * 864e5);
       if (dd.getUTCMonth() === 0 && dd.getUTCDate() === 18) pos = '1-18';
     }
+    const lbl = typeof r[c.p] === 'number' ? pos : String(r[c.p] == null ? '' : r[c.p]).trim();
     pos = normPos(pos);
+    const tm = timeOf(r[c.h >= 0 ? c.h : c.d]);
     const game = c.g >= 0 && r[c.g] != null ? String(r[c.g]) : '';
     const P = pp(pos, game);
     if (P.ty === 'Other') bad.add(pos.split('.')[0] || '(empty)');
@@ -111,6 +124,8 @@ export async function parseRows(rows, onp) {
       ri: i - 1,
       g: game,
       d,
+      ts: tm ? d + ' ' + tm : d,
+      lbl,
       h: c.h >= 0 ? ph(r[c.h]) : -1,
       t: String(r[c.t]).trim(),
       pl: c.pl >= 0 ? String(r[c.pl]) : '—',
@@ -171,6 +186,7 @@ export function loadLines(out, name, info, rd, hasD) {
   RState.RD = rd;
   RState.HASD = hasD;
   RState.SORT = {};
+  resetRounds();
   RState.DB.min = out.reduce((m, l) => l.d < m ? l.d : m, '9999');
   RState.DB.max = out.reduce((m, l) => l.d > m ? l.d : m, '0');
   RState.S = {
