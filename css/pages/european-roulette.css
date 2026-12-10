@@ -405,8 +405,8 @@
 #rrT .rr-board {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(30px, .82fr) repeat(12, minmax(28px, 1fr)) minmax(36px, .82fr);
-  grid-template-rows: repeat(3, minmax(38px, 1fr)) minmax(36px, .82fr) minmax(36px, .82fr);
+  grid-template-columns: repeat(14, minmax(28px, 1fr));
+  grid-template-rows: repeat(5, minmax(34px, 1fr));
   width: 100%;
   min-width: 570px;
   aspect-ratio: 14 / 5;
