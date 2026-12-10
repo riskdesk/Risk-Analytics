@@ -53,10 +53,52 @@ export const flag = z => {
 };
 export const zc = z => Math.abs(z) >= 3 ? (z > 0 ? 'var(--up)' : 'var(--dn)') : Math.abs(z) >= 2 ? '#f59e0b' : 'var(--mute)';
 
+// Z score method from "Roulette z score per player per table.xlsx"
+const ZVAR = { Straight: 34.0804, Split: 16.5413, Street: 10.7451, Corner: 7.8641, Line: 4.9123, Dozen: 1.9701, Column: 1.9701, Even: 1 };
+const ZEV = 0.027; // expected house result per EUR staked
+
+// Computed per player per table, then combined (sheet "Final total").
+// Negative z = the player is ahead of expectation.
+export function zStats(ls) {
+  const G = new Map();
+  for (const l of ls) {
+    if (!(l.ty in ZVAR)) continue;
+    const k = l.pl + '|' + l.t;
+    let g = G.get(k);
+    if (!g) G.set(k, g = new Map());
+    let r = g.get(l.r);
+    if (!r) g.set(l.r, r = { b: 0, net: 0, s: {} });
+    r.b += l.b;
+    r.net += l.w - l.b; // player net of the round
+    r.s[l.ty] = (r.s[l.ty] || 0) + l.b;
+  }
+  const z = { exp: 0, act: 0, dev: 0, V: 0, devE: 0, VE: 0 };
+  for (const g of G.values()) {
+    const R = [...g.values()], n = R.length;
+    const bet = R.reduce((a, r) => a + r.b, 0), net = R.reduce((a, r) => a + r.net, 0);
+    const exp = bet * ZEV, act = -net;
+    z.exp += exp;
+    z.act += act;
+    z.dev += act - exp;
+    for (const r of R) for (const t in r.s) z.V += r.s[t] ** 2 * ZVAR[t];
+    if (n > 1) { // STDEV.S needs at least two rounds
+      const m = net / n;
+      z.VE += R.reduce((a, r) => a + (r.net - m) ** 2, 0) / (n - 1) * n;
+      z.devE += act - exp;
+    }
+  }
+  z.sd = Math.sqrt(z.V);
+  z.sdE = Math.sqrt(z.VE);
+  z.zt = z.sd ? z.dev / z.sd : null;
+  z.ze = z.sdE ? z.devE / z.sdE : null;
+  return z;
+}
+
 export function dealerData() {
   const D = {};
-  for (const l of flt('yl')) {
-    const o = D[l.dl] || (D[l.dl] = { id: l.dl, lines: 0, R: new Set(), b: 0, w: 0, wa: 0, n: 0, hit: 0, E: 0, V: 0, big: 0, hn: {}, hc: {}, rr: 0 });
+  const src = flt('yl');
+  for (const l of src) {
+    const o = D[l.dl] || (D[l.dl] = { id: l.dl, lines: 0, R: new Set(), b: 0, w: 0, n: 0, hit: 0, E: 0, V: 0, ls: [], big: 0, hn: {}, hc: {}, rr: 0 });
     o.lines++;
     o.R.add(l.t + '|' + l.r);
     o.b += l.b;
@@ -64,12 +106,10 @@ export function dealerData() {
     o.n += l.nt;
     if (l.w > 0) o.hit++;
     if (l.w > o.big) o.big = l.w;
+    o.ls.push(l);
     const n = RState.PM[l.pos].n;
     if (n && l.b > 0) {
-      const c = n.length;
-      o.wa += l.w;
       o.E += l.b * 36 / 37;
-      o.V += l.b * l.b * (1296 / (37 * c) - 1296 / 1369);
     }
   }
   for (const q of RState.RD) {
@@ -83,7 +123,9 @@ export function dealerData() {
   const ds = Object.values(D);
   ds.forEach(o => {
     o.rounds = o.R.size;
-    o.z = o.V > 0 ? (o.wa - o.E) / Math.sqrt(o.V) : 0;
+    o.st = zStats(o.ls);
+    o.V = o.st.V;
+    o.z = o.st.zt === null ? 0 : -o.st.zt; // charts and flags keep + = player ahead
     o.mg = o.b ? (o.b - o.w) / o.b : 0;
     let bn = -1, bc = 0;
     for (const x in o.hc) {

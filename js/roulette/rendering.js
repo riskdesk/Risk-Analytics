@@ -6,7 +6,7 @@ import { enhTable } from '../components.js';
 import { ORDER, TYPES, TC, SECT, MN, MK, ncol, cname, RState } from './state.js';
 import { flt, rdOk, syncControls } from './filters.js';
 import { renderRounds } from './rounds.js';
-import { agg, best, dealerData, zf, flag } from './calculations.js';
+import { agg, best, dealerData, zStats, zf, flag } from './calculations.js';
 import { ct, rgb, dark, mkSc, wheel, legend, barsSVG, lineSVG, scatter } from './charts.js';
 
 export function render() {
@@ -178,11 +178,13 @@ export function renderDealers() {
   });
   $('dhm').innerHTML = rows.length ? h + '</svg>' : '<p class="mut">No data.</p>';
 
+  const TZ = zStats(ds.flatMap(o => o.ls));
+  const zCells = z => `<td>${sg(z.exp)}</td><td>${sg(z.act)}</td><td>${sg(z.dev)}</td><td>${eur(z.sd)}</td><td>${z.sdE ? eur(z.sdE) : '—'}</td><td>${z.ze === null ? '—' : zf(z.ze)}</td>`;
   let T = { l: 0, b: 0, w: 0, n: 0 };
   ds.forEach(o => { T.l += o.lines; T.b += o.b; T.w += o.w; T.n += o.n; });
-  $('dtab').innerHTML = '<table><tr><th>Dealer</th><th>Lines</th><th>Rounds</th><th>Bet</th><th>Win</th><th>Net (player)</th><th>House margin</th><th>RTP</th><th>Hit rate</th><th>Luck z</th><th>Flag</th><th>Most-hit number</th></tr>' +
-    by.map(o => `<tr class="click ${S.dl === o.id ? 'on' : ''}" data-dl="${o.id}"><td>Dealer ${o.id}</td><td>${o.lines.toLocaleString()}</td><td>${o.rounds.toLocaleString()}</td><td>${eur(o.b)}</td><td>${eur(o.w)}</td><td class="${cls(o.n)}">${sg(o.n)}</td><td>${(o.mg * 100).toFixed(1)}%</td><td>${pct(o.w, o.b)}</td><td>${pct(o.hit, o.lines)}</td><td>${o.V > 0 ? zf(o.z) : '—'}</td><td>${o.V > 0 ? flag(o.z) : '—'}</td><td>${o.top >= 0 ? o.top + ' ×' + o.topc : '—'}</td></tr>`).join('') +
-    `<tr class="tot"><td><b>Total</b></td><td>${T.l.toLocaleString()}</td><td></td><td><b>${eur(T.b)}</b></td><td><b>${eur(T.w)}</b></td><td class="${cls(T.n)}"><b>${sg(T.n)}</b></td><td>${T.b ? ((T.b - T.w) / T.b * 100).toFixed(1) + '%' : '—'}</td><td>${pct(T.w, T.b)}</td><td></td><td></td><td></td><td></td></tr></table>`;
+  $('dtab').innerHTML = '<table><tr><th>Dealer</th><th>Lines</th><th>Rounds</th><th>Bet</th><th>Win</th><th>Net (player)</th><th>House margin</th><th>RTP</th><th>Hit rate</th><th>Z theoretical</th><th>Flag</th><th>Most-hit number</th><th>Expected net (house)</th><th>Actual net (house)</th><th>Player deviation</th><th>σ theoretical</th><th>σ empirical</th><th>Z empirical</th></tr>' +
+    by.map(o => `<tr class="click ${S.dl === o.id ? 'on' : ''}" data-dl="${o.id}"><td>Dealer ${o.id}</td><td>${o.lines.toLocaleString()}</td><td>${o.rounds.toLocaleString()}</td><td>${eur(o.b)}</td><td>${eur(o.w)}</td><td class="${cls(o.n)}">${sg(o.n)}</td><td>${(o.mg * 100).toFixed(1)}%</td><td>${pct(o.w, o.b)}</td><td>${pct(o.hit, o.lines)}</td><td>${o.V > 0 ? zf(o.st.zt) : '—'}</td><td>${o.V > 0 ? flag(o.z) : '—'}</td><td>${o.top >= 0 ? o.top + ' ×' + o.topc : '—'}</td>${zCells(o.st)}</tr>`).join('') +
+    `<tr class="tot"><td><b>Total</b></td><td>${T.l.toLocaleString()}</td><td></td><td><b>${eur(T.b)}</b></td><td><b>${eur(T.w)}</b></td><td class="${cls(T.n)}"><b>${sg(T.n)}</b></td><td>${T.b ? ((T.b - T.w) / T.b * 100).toFixed(1) + '%' : '—'}</td><td>${pct(T.w, T.b)}</td><td>${TZ.zt === null ? '—' : zf(TZ.zt)}</td><td></td><td></td>${zCells(TZ)}</tr></table>`;
 
   const pr = [];
   ds.forEach(o => { for (const x in o.hc) pr.push({ id: o.id, x: +x, c: o.hc[x], w: o.hn[x], s: o.hc[x] / o.rr }); });
