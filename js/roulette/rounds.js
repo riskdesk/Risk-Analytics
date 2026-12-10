@@ -138,7 +138,8 @@ export function renderRounds(cur) {
       V.sd = V.sk === v ? -V.sd : TEXT.includes(v) ? 1 : -1;
       V.sk = v;
       V.pg = 0;
-    } else if (a === 'open') V.open.has(v) ? V.open.delete(v) : V.open.add(v);\n    else if (a === 'metric') V.metric = v;
+    } else if (a === 'open') V.open.has(v) ? V.open.delete(v) : V.open.add(v);
+    else if (a === 'metric') V.metric = v;
     draw();
   };
   $('rrQ').oninput = e => { V.q = e.target.value; V.pg = 0; draw(); };
