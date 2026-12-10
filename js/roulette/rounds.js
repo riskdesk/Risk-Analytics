@@ -67,6 +67,8 @@ function detailTableBoard(r) {
       const first = Math.min(...nums);
       const startCol = Math.floor((first - 1) / 3);
       x = 3 + startCol; y = 3.5;
+    } else if (kind === 'Street' && nums.length === 3 && nums.every(n => n > 0 && Math.floor((n - 1) / 3) === Math.floor((nums[0] - 1) / 3))) {
+      x = 1 + Math.floor((nums[0] - 1) / 3); y = 1.5;
     } else if (kind === 'Even' && nums.length) {
       const sig = nums.slice().sort((a,b) => a-b).join(',');
       const idx = evenSets.findIndex(a => a.join(',') === sig);
@@ -84,7 +86,7 @@ function detailTableBoard(r) {
   const max = Math.max(.01, ...positioned.map(g => Math.abs(valueOf(g))));
   const chipText = v => {
     const a = Math.abs(v);
-    const body = a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? Math.round(a).toString() : a.toFixed(a % 1 ? 1 : 0);
+    const body = a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? Math.round(a).toString() : a >= 10 ? a.toFixed(1) : a.toFixed(2);
     return (v < 0 ? '−' : '') + '€' + body;
   };
 
