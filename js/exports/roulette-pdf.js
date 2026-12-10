@@ -5,8 +5,9 @@ import { sum, hx, expMsg } from '../shared/utilities.js';
 import { PDFLIBS, loadLib, saveFile, svgPng } from '../shared/file-import.js';
 import { prog, showLoading, hideLoading } from '../shared/loading.js';
 import { RED, TC, MN, cname, tnm, RState } from '../roulette/state.js';
-import { filtText } from '../roulette/filters.js';
+import { filtText, flt } from '../roulette/filters.js';
 import { ct, mkSc } from '../roulette/charts.js';
+import { COLS, EVEN_NAMES, buildRounds, boardPositions, boardChipText, wheelSvg, wheelValues } from '../roulette/rounds.js';
 
 export function domTbl(id, idx) {
   const el = $(id), tb = el && el.querySelectorAll('table')[idx || 0];
@@ -32,6 +33,55 @@ export function ptxt(p) {
   return pu(c.textContent.replace(/[ \t]+/g, ' ').trim());
 }
 
+// Draws the roulette table board (same layout as the round detail view) with one chip per bet position
+const CHIP = {
+  bet: { f: [245, 213, 74], l: [134, 101, 26], t: [50, 37, 10] },
+  win: { f: [69, 213, 176], l: [8, 100, 79], t: [7, 60, 49] },
+  pos: { f: [237, 102, 102], l: [140, 34, 43], t: [80, 16, 21] },
+  neg: { f: [108, 167, 237], l: [32, 76, 130], t: [16, 45, 80] },
+  zero: { f: [185, 189, 197], l: [112, 118, 128], t: [66, 71, 80] }
+};
+function drawBoard(doc, x, y, w, data) {
+  const cw = w / 14, rh = w / 14, h = rh * 5, LINE = [23, 25, 35];
+  const cell = (cx, cy, cwid, chei, fill, label, fs) => {
+    doc.setFillColor(...fill).setDrawColor(...LINE).setLineWidth(.2);
+    doc.rect(cx, cy, cwid, chei, 'FD');
+    if (label) {
+      doc.setFont('helvetica', 'bold').setFontSize(fs || 7).setTextColor(247, 247, 250);
+      doc.text(pu(label), cx + cwid / 2, cy + chei / 2 + (fs || 7) * .12, { align: 'center' });
+    }
+  };
+  const diamond = (cx, cy, r, col) => {
+    doc.setFillColor(...col);
+    doc.triangle(cx - r, cy, cx + r, cy, cx, cy - r * 1.3, 'F');
+    doc.triangle(cx - r, cy, cx + r, cy, cx, cy + r * 1.3, 'F');
+  };
+  doc.setFillColor(48, 49, 64).rect(x, y, w, h, 'F');
+  cell(x, y, cw, rh * 3, [18, 134, 95], '0', 10);
+  for (let n = 1; n <= 36; n++) {
+    cell(x + (Math.floor((n - 1) / 3) + 1) * cw, y + ((n - 1) % 3) * rh, cw, rh, RED.has(n) ? [201, 47, 56] : [32, 35, 45], String(n), 8);
+  }
+  for (let r = 0; r < 3; r++) cell(x + 13 * cw, y + r * rh, cw, rh, [48, 49, 64], '2 to 1', 6);
+  ['FIRST DOZEN', 'SECOND DOZEN', 'THIRD DOZEN'].forEach((t, i) => cell(x + (1 + i * 4) * cw, y + 3 * rh, cw * 4, rh, [52, 52, 67], t, 6.5));
+  EVEN_NAMES.forEach((t, i) => {
+    const cx = x + (1 + i * 2) * cw;
+    cell(cx, y + 4 * rh, cw * 2, rh, [52, 52, 67], i === 2 || i === 3 ? '' : t, 6.5);
+    if (i === 2) diamond(cx + cw, y + 4.5 * rh, 2.2, [220, 48, 56]);
+    if (i === 3) diamond(cx + cw, y + 4.5 * rh, 2.2, [5, 6, 9]);
+  });
+  const { positioned, max, metric } = data;
+  doc.setLineWidth(.25);
+  positioned.forEach(g => {
+    const v = g[metric], c = Math.abs(v) < 1e-6 ? CHIP.zero : metric === 'net' ? (v > 0 ? CHIP.pos : CHIP.neg) : CHIP[metric];
+    const d = w * (19 + 6 * Math.sqrt(Math.abs(v) / max)) / 570, cx = x + g.x / 14 * w, cy = y + g.y / 5 * h;
+    doc.setFillColor(...c.f).setDrawColor(...c.l);
+    doc.circle(cx, cy, d / 2, 'FD');
+    doc.setFont('helvetica', 'bold').setFontSize(5).setTextColor(...c.t);
+    doc.text(pu(boardChipText(v)), cx, cy + .65, { align: 'center' });
+  });
+  return h;
+}
+
 export async function exportPDF() {
   const { L, V, S, DB, FILEI, HASD } = RState;
   if (!L.length || !V.A) return;
@@ -42,7 +92,7 @@ export async function exportPDF() {
     window.jsPDF = window.jspdf.jsPDF;
     await loadLib(PDFLIBS[1]);
 
-    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
     const PW = 297, PH = 210, M = 12, TOP = 22, BOT = PH - 16, W = PW - 2 * M;
     let y = TOP;
     const INK = [20, 24, 31], MUT = [102, 112, 125], ACC = [31, 111, 235], LN = [227, 230, 236];
@@ -342,6 +392,94 @@ export async function exportPDF() {
       ens(40);
       sec('Largest dealer-number wins');
       tbl('dpair', 0, { fs: 8 });
+    }
+
+    /* round-by-round: top 10 winning rounds */
+    await prog(84, 'Building PDF…', 'Round-by-round analysis');
+    {
+      const RM = S.m === 'W' ? 'win' : S.m === 'N' ? 'net' : 'bet', RN = { bet: 'Bet', win: 'Win', net: 'Net result' }[RM];
+      const allR = buildRounds(flt()), nTotal = new Set(allR.map(r => r.tb + '|' + r.rid)).size;
+      const top = allR.filter(r => r.win > 0).sort((a, b) => b.win - a.win || b.net - a.net).slice(0, 10);
+      np();
+      sec('Round-by-round analysis', 'top 10 winning rounds of the selection');
+      para(`${nTotal.toLocaleString()} rounds in the selection (one row per player per table round). Only the ${top.length} rounds with the highest total win are detailed here, ranked by total win; the complete round list is in the Excel export. Exposure on each round page shows: ${RN.toLowerCase()}.`, 8.5, INK);
+      if (!top.length) {
+        para('No winning rounds in this selection.', 8.5, INK);
+      } else {
+        const cols = (allR.some(r => r.Rest !== undefined) ? [...COLS, ['Rest', 'Other']] : COLS).filter(([k]) => top.some(r => r[k]));
+        const head = ['#', 'Date / Time', 'Player', 'Round ID', 'Table', ...(HASD ? ['Dealer'] : []), ...cols.map(c => c[1]), 'Total bet', 'Total win', 'NET', 'Win / bet'];
+        doc.autoTable({
+          head: [head],
+          body: top.map((r, i) => [i + 1, r.ts, r.pl, r.rid, r.tb, ...(HASD ? [r.dl] : []), ...cols.map(([k]) => r[k] ? E(r[k]) : '-'), E(r.bet), E(r.win), SG(r.net), r.bet ? (r.win / r.bet).toFixed(1) + 'x' : '-'].map(pu)),
+          startY: y,
+          margin: { left: M, right: M, top: TOP, bottom: 16 },
+          theme: 'grid',
+          styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 1.5, lineColor: LN, lineWidth: .15, textColor: INK, overflow: 'linebreak' },
+          headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [248, 249, 252] },
+          didParseCell: d => {
+            const tx = (d.cell.text || []).join('');
+            d.cell.styles.halign = d.column.index >= (HASD ? 6 : 5) ? 'right' : 'left';
+            if (d.section === 'head') return;
+            if (/^\+[€\d]/.test(tx)) d.cell.styles.textColor = UP;
+            else if (/^-[€\d]/.test(tx)) d.cell.styles.textColor = DN;
+          }
+        });
+        y = doc.lastAutoTable.finalY + 6;
+
+        for (let i = 0; i < top.length; i++) {
+          const r = top[i];
+          await prog(84 + (i + 1) / top.length * 5, 'Building PDF…', `Round ${i + 1} of ${top.length}`);
+          np();
+          sec(`#${i + 1}  Round ${r.rid}`, `${r.ts}  |  Player ${r.pl}  |  Table ${r.tb}${HASD ? '  |  Dealer ' + r.dl : ''}`);
+          [
+            ['Total bet', E(r.bet), `${r.ls.length} line(s)`],
+            ['Total win', E(r.win), r.bet ? `${(r.win / r.bet).toFixed(1)}x the bet` : ''],
+            ['Player net', SG(r.net), 'player view (win - bet)', r.net > 0.004 ? UP : r.net < -0.004 ? DN : INK],
+            ['House result', SG(-r.net), 'positive = house ahead', -r.net > 0.004 ? DN : -r.net < -0.004 ? UP : INK]
+          ].forEach((c, k) => card(M + k * (cw4 + 4), y, cw4, 24, c[0], c[1], c[2], c[3]));
+          y += 28;
+          const wsz = 72, avail = W - wsz - 8, bw = Math.min(avail, 165), bx = M + wsz + 8 + (avail - bw) / 2, wp = await svgPng(wheelSvg(r, RM), 2.2);
+          doc.addImage(wp.url, 'PNG', M, y, wsz, wsz);
+          const bh = drawBoard(doc, bx, y + 2, bw, boardPositions(r, RM));
+          doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...MUT);
+          const nt = doc.splitTextToSize(pu(`Table chips show the ${RN.toLowerCase()} on each original bet position; wheel bars attribute multi-number bets equally across the numbers they cover. ${RM === 'net' ? 'Red = player ahead, blue = player behind.' : ''}`), bw);
+          doc.text(nt, bx, y + bh + 6);
+          const wv = wheelValues(r, RM);
+          if (Math.abs(wv.unallocated[RM]) > 1e-6) {
+            doc.text(pu(`Unallocated ${RM}: ${RM === 'net' ? sg(wv.unallocated[RM]) : eur(wv.unallocated[RM])} (positions that do not map to roulette numbers).`), bx, y + bh + 6 + nt.length * 3.4 + 1);
+          }
+          y += wsz + 5;
+          const G = new Map();
+          r.ls.forEach(l => {
+            const k = l.pos0 || l.lbl || 'Unknown', g = G.get(k) || G.set(k, { pos: k, n: 0, b: 0, w: 0, nt: 0 }).get(k);
+            g.n++; g.b += l.b; g.w += l.w; g.nt += l.nt;
+          });
+          const pr = [...G.values()].sort((a, b) => b.w - a.w || b.b - a.b);
+          doc.autoTable({
+            head: [['Bet position', 'Lines', 'Bet', 'Win', 'Net (player)', 'Win / bet']],
+            body: pr.map(g => [g.pos, g.n, E(g.b), E(g.w), SG(g.nt), g.b ? (g.w / g.b).toFixed(1) + 'x' : '-'].map(pu)),
+            foot: [['Total', r.ls.length, E(r.bet), E(r.win), SG(r.net), r.bet ? (r.win / r.bet).toFixed(1) + 'x' : '-'].map(pu)],
+            showFoot: 'lastPage',
+            startY: y,
+            margin: { left: M, right: M, top: TOP, bottom: 16 },
+            theme: 'grid',
+            styles: { font: 'helvetica', fontSize: 7, cellPadding: .9, lineColor: LN, lineWidth: .15, textColor: INK },
+            headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold' },
+            footStyles: { fillColor: [233, 236, 242], textColor: INK, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [248, 249, 252] },
+            columnStyles: { 0: { fontStyle: 'bold' } },
+            didParseCell: d => {
+              const tx = (d.cell.text || []).join('');
+              d.cell.styles.halign = d.column.index ? 'right' : 'left';
+              if (d.section === 'head') return;
+              if (/^\+[€\d]/.test(tx)) d.cell.styles.textColor = UP;
+              else if (/^-[€\d]/.test(tx)) d.cell.styles.textColor = DN;
+            }
+          });
+          y = doc.lastAutoTable.finalY + 6;
+        }
+      }
     }
 
     /* validation */

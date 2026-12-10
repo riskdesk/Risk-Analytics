@@ -1,4 +1,4 @@
-// === European Roulette Excel Export (ExcelJS 8-Sheet Workbook) ===
+// === European Roulette Excel Export (ExcelJS Workbook) ===
 import { $ } from '../shared/dom.js';
 import { nk, today } from '../shared/formatting.js';
 import { sum, colL, expMsg } from '../shared/utilities.js';
@@ -6,10 +6,11 @@ import { EXJS, loadLib, saveFile } from '../shared/file-import.js';
 import { prog, showLoading, hideLoading } from '../shared/loading.js';
 import { ORDER, TYPES, SECT, MN, cname, tnm, RState } from '../roulette/state.js';
 import { flt, filtText } from '../roulette/filters.js';
-import { agg, best } from '../roulette/calculations.js';
+import { agg, best, zStats } from '../roulette/calculations.js';
+import { COLS, buildRounds, wheelValues } from '../roulette/rounds.js';
 
 export async function exportXLSX() {
-  const { L, V, RAW, FILEI, DB, HASD } = RState;
+  const { L, V, S, RAW, FILEI, DB, HASD } = RState;
   if (!L.length || !V.A) return;
   try {
     showLoading();
@@ -38,9 +39,9 @@ export async function exportXLSX() {
       return ws;
     };
     const put = (ws, r0, heads, rows, fmts, o = {}) => {
-      const hr = ws.getRow(r0);
+      const c0 = o.c0 || 0, hr = ws.getRow(r0);
       heads.forEach((t, i) => {
-        const c = hr.getCell(i + 1);
+        const c = hr.getCell(i + 1 + c0);
         c.value = t;
         c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
         c.fill = HF;
@@ -51,7 +52,7 @@ export async function exportXLSX() {
       rows.forEach((rw, k) => {
         const r = ws.getRow(r0 + 1 + k);
         rw.forEach((v, i) => {
-          const c = r.getCell(i + 1);
+          const c = r.getCell(i + 1 + c0);
           if (v !== null && v !== undefined && v !== '') {
             c.value = typeof v === 'number' ? Math.round(v * 1e8) / 1e8 : v;
           }
@@ -67,13 +68,13 @@ export async function exportXLSX() {
         t = l + 1;
         const r = ws.getRow(t), sums = heads.map((_, i) => rows.reduce((s, x) => s + (typeof x[i] === 'number' ? x[i] : 0), 0));
         heads.forEach((_, i) => {
-          const c = r.getCell(i + 1), sp = o.tot[i];
+          const c = r.getCell(i + 1 + c0), sp = o.tot[i];
           if (i === 0) c.value = 'Total';
           else if (sp === 'sum') {
-            const L2 = colL(i + 1);
+            const L2 = colL(i + 1 + c0);
             c.value = { formula: `SUM(${L2}${f}:${L2}${l})`, result: sums[i] };
           } else if (Array.isArray(sp)) {
-            c.value = { formula: `IFERROR(${colL(sp[0] + 1)}${t}/${colL(sp[1] + 1)}${t},0)`, result: sums[sp[1]] ? sums[sp[0]] / sums[sp[1]] : 0 };
+            c.value = { formula: `IFERROR(${colL(sp[0] + 1 + c0)}${t}/${colL(sp[1] + 1 + c0)}${t},0)`, result: sums[sp[1]] ? sums[sp[0]] / sums[sp[1]] : 0 };
           } else if (sp !== undefined && sp !== null) c.value = sp;
           c.font = { bold: true };
           c.fill = TF;
@@ -82,8 +83,8 @@ export async function exportXLSX() {
           if (i) c.alignment = { horizontal: 'right' };
         });
       }
-      (o.cf || []).forEach(i => ws.addConditionalFormatting({ ref: `${colL(i + 1)}${f}:${colL(i + 1)}${t || l}`, rules: cfr() }));
-      if (o.filter && rows.length) ws.autoFilter = { from: { row: r0, column: 1 }, to: { row: r0, column: heads.length } };
+      (o.cf || []).forEach(i => ws.addConditionalFormatting({ ref: `${colL(i + 1 + c0)}${f}:${colL(i + 1 + c0)}${t || l}`, rules: cfr() }));
+      if (o.filter && rows.length) ws.autoFilter = { from: { row: r0, column: 1 + c0 }, to: { row: r0, column: heads.length + c0 } };
       if (o.freeze) ws.views = [{ state: 'frozen', ySplit: r0, showGridLines: false }];
       return { h: r0, f, l, t };
     };
@@ -205,26 +206,55 @@ export async function exportXLSX() {
     /* Dealers */
     await prog(58, 'Building Excel…', 'Dealer analysis');
     {
-      const ws = sheet('Dealer Analysis', 'Dealer Analysis', [12, 10, 10, 14, 14, 16, 16, 12, 10, 10, 14, 16, 10, 10, 14, 12, 10]);
+      const ws = sheet('Dealer Analysis', 'Dealer Analysis', [12, 10, 10, 14, 14, 16, 16, 12, 10, 10, 14, 16, 10, 10, 14, 12, 10, 10, 14, 14, 14, 14, 14, 14, 14]);
       if (!HASD || !V.ds) {
         ws.getCell('A4').value = 'The imported file has no Dealer ID column.';
       } else {
         const ds = [...V.ds].sort((a, b) => b.n - a.n), ttl = sum(ds.map(o => o.b)) || 1;
-        const rows = ds.map(o => ['Dealer ' + o.id, o.lines, o.rounds, o.b, o.w, o.n, -o.n, o.mg, hid(o.w, o.b), hid(o.hit, o.lines), o.big, o.E, o.V > 0 ? o.z : null, o.V > 0 ? (Math.abs(o.z) >= 3 ? 'Alert' : Math.abs(o.z) >= 2 ? 'Watch' : '-') : '-', o.rr, o.top >= 0 ? o.top : null, o.top >= 0 ? o.topc : null, o.b / ttl]);
-        const r = put(ws, 4, ['Dealer', 'Lines', 'Rounds', 'Bet (EUR)', 'Win (EUR)', 'Player net (EUR)', 'House result (EUR)', 'House margin', 'RTP', 'Hit rate', 'Largest win (EUR)', 'Expected win at 97.3% RTP (EUR)', 'Luck score z', 'Flag', 'Rounds with resolved winning number', 'Most-hit number', 'Times hit', 'Share of bet'], rows, [null, FI, FI, FE, FE, FE, FE, FP, FP, FP, FE, FE, FZ, null, FI, '0', FI, FP], { tot: [0, 'sum', '', 'sum', 'sum', 'sum', 'sum', [6, 3], [4, 3], hid(ds.reduce((s, o) => s + o.hit, 0), ds.reduce((s, o) => s + o.lines, 0)), null, 'sum', null, null, 'sum', null, null, 'sum'], cf: [5, 6, 12], filter: true, freeze: true });
+        const rows = ds.map(o => ['Dealer ' + o.id, o.lines, o.rounds, o.b, o.w, o.n, -o.n, o.mg, hid(o.w, o.b), hid(o.hit, o.lines), o.big, o.E, o.V > 0 ? o.z : null, o.V > 0 ? (Math.abs(o.z) >= 3 ? 'Alert' : Math.abs(o.z) >= 2 ? 'Watch' : '-') : '-', o.rr, o.top >= 0 ? o.top : null, o.top >= 0 ? o.topc : null, o.b / ttl, o.V > 0 ? o.st.zt : null, o.st.exp, o.st.act, o.st.dev, o.st.sd, o.st.sdE || null, o.st.ze]);
+        const TZ = zStats(ds.flatMap(o => o.ls));
+        const r = put(ws, 4, ['Dealer', 'Lines', 'Rounds', 'Bet (EUR)', 'Win (EUR)', 'Player net (EUR)', 'House result (EUR)', 'House margin', 'RTP', 'Hit rate', 'Largest win (EUR)', 'Expected win at 97.3% RTP (EUR)', 'Luck score z', 'Flag', 'Rounds with resolved winning number', 'Most-hit number', 'Times hit', 'Share of bet', 'Z theoretical (house view)', 'Expected net, house (EUR)', 'Actual net, house (EUR)', 'Player deviation (EUR)', 'σ theoretical (EUR)', 'σ empirical (EUR)', 'Z empirical (house view)'], rows, [null, FI, FI, FE, FE, FE, FE, FP, FP, FP, FE, FE, FZ, null, FI, '0', FI, FP, FZ, FE, FE, FE, FE, FE, FZ], { tot: [0, 'sum', '', 'sum', 'sum', 'sum', 'sum', [6, 3], [4, 3], hid(ds.reduce((s, o) => s + o.hit, 0), ds.reduce((s, o) => s + o.lines, 0)), null, 'sum', null, null, 'sum', null, null, 'sum', TZ.zt, 'sum', 'sum', 'sum', TZ.sd, TZ.sdE || null, TZ.ze], cf: [5, 6, 12], filter: true, freeze: true });
         ws.getCell('A' + (r.t + 2)).value = 'Luck score z = (actual win - expected win at 97.3% return) / statistical spread of the bets. |z| >= 3 = Alert, 2 to 3 = Watch. An indicator for review, not proof of collusion; with many dealers some will exceed |2| by chance.';
         ws.getCell('A' + (r.t + 2)).font = { italic: true, color: { argb: 'FF667085' } };
+        ws.getCell('A' + (r.t + 3)).value = 'Z theoretical / empirical, expected and actual net, deviation and the two sigmas are the dashboard\'s dealer-table figures: calculated per player per table, then combined; house view, so a negative z means the player is ahead of expectation.';
+        ws.getCell('A' + (r.t + 3)).font = { italic: true, color: { argb: 'FF667085' } };
       }
+    }
+
+    /* Dealer x winning number */
+    if (HASD && V.ds && V.ds.length) {
+      await prog(62, 'Building Excel…', 'Dealer winning numbers');
+      const ws = sheet('Dealer Numbers', 'Winning Numbers by Dealer', [14, 12, 14, ...ORDER.map(() => 9)], 'Winning number of a round is inferred from the lines: it must be covered by every winning line and by no losing line; rounds that cannot be pinned to one number are left out.  |  Filters: ' + fline);
+      const ds = [...V.ds].sort((a, b) => Math.abs(b.z) - Math.abs(a.z)), pr = [];
+      ds.forEach(o => { for (const x in o.hc) pr.push({ id: o.id, x: +x, c: o.hc[x], w: o.hn[x], s: o.hc[x] / o.rr }); });
+      pr.sort((a, b) => b.w - a.w);
+      ws.getCell('A4').value = 'Largest dealer-number wins (top 50 by player win)'; ws.getCell('A4').font = { bold: true, size: 12 };
+      const p1 = put(ws, 5, ['Dealer', 'Number', 'Colour', 'Rounds hit', 'Player win (EUR)', 'Share of dealer rounds'], pr.slice(0, 50).map(p => ['Dealer ' + p.id, p.x, cname(p.x), p.c, p.w, p.s]), [null, '0', null, FI, FE, FP]);
+      let r0 = p1.l + 4;
+      const mat = (title, key, fmt) => {
+        ws.getCell('A' + (r0 - 1)).value = title; ws.getCell('A' + (r0 - 1)).font = { bold: true, size: 12 };
+        const m = put(ws, r0, ['Dealer', 'Luck score z', 'Resolved rounds', ...ORDER.map(String)], ds.map(o => ['Dealer ' + o.id, o.V > 0 ? o.z : null, o.rr, ...ORDER.map(x => o[key][x] || 0)]), [null, FZ, FI, ...ORDER.map(() => fmt)]);
+        ORDER.forEach((x, i) => {
+          const c = ws.getCell(m.h, 4 + i);
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: x === 0 ? 'FF0F7A3D' : cname(x) === 'Red' ? 'FFD6352B' : 'FF1B1F27' } };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+        });
+        if (ds.length) ws.addConditionalFormatting({ ref: `D${m.f}:${colL(3 + ORDER.length)}${m.l}`, rules: [{ type: 'colorScale', cfvo: [{ type: 'num', value: 0 }, { type: 'max' }], color: [{ argb: 'FFFFFFFF' }, { argb: 'FFF59E0B' }] }] });
+        r0 = m.l + 4;
+      };
+      mat('Times each number was hit (columns in wheel order, rounds with a resolved winning number)', 'hc', '#,##0;-#,##0;;@');
+      mat('Player win in the rounds where the number hit (EUR)', 'hn', '"€"#,##0.00;-"€"#,##0.00;;@');
+      ws.views = [{ state: 'frozen', xSplit: 1, showGridLines: false }];
     }
 
     /* Numbers */
     await prog(66, 'Building Excel…', 'Number breakdown');
     {
       const tk = tys.filter(k => k !== 'Game' && k !== 'Other');
-      const ws = sheet('Number Breakdown', 'Number Breakdown', [10, 10, 13, 12, 14, 14, 16, 10, 12, ...tk.map(() => 16)]);
+      const ws = sheet('Number Breakdown', 'Number Breakdown', [10, 10, 13, 12, 14, 14, 16, 10, 12, ...tk.map(() => 16), ...tk.map(() => 16), ...tk.map(() => 16)]), n0 = 9 + 2 * tk.length;
       const tt = sum(A.B) || 1;
-      const rows = ORDER.map(n => n).sort((a, b) => a - b).map(n => [n, cname(n), sectOf(n), ORDER.indexOf(n) + 1, A.B[n], A.W[n], A.N[n], hid(A.W[n], A.B[n]), A.B[n] / tt, ...tk.map(k => TY[k].B[n])]);
-      const r = put(ws, 4, ['Number', 'Colour', 'Sector', 'Wheel position', 'Bet (EUR)', 'Win (EUR)', 'Net result (EUR)', 'RTP', 'Share of bet', ...tk.map(k => 'Bet: ' + tnm(k))], rows, ['0', null, null, '0', FE, FE, FE, FP, FP, ...tk.map(() => FE)], { tot: [0, null, null, null, 'sum', 'sum', 'sum', [5, 4], 'sum', ...tk.map(() => 'sum')], cf: [6], filter: true, freeze: true });
+      const rows = ORDER.map(n => n).sort((a, b) => a - b).map(n => [n, cname(n), sectOf(n), ORDER.indexOf(n) + 1, A.B[n], A.W[n], A.N[n], hid(A.W[n], A.B[n]), A.B[n] / tt, ...tk.map(k => TY[k].B[n]), ...tk.map(k => TY[k].W[n]), ...tk.map(k => TY[k].N[n])]);
+      const r = put(ws, 4, ['Number', 'Colour', 'Sector', 'Wheel position', 'Bet (EUR)', 'Win (EUR)', 'Net result (EUR)', 'RTP', 'Share of bet', ...tk.map(k => 'Bet: ' + tnm(k)), ...tk.map(k => 'Win: ' + tnm(k)), ...tk.map(k => 'Net: ' + tnm(k))], rows, ['0', null, null, '0', FE, FE, FE, FP, FP, ...tk.map(() => FE), ...tk.map(() => FE), ...tk.map(() => FE)], { tot: [0, null, null, null, 'sum', 'sum', 'sum', [5, 4], 'sum', ...tk.map(() => 'sum'), ...tk.map(() => 'sum'), ...tk.map(() => 'sum')], cf: [6, ...tk.map((_, i) => n0 + i)], filter: true, freeze: true });
       rows.forEach((rw, i) => {
         const c = ws.getCell(r.f + i, 2), k = rw[1];
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: k === 'Red' ? 'FFD6352B' : k === 'Green' ? 'FF0F7A3D' : 'FF1B1F27' } };
@@ -257,6 +287,8 @@ export async function exportXLSX() {
       r0 = p2.l + 3;
       ws.getCell('A' + (r0 - 1)).value = 'Coverage'; ws.getCell('A' + (r0 - 1)).font = { bold: true, size: 12 };
       const z = ORDER.filter(n => A.B[n] < 1e-9).sort((a, b) => a - b);
+      const ordM = [...Array(37).keys()].sort((x, y) => A[S.m][y] - A[S.m][x] || x - y), sgn = v => (v > 0.004 ? '+' : v < -0.004 ? '-' : '') + Math.abs(v).toFixed(2);
+      const lo = S.m === 'N' ? ordM.slice(-5).reverse() : ordM.filter(n => A[S.m][n] > 1e-9).slice(-5).reverse();
       let run = 0, rb = 0, rs = 0;
       for (let i = 0; i < 74; i++) {
         if (A.B[ORDER[i % 37]] < 1e-9) {
@@ -268,6 +300,7 @@ export async function exportXLSX() {
         ['Numbers covered (any bet type)', AB.B.filter(v => v > 1e-9).length],
         ['Numbers covered (current selection)', A.B.filter(v => v > 1e-9).length],
         ['Numbers with no bet', z.length ? z.join(', ') : 'none'],
+        [S.m === 'N' ? 'Most favourable to the house (net, 5 numbers)' : 'Lowest non-zero ' + MN[S.m].toLowerCase() + ' (5 numbers)', lo.length ? lo.map(n => n + ' (' + (S.m === 'N' ? sgn(A[S.m][n]) : A[S.m][n].toFixed(2)) + ')').join(', ') : 'none'],
         ['Longest uncovered run on the wheel', rb > 1 ? rb + ' numbers: ' + Array.from({ length: rb }, (_, j) => ORDER[(rs + j) % 37]).join(', ') : 'none']
       ];
       const p3 = put(ws, r0, ['Item', 'Value'], cv2, [null, null]);
@@ -276,8 +309,94 @@ export async function exportXLSX() {
       put(ws, r0, ['Bet type', 'Numbers covered', 'Bet on numbers (EUR)'], tys.filter(k => k !== 'Game' && k !== 'Other').map(k => [tnm(k), TY[k].B.filter(v => v > 1e-9).length, sum(TY[k].B)]), [null, FI, FE]);
     }
 
+    /* Time & trend (bet vs win by period, cumulative net, activity by hour) */
+    await prog(77, 'Building Excel…', 'Time and trend');
+    const cur = flt();
+    {
+      const ws = sheet('Time & Trend', 'Time and Trend', [16, 16, 16, 18, 22, 10]);
+      const ds2 = cur.map(l => l.d), span = cur.length ? (Date.parse(ds2.reduce((m, d) => d > m ? d : m, '0')) - Date.parse(ds2.reduce((m, d) => d < m ? d : m, '9'))) / 864e5 : 0, long = span > 62, P = {};
+      cur.forEach(l => {
+        const k = long ? l.d.slice(0, 7) : l.d, o = P[k] || (P[k] = { b: 0, w: 0, n: 0 });
+        o.b += l.b; o.w += l.w; o.n += l.nt;
+      });
+      const pk = Object.keys(P).sort();
+      let cu = 0;
+      ws.getCell('A4').value = (long ? 'Monthly' : 'Daily') + ' bet vs win and cumulative net result (periods with activity only)'; ws.getCell('A4').font = { bold: true, size: 12 };
+      const p1 = put(ws, 5, [long ? 'Month' : 'Date', 'Bet (EUR)', 'Win (EUR)', 'Player net (EUR)', 'Cumulative player net (EUR)', 'RTP'], pk.map(k => [k, P[k].b, P[k].w, P[k].n, cu += P[k].n, hid(P[k].w, P[k].b)]), [null, FE, FE, FE, FE, FP], { tot: [0, 'sum', 'sum', 'sum', null, [2, 1]], cf: [3, 4] });
+      let r0 = (p1.t || p1.h + 1) + 4;
+      ws.getCell('A' + (r0 - 1)).value = 'Activity by hour of day'; ws.getCell('A' + (r0 - 1)).font = { bold: true, size: 12 };
+      if (cur.some(l => l.h >= 0)) {
+        const H = Array.from({ length: 24 }, () => ({ b: 0, w: 0, n: 0 }));
+        cur.forEach(l => { if (l.h >= 0) { H[l.h].b += l.b; H[l.h].w += l.w; H[l.h].n += l.nt; } });
+        put(ws, r0, ['Hour', 'Bet (EUR)', 'Win (EUR)', 'Player net (EUR)', 'RTP'], H.map((h, i) => [String(i).padStart(2, '0') + ':00', h.b, h.w, h.n, hid(h.w, h.b)]), [null, FE, FE, FE, FP], { tot: [0, 'sum', 'sum', 'sum', [2, 1]], cf: [3] });
+      } else ws.getCell('A' + r0).value = 'No time column in the file.';
+    }
+
+    /* Largest winning lines */
+    await prog(79, 'Building Excel…', 'Largest wins');
+    {
+      const ws = sheet('Largest Wins', 'Largest Winning Lines', [18, 10, 16, 16, 10, 24, 16, 14, 14, 14, 10], 'Top 100 winning lines of the current selection (the dashboard shows the top 8).  |  Filters: ' + fline);
+      const top = [...cur].filter(l => l.w > 0).sort((a, b) => b.w - a.w).slice(0, 100);
+      put(ws, 4, ['Date / Time', 'Table', 'Player', 'Round ID', 'Dealer', 'Bet position', 'Bet type', 'Bet (EUR)', 'Win (EUR)', 'Net (EUR)', 'Win / bet'], top.map(l => [l.ts, l.t, l.pl, String(l.r), l.dl, l.pos0, tnm(RState.PM[l.pos].ty), l.b, l.w, l.nt, hid(l.w, l.b)]), [null, null, null, null, null, null, null, FE, FE, FE, '0.0"x"'], { cf: [9], filter: true, freeze: true });
+    }
+
+    /* Round-by-round analysis */
+    await prog(81, 'Building Excel…', 'Round-by-round analysis');
+    const allR = buildRounds(cur).sort((a, b) => b.win - a.win || b.net - a.net);
+    const rcols = allR.some(r => r.Rest !== undefined) ? [...COLS, ['Rest', 'Other']] : COLS;
+    const rHead = ['Date / Time', 'Player', 'Round ID', 'Table', 'Dealer', ...rcols.map(c => c[1] + ' bet (EUR)'), 'Total bet (EUR)', 'Total win (EUR)', 'Player net (EUR)', 'Win / bet', 'Lines', 'Bet positions'];
+    const rFmt = [null, null, null, null, null, ...rcols.map(() => FE), FE, FE, FE, '0.0"x"', FI, FI];
+    const rRow = r => [r.ts, r.pl, r.rid, r.tb, r.dl, ...rcols.map(([k]) => r[k] || 0), r.bet, r.win, r.net, hid(r.win, r.bet), r.ls.length, new Set(r.ls.map(l => l.pos0 || l.lbl)).size];
+    const nb = 5 + rcols.length;
+    {
+      const ws = sheet('Round Analysis', 'Round-by-Round Analysis', [20, 16, 16, 10, 10, ...rcols.map(() => 14), 15, 15, 16, 10, 8, 12], 'One row per player per table round of the current selection, sorted by total win.  |  Filters: ' + fline);
+      put(ws, 4, rHead, allR.map(rRow), rFmt, { tot: [0, null, null, null, null, ...rcols.map(() => 'sum'), 'sum', 'sum', 'sum', [nb + 1, nb], 'sum', null], cf: [nb + 2], filter: true, freeze: true });
+    }
+
+    /* Top 10 winning rounds: position table + per-number wheel values (data behind the round wheel and table board) */
+    await prog(85, 'Building Excel…', 'Top winning rounds');
+    {
+      const ws = sheet('Top Rounds', 'Top 10 Winning Rounds', [24, 16, 16, 10, 12, ...rcols.map(() => 14), 15, 15, 16, 10, 8, 12], 'Ranked by total win in the current selection.  |  Filters: ' + fline);
+      const top = allR.filter(r => r.win > 0).slice(0, 10);
+      if (!top.length) {
+        ws.getCell('A4').value = 'No winning rounds in this selection.';
+      } else {
+        const sm = put(ws, 4, rHead, top.map(rRow), rFmt, { cf: [nb + 2] });
+        let r0 = sm.l + 4;
+        for (let i = 0; i < top.length; i++) {
+          const r = top[i], G = new Map();
+          r.ls.forEach(l => {
+            const k = l.pos0 || l.lbl || 'Unknown', g = G.get(k) || G.set(k, { pos: k, ty: tnm(RState.PM[l.pos].ty), n: 0, b: 0, w: 0, nt: 0 }).get(k);
+            g.n++; g.b += l.b; g.w += l.w; g.nt += l.nt;
+          });
+          const pr = [...G.values()].sort((a, b) => b.w - a.w || b.b - a.b);
+          ws.getCell('A' + r0).value = `#${i + 1}  Round ${r.rid}  |  ${r.ts}  |  Player ${r.pl}  |  Table ${r.tb}${HASD ? '  |  Dealer ' + r.dl : ''}`;
+          ws.getCell('A' + r0).font = { bold: true, size: 12 };
+          const p1 = put(ws, r0 + 1, ['Bet position', 'Bet type', 'Lines', 'Bet (EUR)', 'Win (EUR)', 'Net (EUR)', 'Win / bet'], pr.map(g => [g.pos, g.ty, g.n, g.b, g.w, g.nt, hid(g.w, g.b)]), [null, null, FI, FE, FE, FE, '0.0"x"'], { tot: [0, null, 'sum', 'sum', 'sum', 'sum', [4, 3]], cf: [5] });
+          const wb2 = wheelValues(r, 'bet'), ww = wheelValues(r, 'win'), wn = wheelValues(r, 'net');
+          const nr = [...Array(37).keys()].map(n => [n, cname(n), wb2.values[n], ww.values[n], wn.values[n]]);
+          const p2 = put(ws, r0 + 1, ['Number', 'Colour', 'Bet (EUR)', 'Win (EUR)', 'Net (EUR)'], nr, ['0', null, FE, FE, FE], { c0: 8, tot: [0, null, 'sum', 'sum', 'sum'], cf: [4] });
+          nr.forEach((rw, k) => {
+            const c = ws.getCell(p2.f + k, 10);
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rw[1] === 'Red' ? 'FFD6352B' : rw[1] === 'Green' ? 'FF0F7A3D' : 'FF1B1F27' } };
+            c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+            c.alignment = { horizontal: 'center' };
+          });
+          const un = wb2.unallocated;
+          if (Math.abs(un.bet) > 1e-6 || Math.abs(un.win) > 1e-6) {
+            const c = ws.getCell(p2.t + 1, 9);
+            c.value = `Not on numbers: bet ${un.bet.toFixed(2)}, win ${un.win.toFixed(2)}, net ${un.net.toFixed(2)} EUR (positions that do not map to roulette numbers).`;
+            c.font = { italic: true, color: { argb: 'FF667085' } };
+          }
+          r0 = Math.max(p1.t, p2.t) + 5;
+        }
+        ws.getCell('A' + r0).value = 'Number columns attribute each line equally across the numbers it covers (the same split as the round wheel); bet positions are the original table positions shown as chips on the round table board.';
+        ws.getCell('A' + r0).font = { italic: true, color: { argb: 'FF667085' } };
+      }
+    }
+
     /* Validation */
-    await prog(82, 'Building Excel…', 'Validation');
+    await prog(88, 'Building Excel…', 'Validation');
     {
       const ws = sheet('Validation', 'Validation and Reconciliation', [26, 10, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 26], 'Whole file, independent of the filters.');
       const G = {};

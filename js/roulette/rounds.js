@@ -4,7 +4,8 @@ import { eur, sg, cls, fi } from '../shared/formatting.js';
 import { ORDER, RED, TYPES, RState } from './state.js';
 
 const PS = 15;
-const COLS = [['Straight','Straight'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Even','Even']];
+export const EVEN_NAMES = ['1–18', 'EVEN', 'RED', 'BLACK', 'ODD', '19–36'];
+export const COLS = [['Straight','Straight'],['Split','Split'],['Street','Street'],['Corner','Corner'],['Line','Six Line'],['Column','Column'],['Dozen','Dozen'],['Even','Even']];
 const TEXT = ['ts','pl','rid','tb','dl'];
 let V, lines = [], sig = '';
 export const resetRounds = () => {
@@ -14,9 +15,9 @@ export const resetRounds = () => {
 resetRounds();
 
 // One row per player per table round
-function build() {
+function build(src = lines) {
   const M = new Map();
-  for (const l of lines) {
+  for (const l of src) {
     const k = [l.t, l.r, l.pl].join('|');
     let o = M.get(k);
     if (!o) M.set(k, o = { k, ts: l.ts, pl: l.pl, rid: String(l.r), tb: l.t, dl: l.dl, bet: 0, win: 0, net: 0, ls: [] });
@@ -30,9 +31,11 @@ function build() {
   return [...M.values()];
 }
 
+// Used by the PDF / Excel exports: same grouping as the on-screen table, for any set of lines
+export const buildRounds = src => build(src);
 
-
-function detailTableBoard(r) {
+// Table-board geometry: one entry per original bet position with its board coordinates
+export function boardPositions(r, metric = V.metric || 'bet') {
   const groups = new Map();
   for (const l of r.ls) {
     const key = l.pos0 || l.lbl || 'Unknown';
@@ -52,7 +55,6 @@ function detailTableBoard(r) {
     Array.from({ length: 18 }, (_, i) => i + 1).filter(n => n % 2 === 1),
     Array.from({ length: 18 }, (_, i) => i + 19)
   ];
-  const evenNames = ['1–18', 'EVEN', 'RED', 'BLACK', 'ODD', '19–36'];
   const coord = n => n === 0 ? { x: .5, y: 1.5 } : { x: 1.5 + Math.floor((n - 1) / 3), y: .5 + ((n - 1) % 3) };
 
   const positioned = [];
@@ -81,14 +83,21 @@ function detailTableBoard(r) {
     if (x !== null && y !== null) positioned.push({ ...g, x, y, kind });
   }
 
-  const metric = V.metric || 'bet';
+  const max = Math.max(.01, ...positioned.map(g => Math.abs(g[metric])));
+  return { positioned, max, metric };
+}
+
+// Chip label, e.g. €1.2k, €350, €12.5, €0.50
+export const boardChipText = v => {
+  const a = Math.abs(v);
+  const body = a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? Math.round(a).toString() : a >= 10 ? a.toFixed(1) : a.toFixed(2);
+  return (v < 0 ? '−' : '') + '€' + body;
+};
+
+function detailTableBoard(r) {
+  const { positioned, max, metric } = boardPositions(r, V.metric || 'bet');
   const valueOf = g => g[metric];
-  const max = Math.max(.01, ...positioned.map(g => Math.abs(valueOf(g))));
-  const chipText = v => {
-    const a = Math.abs(v);
-    const body = a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? Math.round(a).toString() : a >= 10 ? a.toFixed(1) : a.toFixed(2);
-    return (v < 0 ? '−' : '') + '€' + body;
-  };
+  const chipText = boardChipText;
 
   let chips = '';
   positioned.forEach(g => {
@@ -110,17 +119,19 @@ function detailTableBoard(r) {
   ['FIRST DOZEN','SECOND DOZEN','THIRD DOZEN'].forEach((label,i) => {
     cells += '<div class="rr-board-dozen" style="grid-column:' + (2 + i * 4) + ' / span 4;grid-row:4">' + label + '</div>';
   });
-  evenNames.forEach((label,i) => {
+  EVEN_NAMES.forEach((label,i) => {
     const content = i === 2 ? '<span class="rr-red-diamond">◆</span>' : i === 3 ? '<span class="rr-black-diamond">◆</span>' : label;
     cells += '<div class="rr-board-even" style="grid-column:' + (2 + i * 2) + ' / span 2;grid-row:5">' + content + '</div>';
   });
   return '<div class="rr-board-scroll"><div class="rr-board">' + cells + '<div class="rr-board-chip-layer">' + chips + '</div></div></div>';
 }
 
-function detailWheel(r) {
+// Per-number values of one round (multi-number bets split equally over the numbers they cover)
+export function wheelValues(r, metric = V.metric || 'bet') {
   const values = Array(37).fill(0);
   const totals = { bet: 0, win: 0, net: 0 };
-  let unallocated = { bet: 0, win: 0, net: 0 };
+  const unallocated = { bet: 0, win: 0, net: 0 };
+  const key = metric === 'bet' ? 'b' : metric === 'win' ? 'w' : 'nt';
   for (const l of r.ls) {
     totals.bet += l.b;
     totals.win += l.w;
@@ -128,17 +139,20 @@ function detailWheel(r) {
     const p = RState.PM[l.pos];
     if (p && p.n && p.n.length) {
       const share = 1 / p.n.length;
-      for (const n of p.n) values[n] += l[V.metric === 'bet' ? 'b' : V.metric === 'win' ? 'w' : 'nt'] * share;
+      for (const n of p.n) values[n] += l[key] * share;
     } else {
       unallocated.bet += l.b;
       unallocated.win += l.w;
       unallocated.net += l.nt;
     }
   }
+  return { values, totals, unallocated, allocated: values.reduce((a, b) => a + b, 0) };
+}
 
-  const metric = V.metric || 'bet';
+// Round wheel as an SVG string (also rasterised for the PDF export)
+export function wheelSvg(r, metric = V.metric || 'bet') {
+  const { values, totals } = wheelValues(r, metric);
   const amount = totals[metric];
-  const allocated = values.reduce((a, b) => a + b, 0);
   const max = Math.max(0.01, ...values.map(Math.abs));
   const colour = metric === 'bet' ? '#3b82f6' : metric === 'win' ? '#14b8a6' : null;
   const fmt = v => metric === 'net' ? sg(v) : eur(v);
@@ -166,6 +180,14 @@ function detailWheel(r) {
   svg += '<text x="260" y="239" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="var(--mute)">' + (metric === 'bet' ? 'TOTAL BET' : metric === 'win' ? 'TOTAL WIN' : 'TOTAL NET') + '</text>';
   svg += '<text x="260" y="273" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">' + fmt(amount) + '</text>';
   svg += '<text x="260" y="294" text-anchor="middle" font-size="10" fill="var(--mute)">per-round result</text></svg>';
+  return svg;
+}
+
+function detailWheel(r) {
+  const metric = V.metric || 'bet';
+  const { totals, unallocated, allocated } = wheelValues(r, metric);
+  const fmt = v => metric === 'net' ? sg(v) : eur(v);
+  const svg = wheelSvg(r, metric);
 
   return '<div class="rr-detail">' +
     '<div class="rr-detail-head"><div><b>Round exposure by roulette number and table position</b><div class="mut">Wheel bars attribute multi-number bets across covered numbers; table chips show each original bet position.</div></div>' +
