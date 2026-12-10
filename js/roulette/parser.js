@@ -46,6 +46,18 @@ export function normPos(p) {
     }[m[1].toLowerCase().replace(/_/g, '')];
     return T + '.' + m[2].replace(/_/g, '-');
   }
+  // Range labels, e.g. SPLIT_1_TO_4, CORNER_1_TO_5, STREET_19_TO_21, SIX_LINE_19_TO_24
+  m = p.match(/^(SPLIT|CORNER|STREET|SIX_LINE)_(\d+)_TO_(\d+)$/i);
+  if (m) {
+    const t = m[1].toUpperCase(), a = +m[2], z = +m[3], d = z - a;
+    if (z <= 36) {
+      if (t === 'SPLIT' && ((a === 0 && d >= 1 && d <= 3) || (a > 0 && (d === 3 || (d === 1 && a % 3 !== 0))))) return `Split.${a}-${z}`;
+      if (t === 'CORNER' && a === 0 && z === 3) return 'Corner.0-1-2-3';
+      if (t === 'CORNER' && a > 0 && d === 4 && a % 3 !== 0) return `Corner.${a}-${a + 1}-${a + 3}-${z}`;
+      if (t === 'STREET' && d === 2 && a % 3 === 1) return `Street.${a}-${a + 1}-${z}`;
+      if (t === 'SIX_LINE' && d === 5 && a % 3 === 1) return 'Line.' + Array.from({ length: 6 }, (_, j) => a + j).join('-');
+    }
+  }
   m = p.match(/^(COLUMN|DOZEN)_(FIRST|SECOND|THIRD|1ST|2ND|3RD|1|2|3)$/i);
   if (m) return m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + '.' + m[2].toLowerCase();
   return p;
