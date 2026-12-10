@@ -92,7 +92,7 @@ function detailTableBoard(r) {
 
   let chips = '';
   positioned.forEach(g => {
-    const v = valueOf(g), d = 22 + 18 * Math.sqrt(Math.abs(v) / max);
+    const v = valueOf(g), d = 19 + 6 * Math.sqrt(Math.abs(v) / max);
     const state = Math.abs(v) < .000001 ? 'zero' : metric === 'net' ? (v > 0 ? 'positive' : 'negative') : 'active';
     chips += '<span class="rr-table-chip ' + metric + ' ' + state + '" style="left:' + (g.x / 14 * 100).toFixed(3) + '%;top:' + (g.y / 5 * 100).toFixed(3) + '%;width:' + d.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px" title="' +
       esc(g.pos + ' · ' + metric.toUpperCase() + ': ' + eur(v) + ' · ' + g.lines + ' line(s)') + '">' + chipText(v) + '</span>';
@@ -149,18 +149,18 @@ function detailWheel(r) {
   };
   const step = Math.PI * 2 / 37;
   let svg = '<svg class="rr-wheel" viewBox="0 0 520 520" role="img" aria-label="Round roulette wheel showing per-number ' + metric + ' values">';
-  svg += '<circle cx="260" cy="260" r="232" fill="none" stroke="var(--line)" stroke-width="1"/>';
+  svg += '<circle cx="260" cy="260" r="236" fill="none" stroke="var(--line)" stroke-width="1"/>';
   ORDER.forEach((n, i) => {
     const a0 = (i - .5) * step, a1 = (i + .5) * step, mid = i * step;
     const v = values[n], magnitude = Math.abs(v), bar = magnitude ? 78 + magnitude / max * 95 : 78;
     const pocket = n === 0 ? '#159447' : RED.has(n) ? '#d93434' : '#202329';
     const barColour = metric === 'net' ? (v >= 0 ? '#dc4545' : '#3478df') : colour;
-    const p = point(218, mid);
-    svg += '<path d="' + sector(198, 225, a0, a1) + '" fill="' + pocket + '" stroke="var(--card)" stroke-width="1.5"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
+    const p = point(212, mid), turn = (mid * 180 / Math.PI).toFixed(2); // centre of the number ring
+    svg += '<path d="' + sector(192, 232, a0, a1) + '" fill="' + pocket + '" stroke="var(--card)" stroke-width="1.5"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
     if (magnitude > 0.000001) {
       svg += '<path d="' + sector(78, bar, a0 + .018, a1 - .018) + '" fill="' + barColour + '" opacity=".9"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
     }
-    svg += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#fff">' + n + '</text>';
+    svg += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" dy=".35em" transform="rotate(' + turn + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')" font-size="17" font-weight="700" fill="#fff">' + n + '</text>';
   });
   svg += '<circle cx="260" cy="260" r="73" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>';
   svg += '<text x="260" y="239" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="var(--mute)">' + (metric === 'bet' ? 'TOTAL BET' : metric === 'win' ? 'TOTAL WIN' : 'TOTAL NET') + '</text>';

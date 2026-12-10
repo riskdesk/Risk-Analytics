@@ -465,3 +465,26 @@
   #rrT .rr-wheel-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #rrT .rr-wheel-summary > div { align-items: flex-start; flex-direction: column; gap: 3px; }
 }
+
+/* Round detail sizing: larger wheel, smaller table with space around it */
+#rrT:has(.rr-detail) { max-height: 820px; }
+#rrT .rr-visual-grid {
+  grid-template-columns: minmax(300px, 420px) minmax(0, 680px);
+  justify-content: center;
+  gap: 32px;
+  padding: 8px 20px;
+}
+#rrT .rr-wheel-wrap { max-width: 420px; }
+#rrT .rr-board { min-width: 520px; max-width: 680px; margin: 0 auto; }
+#rrT .rr-table-chip { font-size: 7px; padding: 0; }
+@media (max-width: 1050px) {
+  #rrT .rr-visual-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 0; }
+  #rrT .rr-wheel-wrap { max-width: 380px; }
+}
+/* Keep the detail panel within the visible width when the round table scrolls sideways */
+#rrT { container-type: inline-size; }
+#rrT .rr-detail { position: sticky; left: 0; width: 100cqw; box-sizing: border-box; }
+@container (max-width: 1050px) {
+  #rrT .rr-visual-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 0; }
+  #rrT .rr-wheel-wrap { max-width: 380px; }
+}
