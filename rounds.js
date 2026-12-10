@@ -31,6 +31,92 @@ function build() {
 }
 
 
+
+function detailTableBoard(r) {
+  const groups = new Map();
+  for (const l of r.ls) {
+    const key = l.pos0 || l.lbl || 'Unknown';
+    let g = groups.get(key);
+    if (!g) groups.set(key, g = { pos: key, bet: 0, win: 0, net: 0, lines: 0, sample: l });
+    g.bet += l.b;
+    g.win += l.w;
+    g.net += l.nt;
+    g.lines++;
+  }
+
+  const evenSets = [
+    Array.from({ length: 18 }, (_, i) => i + 1),
+    Array.from({ length: 18 }, (_, i) => i + 1).filter(n => n % 2 === 0),
+    [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36],
+    [2,4,6,8,10,11,13,15,17,20,22,24,26,28,29,31,33,35],
+    Array.from({ length: 18 }, (_, i) => i + 1).filter(n => n % 2 === 1),
+    Array.from({ length: 18 }, (_, i) => i + 19)
+  ];
+  const evenNames = ['1–18', 'EVEN', 'RED', 'BLACK', 'ODD', '19–36'];
+  const coord = n => n === 0 ? { x: .5, y: 1.5 } : { x: 1.5 + Math.floor((n - 1) / 3), y: .5 + ((n - 1) % 3) };
+
+  const positioned = [];
+  for (const g of groups.values()) {
+    const p = RState.PM[g.sample.pos];
+    const nums = p && p.n ? p.n : [];
+    let x = null, y = null, kind = p ? p.ty : 'Other';
+    if (kind === 'Column' && nums.length) {
+      const row = (nums[0] - 1) % 3;
+      x = 13.5; y = row + .5;
+    } else if (kind === 'Dozen' && nums.length) {
+      const first = Math.min(...nums);
+      const startCol = Math.floor((first - 1) / 3);
+      x = 3 + startCol; y = 3.5;
+    } else if (kind === 'Street' && nums.length === 3 && nums.every(n => n > 0 && Math.floor((n - 1) / 3) === Math.floor((nums[0] - 1) / 3))) {
+      x = 1 + Math.floor((nums[0] - 1) / 3); y = 1.5;
+    } else if (kind === 'Even' && nums.length) {
+      const sig = nums.slice().sort((a,b) => a-b).join(',');
+      const idx = evenSets.findIndex(a => a.join(',') === sig);
+      if (idx >= 0) { x = 2 + idx * 2; y = 4.5; }
+    } else if (nums.length) {
+      const pts = nums.map(coord);
+      x = pts.reduce((s,p0) => s + p0.x, 0) / pts.length;
+      y = pts.reduce((s,p0) => s + p0.y, 0) / pts.length;
+    }
+    if (x !== null && y !== null) positioned.push({ ...g, x, y, kind });
+  }
+
+  const metric = V.metric || 'bet';
+  const valueOf = g => g[metric];
+  const max = Math.max(.01, ...positioned.map(g => Math.abs(valueOf(g))));
+  const chipText = v => {
+    const a = Math.abs(v);
+    const body = a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 100 ? Math.round(a).toString() : a >= 10 ? a.toFixed(1) : a.toFixed(2);
+    return (v < 0 ? '−' : '') + '€' + body;
+  };
+
+  let chips = '';
+  positioned.forEach(g => {
+    const v = valueOf(g), d = 19 + 6 * Math.sqrt(Math.abs(v) / max);
+    const state = Math.abs(v) < .000001 ? 'zero' : metric === 'net' ? (v > 0 ? 'positive' : 'negative') : 'active';
+    chips += '<span class="rr-table-chip ' + metric + ' ' + state + '" style="left:' + (g.x / 14 * 100).toFixed(3) + '%;top:' + (g.y / 5 * 100).toFixed(3) + '%;width:' + d.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px" title="' +
+      esc(g.pos + ' · ' + metric.toUpperCase() + ': ' + eur(v) + ' · ' + g.lines + ' line(s)') + '">' + chipText(v) + '</span>';
+  });
+
+  let cells = '<div class="rr-board-zero" style="grid-column:1;grid-row:1 / span 3">0</div>';
+  for (let n = 1; n <= 36; n++) {
+    const col = Math.floor((n - 1) / 3), row = (n - 1) % 3;
+    const bg = RED.has(n) ? '#c92f38' : '#20232d';
+    cells += '<div class="rr-board-number" style="grid-column:' + (col + 2) + ';grid-row:' + (row + 1) + ';background:' + bg + '">' + n + '</div>';
+  }
+  for (let row = 0; row < 3; row++) {
+    cells += '<div class="rr-board-2to1" style="grid-column:14;grid-row:' + (row + 1) + '">2 to 1</div>';
+  }
+  ['FIRST DOZEN','SECOND DOZEN','THIRD DOZEN'].forEach((label,i) => {
+    cells += '<div class="rr-board-dozen" style="grid-column:' + (2 + i * 4) + ' / span 4;grid-row:4">' + label + '</div>';
+  });
+  evenNames.forEach((label,i) => {
+    const content = i === 2 ? '<span class="rr-red-diamond">◆</span>' : i === 3 ? '<span class="rr-black-diamond">◆</span>' : label;
+    cells += '<div class="rr-board-even" style="grid-column:' + (2 + i * 2) + ' / span 2;grid-row:5">' + content + '</div>';
+  });
+  return '<div class="rr-board-scroll"><div class="rr-board">' + cells + '<div class="rr-board-chip-layer">' + chips + '</div></div></div>';
+}
+
 function detailWheel(r) {
   const values = Array(37).fill(0);
   const totals = { bet: 0, win: 0, net: 0 };
@@ -63,18 +149,18 @@ function detailWheel(r) {
   };
   const step = Math.PI * 2 / 37;
   let svg = '<svg class="rr-wheel" viewBox="0 0 520 520" role="img" aria-label="Round roulette wheel showing per-number ' + metric + ' values">';
-  svg += '<circle cx="260" cy="260" r="232" fill="none" stroke="var(--line)" stroke-width="1"/>';
+  svg += '<circle cx="260" cy="260" r="236" fill="none" stroke="var(--line)" stroke-width="1"/>';
   ORDER.forEach((n, i) => {
     const a0 = (i - .5) * step, a1 = (i + .5) * step, mid = i * step;
     const v = values[n], magnitude = Math.abs(v), bar = magnitude ? 78 + magnitude / max * 95 : 78;
     const pocket = n === 0 ? '#159447' : RED.has(n) ? '#d93434' : '#202329';
     const barColour = metric === 'net' ? (v >= 0 ? '#dc4545' : '#3478df') : colour;
-    const p = point(218, mid);
-    svg += '<path d="' + sector(198, 225, a0, a1) + '" fill="' + pocket + '" stroke="var(--card)" stroke-width="1.5"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
+    const p = point(212, mid), turn = (mid * 180 / Math.PI).toFixed(2); // centre of the number ring
+    svg += '<path d="' + sector(192, 232, a0, a1) + '" fill="' + pocket + '" stroke="var(--card)" stroke-width="1.5"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
     if (magnitude > 0.000001) {
       svg += '<path d="' + sector(78, bar, a0 + .018, a1 - .018) + '" fill="' + barColour + '" opacity=".9"><title>Number ' + n + ' · ' + fmt(v) + '</title></path>';
     }
-    svg += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#fff">' + n + '</text>';
+    svg += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" dy=".35em" transform="rotate(' + turn + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')" font-size="17" font-weight="700" fill="#fff">' + n + '</text>';
   });
   svg += '<circle cx="260" cy="260" r="73" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>';
   svg += '<text x="260" y="239" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="var(--mute)">' + (metric === 'bet' ? 'TOTAL BET' : metric === 'win' ? 'TOTAL WIN' : 'TOTAL NET') + '</text>';
@@ -82,17 +168,18 @@ function detailWheel(r) {
   svg += '<text x="260" y="294" text-anchor="middle" font-size="10" fill="var(--mute)">per-round result</text></svg>';
 
   return '<div class="rr-detail">' +
-    '<div class="rr-detail-head"><div><b>Round exposure by roulette number</b><div class="mut">Each bet position is divided equally across the numbers it covers.</div></div>' +
+    '<div class="rr-detail-head"><div><b>Round exposure by roulette number and table position</b><div class="mut">Wheel bars attribute multi-number bets across covered numbers; table chips show each original bet position.</div></div>' +
     '<div class="rr-metric-switch">' +
     ['bet','win','net'].map(k => '<button type="button" class="chip ' + (metric === k ? 'prim' : '') + '" data-a="metric" data-v="' + k + '">' + k.toUpperCase() + '</button>').join('') +
     '</div></div>' +
-    '<div class="rr-wheel-layout"><div class="rr-wheel-wrap">' + svg + '</div>' +
+    '<div class="rr-visual-grid"><div class="rr-wheel-wrap">' + svg + '</div>' +
+    '<div class="rr-table-wrap">' + detailTableBoard(r) + '</div></div>' +
     '<div class="rr-wheel-summary"><div><span>Total bet</span><b>' + eur(totals.bet) + '</b></div>' +
     '<div><span>Total win</span><b>' + eur(totals.win) + '</b></div>' +
     '<div><span>NET result</span><b class="' + cls(totals.net) + '">' + sg(totals.net) + '</b></div>' +
     '<div><span>Allocated ' + metric + '</span><b>' + fmt(allocated) + '</b></div>' +
     (Math.abs(unallocated[metric]) > 0.000001 ? '<p class="mut rr-unallocated">Unallocated ' + metric + ': ' + fmt(unallocated[metric]) + ' (positions that do not map to roulette numbers).</p>' : '') +
-    '</div></div></div>';
+    '</div></div>';
 }
 
 function draw() {
