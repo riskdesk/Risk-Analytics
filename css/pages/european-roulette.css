@@ -295,7 +295,7 @@
   white-space: normal;
 }
 #rrT .rr-detail {
-  padding: 16px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
   text-align: left;
@@ -306,7 +306,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 #rrT .rr-detail-head .mut {
   margin-top: 3px;
@@ -322,13 +322,14 @@
 }
 #rrT .rr-wheel-layout {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(170px, .42fr);
+  grid-template-columns: minmax(250px, 320px) minmax(220px, 1fr);
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 16px;
 }
 #rrT .rr-wheel-wrap {
   width: 100%;
-  max-width: 490px;
+  max-width: 300px;
   margin: 0 auto;
 }
 #rrT .rr-wheel {
@@ -338,7 +339,7 @@
 }
 #rrT .rr-wheel-summary {
   display: grid;
-  gap: 9px;
+  gap: 6px;
   align-content: center;
 }
 #rrT .rr-wheel-summary > div {
@@ -346,7 +347,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
@@ -365,9 +366,17 @@
 }
 @media (max-width: 700px) {
   #rrT .rr-wheel-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
   #rrT .rr-wheel-wrap {
-    max-width: 390px;
+    max-width: 260px;
+  }
+  #rrT .rr-wheel-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #rrT .rr-wheel-summary > div {
+    gap: 6px;
+    padding: 7px 8px;
   }
 }
