@@ -58,6 +58,11 @@ export function normPos(p) {
       if (t === 'SIX_LINE' && d === 5 && a % 3 === 1) return 'Line.' + Array.from({ length: 6 }, (_, j) => a + j).join('-');
     }
   }
+  // Dozens (FIRST_12) and halves (FIRST_HALF)
+  m = p.match(/^(FIRST|SECOND|THIRD)_12$/i);
+  if (m) return 'Dozen.' + m[1].toLowerCase();
+  m = p.match(/^(FIRST|SECOND)_HALF$/i);
+  if (m) return m[1].toUpperCase() === 'FIRST' ? '1-18' : '19-36';
   m = p.match(/^(COLUMN|DOZEN)_(FIRST|SECOND|THIRD|1ST|2ND|3RD|1|2|3)$/i);
   if (m) return m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + '.' + m[2].toLowerCase();
   return p;
